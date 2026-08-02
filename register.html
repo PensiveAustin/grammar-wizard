@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register | Grammar Wizard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest: #12352A;
+    --emerald: #1E6B4E;
+    --leaf: #2F9463;
+    --gold: #E8B93C;
+    --gold-light: #F6D983;
+    --cream: #FAF7EC;
+    --ink: #16241D;
+    --ink-soft: #4A5C52;
+    --line: rgba(18,53,42,0.12);
+    --shadow: 0 20px 45px -25px rgba(18,53,42,0.35);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    font-family:'Plus Jakarta Sans', sans-serif;
+    color:var(--ink);
+    background:var(--cream);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  h1,h2,.display{font-family:'Fraunces', serif; letter-spacing:-0.01em;}
+  a{color:inherit; text-decoration:none;}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+
+  .bg-glow{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    background:
+      radial-gradient(circle at 12% -5%, rgba(232,185,60,0.16), transparent 40%),
+      radial-gradient(circle at 100% 15%, rgba(47,148,99,0.14), transparent 45%),
+      var(--cream);
+    pointer-events:none;
+  }
+
+  /* header */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(250,247,236,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+
+  .nav{display:flex; align-items:center; justify-content:space-between; padding:16px 32px;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .seal{width:44px; height:44px; flex-shrink:0; border-radius:50%; object-fit:cover; display:block;}
+  .brand-text{display:flex; flex-direction:column; line-height:1.15;}
+  .brand-eyebrow{font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-soft); font-weight:600;}
+  .brand-name{font-family:'Fraunces', serif; font-weight:600; font-size:19px; color:var(--forest);}
+
+  .nav-actions{display:flex; align-items:center; gap:12px;}
+
+  .btn{
+    font-family:'Plus Jakarta Sans', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    padding:10px 22px;
+    border-radius:999px;
+    border:1.5px solid transparent;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, background .2s ease, border-color .2s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .btn-ghost{color:var(--forest); border-color:rgba(18,53,42,0.22); background:transparent;}
+  .btn-ghost:hover{border-color:var(--forest); background:rgba(18,53,42,0.04);}
+
+  .btn-gold{
+    background:linear-gradient(180deg, var(--gold-light), var(--gold));
+    color:var(--forest);
+    box-shadow:0 10px 24px -10px rgba(232,185,60,0.75);
+  }
+  .btn-gold:hover{transform:translateY(-1.5px); box-shadow:0 14px 28px -10px rgba(232,185,60,0.9);}
+
+  .btn-forest{background:var(--forest); color:var(--cream); width:100%; justify-content:center;}
+  .btn-forest:hover{transform:translateY(-1.5px); background:var(--emerald);}
+
+  .btn-lg{padding:15px 30px; font-size:15px;}
+
+  /* main layout */
+  .register-section{padding:64px 0 90px;}
+
+  .register-grid{
+    display:grid;
+    grid-template-columns:1fr 0.85fr;
+    gap:44px;
+    align-items:start;
+    max-width:980px;
+    margin:0 auto;
+  }
+
+  /* form card */
+  .form-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:40px 38px;
+    box-shadow:var(--shadow);
+  }
+
+  .form-card-head{margin-bottom:28px;}
+
+  .eyebrow-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(47,148,99,0.1);
+    border:1px solid rgba(47,148,99,0.25);
+    color:var(--emerald);
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:6px 13px;
+    border-radius:999px;
+    margin-bottom:16px;
+  }
+
+  .form-card-head h1{
+    font-size:30px;
+    font-weight:600;
+    color:var(--forest);
+    line-height:1.15;
+  }
+
+  .form-card-head p{
+    margin-top:10px;
+    color:var(--ink-soft);
+    font-size:14.5px;
+  }
+
+  .field{margin-bottom:22px;}
+
+  .field label{
+    display:block;
+    font-size:13px;
+    font-weight:700;
+    color:var(--forest);
+    margin-bottom:8px;
+    letter-spacing:0.01em;
+  }
+
+  .field input{
+    width:100%;
+    padding:13px 16px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    background:var(--cream);
+    font-family:'Plus Jakarta Sans', sans-serif;
+    font-size:14.5px;
+    color:var(--ink);
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+
+  .field input::placeholder{color:rgba(74,92,82,0.55);}
+
+  .field input:focus{
+    outline:none;
+    border-color:var(--leaf);
+    box-shadow:0 0 0 3px rgba(47,148,99,0.15);
+  }
+
+  .field-hint{
+    margin-top:7px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:flex-start;
+    gap:6px;
+  }
+  .field-hint svg{flex-shrink:0; margin-top:2px;}
+
+  .form-footer-note{
+    margin-top:22px;
+    text-align:center;
+    font-size:13.5px;
+    color:var(--ink-soft);
+  }
+  .form-footer-note a{color:var(--emerald); font-weight:700;}
+  .form-footer-note a:hover{text-decoration:underline;}
+
+  /* guide panel */
+  .guide-panel{
+    background:linear-gradient(160deg, var(--forest), #0E2A21);
+    border-radius:20px;
+    padding:34px 32px;
+    color:var(--cream);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .guide-panel::after{
+    content:"";
+    position:absolute;
+    top:-50px; right:-50px;
+    width:180px; height:180px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(232,185,60,0.28), transparent 70%);
+  }
+
+  .guide-eyebrow{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--gold-light);
+    margin-bottom:10px;
+    display:block;
+  }
+
+  .guide-panel h2{
+    font-size:21px;
+    font-weight:600;
+    line-height:1.25;
+    margin-bottom:22px;
+    position:relative;
+  }
+
+  .guide-list{list-style:none; position:relative;}
+
+  .guide-list li{
+    display:flex;
+    gap:14px;
+    padding:14px 0;
+    border-top:1px dashed rgba(246,217,131,0.22);
+  }
+  .guide-list li:first-child{border-top:none;}
+
+  .guide-mark{
+    width:30px; height:30px;
+    border-radius:50%;
+    border:1.5px solid var(--gold);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    font-family:'Fraunces', serif;
+    font-size:13px;
+    color:var(--gold-light);
+  }
+
+  .guide-list h4{
+    font-size:14.5px;
+    font-weight:700;
+    margin-bottom:4px;
+    color:var(--cream);
+  }
+  .guide-list p{
+    font-size:13px;
+    color:rgba(250,247,236,0.72);
+    line-height:1.55;
+  }
+
+  @media (max-width:840px){
+    .register-grid{grid-template-columns:1fr;}
+    .guide-panel{order:-1;}
+  }
+
+  @media (max-width:560px){
+    .wrap{padding:0 20px;}
+    .form-card{padding:30px 24px;}
+    .register-section{padding:44px 0 64px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<header>
+  <nav class="nav wrap">
+    <a href="index.html" class="brand">
+      <img class="seal" src="logo.png" alt="Porais National High School official seal">
+      <div class="brand-text">
+        <span class="brand-eyebrow">Porais National High School</span>
+        <span class="brand-name">Grammar Wizard</span>
+      </div>
+    </a>
+
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-ghost">Log in</a>
+      <a href="register.html" class="btn btn-gold">Register</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="register-section">
+    <div class="wrap">
+      <div class="register-grid">
+
+        <!-- FORM -->
+        <div class="form-card">
+          <div class="form-card-head">
+            <span class="eyebrow-tag">✦ Create your account</span>
+            <h1>Join Grammar Wizard</h1>
+            <p>Set up your account to start practicing grammar lessons made for PNHS students.</p>
+          </div>
+
+          <form>
+            <div class="field">
+              <label for="account-name">Account name</label>
+              <input type="text" id="account-name" name="account-name" placeholder="e.g. juan.delacruz or your nickname" required>
+              <div class="field-hint">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#4A5C52" stroke-width="1.6"/><path d="M12 8v5M12 16h.01" stroke="#4A5C52" stroke-width="1.6" stroke-linecap="round"/></svg>
+                This is what shows up on your quizzes and progress — pick something you'll recognize.
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input type="password" id="password" name="password" placeholder="At least 8 characters" required minlength="8">
+              <div class="field-hint">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#4A5C52" stroke-width="1.6"/><path d="M12 8v5M12 16h.01" stroke="#4A5C52" stroke-width="1.6" stroke-linecap="round"/></svg>
+                Use a password only you know. Avoid your birthday or name so no classmate can guess it.
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-forest btn-lg">Create my account</button>
+          </form>
+
+          <p class="form-footer-note">Already have an account? <a href="login.html">Log in here</a></p>
+        </div>
+
+        <!-- GUIDE PANEL -->
+        <aside class="guide-panel">
+          <span class="guide-eyebrow">Student Guide</span>
+          <h2>Before you register, keep this in mind</h2>
+
+          <ul class="guide-list">
+            <li>
+              <div class="guide-mark">1</div>
+              <div>
+                <h4>Use a name your teacher knows</h4>
+                <p>Your account name should be easy for your teacher to match to you — your first name or nickname works best.</p>
+              </div>
+            </li>
+            <li>
+              <div class="guide-mark">2</div>
+              <div>
+                <h4>Keep your password private</h4>
+                <p>Don't share your password with classmates, even friends. It keeps your quiz scores and progress yours alone.</p>
+              </div>
+            </li>
+            <li>
+              <div class="guide-mark">3</div>
+              <div>
+                <h4>Remember it — write it down</h4>
+                <p>There's no email tied to your account, so if you forget your password, ask your teacher to help reset it.</p>
+              </div>
+            </li>
+          </ul>
+        </aside>
+
+      </div>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/register.js"></script>
+</body>
+</html>
