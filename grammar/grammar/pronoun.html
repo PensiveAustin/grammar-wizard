@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Pronoun Learning Module</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 20px;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #6c757d;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #ff6b6b;
+            border-bottom: 3px solid #ff6b6b;
+        }
+
+        .tab-btn:hover {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            min-height: 600px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .lesson-section {
+            margin-bottom: 30px;
+        }
+
+        .lesson-section h3 {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            border-left: 4px solid #ff6b6b;
+            padding-left: 15px;
+        }
+
+        .pronoun-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .pronoun-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #ff6b6b;
+            transition: transform 0.3s ease;
+        }
+
+        .pronoun-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .pronoun-card h4 {
+            color: #2c3e50;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .pronoun-card p {
+            color: #6c757d;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .example-tag {
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .activity-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .activity-title {
+            color: #2c3e50;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .drag-drop-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .word-bank {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px dashed #ff6b6b;
+        }
+
+        .word-bank h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .draggable-words {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .draggable-word {
+            background: #ff6b6b;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .draggable-word:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+        }
+
+        .draggable-word.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .drop-zones {
+            display: grid;
+            gap: 15px;
+        }
+
+        .drop-zone {
+            background: white;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 80px;
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #ff6b6b;
+            background: #ffebee;
+        }
+
+        .drop-zone h5 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .dropped-words {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quiz-question {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .quiz-option:hover {
+            background: #e9ecef;
+            border-color: #ff6b6b;
+        }
+
+        .quiz-option.selected {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+
+        .quiz-option.correct {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .quiz-option.incorrect {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .drag-drop-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .pronoun-types {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tab-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Pronoun Mastery Module</h1>
+            <p>Learn, Practice, and Master Different Types of Pronouns</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="showTab('learn')">📚 Learn</button>
+            <button class="tab-btn" onclick="showTab('practice')">🎮 Practice</button>
+            <button class="tab-btn" onclick="showTab('quiz')">🧠 Quiz</button>
+            <button class="tab-btn" onclick="showTab('progress')">📊 Progress</button>
+            <button class="tab-btn" onclick="goToHomeDashboard()" style="margin-left: auto; background: #28a745; color: white; border-radius: 25px;">🏠 Home</button>
+        </div>
+
+        <div id="learn" class="tab-content active">
+            <div class="lesson-section">
+                <h3>What are Pronouns?</h3>
+                <p style="font-size: 1.1rem; line-height: 1.8; color: #495057; margin-bottom: 30px;">
+                    Pronouns are words that take the place of nouns in sentences. They help us avoid repetition and make our speech and writing flow more smoothly. Instead of saying "John went to John's car," we say "John went to his car." Let's explore the different types of pronouns!
+                </p>
+            </div>
+
+            <div class="pronoun-types">
+                <div class="pronoun-card">
+                    <h4>👤 Personal Pronouns</h4>
+                    <p>Replace specific people or things. They change form based on their role in the sentence.</p>
+                    <div class="examples">
+                        <span class="example-tag">I</span>
+                        <span class="example-tag">you</span>
+                        <span class="example-tag">he</span>
+                        <span class="example-tag">she</span>
+                        <span class="example-tag">it</span>
+                        <span class="example-tag">we</span>
+                        <span class="example-tag">they</span>
+                    </div>
+                </div>
+
+                <div class="pronoun-card">
+                    <h4>🏠 Possessive Pronouns</h4>
+                    <p>Show ownership or possession. They replace possessive nouns.</p>
+                    <div class="examples">
+                        <span class="example-tag">mine</span>
+                        <span class="example-tag">yours</span>
+                        <span class="example-tag">his</span>
+                        <span class="example-tag">hers</span>
+                        <span class="example-tag">ours</span>
+                        <span class="example-tag">theirs</span>
+                    </div>
+                </div>
+
+                <div class="pronoun-card">
+                    <h4>🪞 Reflexive Pronouns</h4>
+                    <p>Refer back to the subject of the sentence. They end in -self or -selves.</p>
+                    <div class="examples">
+                        <span class="example-tag">myself</span>
+                        <span class="example-tag">yourself</span>
+                        <span class="example-tag">himself</span>
+                        <span class="example-tag">herself</span>
+                        <span class="example-tag">ourselves</span>
+                        <span class="example-tag">themselves</span>
+                    </div>
+                </div>
+
+                <div class="pronoun-card">
+                    <h4>👆 Demonstrative Pronouns</h4>
+                    <p>Point to specific things or people. They show distance in time or space.</p>
+                    <div class="examples">
+                        <span class="example-tag">this</span>
+                        <span class="example-tag">that</span>
+                        <span class="example-tag">these</span>
+                        <span class="example-tag">those</span>
+                    </div>
+                </div>
+
+                <div class="pronoun-card">
+                    <h4>❓ Interrogative Pronouns</h4>
+                    <p>Used to ask questions. They help us inquire about people, things, or choices.</p>
+                    <div class="examples">
+                        <span class="example-tag">who</span>
+                        <span class="example-tag">whom</span>
+                        <span class="example-tag">what</span>
+                        <span class="example-tag">which</span>
+                        <span class="example-tag">whose</span>
+                    </div>
+                </div>
+
+                <div class="pronoun-card">
+                    <h4>🔗 Relative Pronouns</h4>
+                    <p>Connect clauses and provide more information about a noun mentioned earlier.</p>
+                    <div class="examples">
+                        <span class="example-tag">who</span>
+                        <span class="example-tag">whom</span>
+                        <span class="example-tag">that</span>
+                        <span class="example-tag">which</span>
+                        <span class="example-tag">whose</span>
+                    </div>
+                </div>
+
+                <div class="pronoun-card">
+                    <h4>🌐 Indefinite Pronouns</h4>
+                    <p>Refer to non-specific people, places, or things. They don't point to particular nouns.</p>
+                    <div class="examples">
+                        <span class="example-tag">someone</span>
+                        <span class="example-tag">anyone</span>
+                        <span class="example-tag">everyone</span>
+                        <span class="example-tag">nothing</span>
+                        <span class="example-tag">all</span>
+                        <span class="example-tag">some</span>
+                    </div>
+                </div>
+
+                <div class="pronoun-card">
+                    <h4>💪 Intensive Pronouns</h4>
+                    <p>Emphasize the subject. They look like reflexive pronouns but add emphasis rather than reflect back.</p>
+                    <div class="examples">
+                        <span class="example-tag">myself</span>
+                        <span class="example-tag">yourself</span>
+                        <span class="example-tag">himself</span>
+                        <span class="example-tag">herself</span>
+                        <span class="example-tag">ourselves</span>
+                        <span class="example-tag">themselves</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="practice" class="tab-content">
+            <div class="activity-container">
+                <h3 class="activity-title">🎯 Drag & Drop: Sort the Pronouns</h3>
+                <p style="text-align: center; color: #6c757d; margin-bottom: 20px;">
+                    Drag each pronoun to the correct category. Watch your score increase with each correct placement!
+                </p>
+                
+                <div class="score-display">
+                    Score: <span id="dragScore">0</span> / <span id="dragTotal">16</span>
+                </div>
+
+                <div class="drag-drop-area">
+                    <div class="word-bank">
+                        <h4>📝 Pronoun Bank</h4>
+                        <div class="draggable-words" id="wordBank">
+                            <div class="draggable-word" draggable="true" data-type="personal">she</div>
+                            <div class="draggable-word" draggable="true" data-type="possessive">mine</div>
+                            <div class="draggable-word" draggable="true" data-type="reflexive">myself</div>
+                            <div class="draggable-word" draggable="true" data-type="demonstrative">this</div>
+                            <div class="draggable-word" draggable="true" data-type="personal">they</div>
+                            <div class="draggable-word" draggable="true" data-type="possessive">yours</div>
+                            <div class="draggable-word" draggable="true" data-type="reflexive">himself</div>
+                            <div class="draggable-word" draggable="true" data-type="demonstrative">those</div>
+                            <div class="draggable-word" draggable="true" data-type="interrogative">who</div>
+                            <div class="draggable-word" draggable="true" data-type="relative">which</div>
+                            <div class="draggable-word" draggable="true" data-type="indefinite">someone</div>
+                            <div class="draggable-word" draggable="true" data-type="intensive">herself</div>
+                            <div class="draggable-word" draggable="true" data-type="interrogative">what</div>
+                            <div class="draggable-word" draggable="true" data-type="relative">that</div>
+                            <div class="draggable-word" draggable="true" data-type="indefinite">everyone</div>
+                            <div class="draggable-word" draggable="true" data-type="intensive">ourselves</div>
+                        </div>
+                    </div>
+
+                    <div class="drop-zones">
+                        <div class="drop-zone" data-category="personal">
+                            <h5>👤 Personal Pronouns</h5>
+                            <div class="dropped-words"></div>
+                        </div>
+                        <div class="drop-zone" data-category="possessive">
+                            <h5>🏠 Possessive Pronouns</h5>
+                            <div class="dropped-words"></div>
+                        </div>
+                        <div class="drop-zone" data-category="reflexive">
+                            <h5>🪞 Reflexive Pronouns</h5>
+                            <div class="dropped-words"></div>
+                        </div>
+                        <div class="drop-zone" data-category="demonstrative">
+                            <h5>👆 Demonstrative Pronouns</h5>
+                            <div class="dropped-words"></div>
+                        </div>
+                        <div class="drop-zone" data-category="interrogative">
+                            <h5>❓ Interrogative Pronouns</h5>
+                            <div class="dropped-words"></div>
+                        </div>
+                        <div class="drop-zone" data-category="relative">
+                            <h5>🔗 Relative Pronouns</h5>
+                            <div class="dropped-words"></div>
+                        </div>
+                        <div class="drop-zone" data-category="indefinite">
+                            <h5>🌐 Indefinite Pronouns</h5>
+                            <div class="dropped-words"></div>
+                        </div>
+                        <div class="drop-zone" data-category="intensive">
+                            <h5>💪 Intensive Pronouns</h5>
+                            <div class="dropped-words"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn" onclick="resetDragDrop()">🔄 Reset Activity</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="quiz" class="tab-content">
+            <div class="activity-container">
+                <h3 class="activity-title">🧠 Pronoun Knowledge Quiz</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="quizProgress" style="width: 0%"></div>
+                </div>
+                <div id="quizContainer"></div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next Question ➡️</button>
+                    <button class="btn" id="startBtn" onclick="startQuiz()">🚀 Start Quiz</button>
+                    <button class="btn" id="restartBtn" onclick="startQuiz()" style="display: none;">🔄 Restart Quiz</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="progress" class="tab-content">
+            <div class="activity-container">
+                <h3 class="activity-title">📊 Your Learning Progress</h3>
+                
+                <div class="score-display">
+                    🎯 Overall Progress: <span id="overallProgress">0</span>%
+                </div>
+
+                <div class="lesson-section">
+                    <h3>📈 Activity Scores</h3>
+                    <div class="pronoun-types">
+                        <div class="pronoun-card">
+                            <h4>🎮 Drag & Drop Activity</h4>
+                            <p>Best Score: <span id="bestDragScore">0</span> / 16</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="dragProgress" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="pronoun-card">
+                            <h4>🧠 Quiz Performance</h4>
+                            <p>Best Score: <span id="bestQuizScore">0</span> / 10</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="quizProgressBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lesson-section">
+                    <h3>🏆 Achievements</h3>
+                    <div class="pronoun-types">
+                        <div class="pronoun-card" id="achievement1">
+                            <h4>🌟 First Steps</h4>
+                            <p>Complete your first drag & drop activity</p>
+                        </div>
+                        <div class="pronoun-card" id="achievement2">
+                            <h4>🎯 Perfect Score</h4>
+                            <p>Get 100% on the drag & drop activity</p>
+                        </div>
+                        <div class="pronoun-card" id="achievement3">
+                            <h4>🧠 Quiz Master</h4>
+                            <p>Score 80% or higher on the quiz</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" onclick="resetProgress()">🔄 Reset All Progress</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let dragScore = 0;
+        let dragTotal = 16;
+        let quizQuestions = [
+            {
+                question: "What type of pronoun is 'myself'?",
+                options: ["Personal", "Reflexive", "Possessive", "Demonstrative"],
+                correct: 1,
+                explanation: "Myself is a reflexive pronoun because it refers back to the subject and ends in -self."
+            },
+            {
+                question: "Which of these is a possessive pronoun?",
+                options: ["me", "mine", "myself", "this"],
+                correct: 1,
+                explanation: "Mine is a possessive pronoun that shows ownership without being followed by a noun."
+            },
+            {
+                question: "What type of pronoun is 'who' in the question 'Who is coming?'",
+                options: ["Relative", "Interrogative", "Personal", "Indefinite"],
+                correct: 1,
+                explanation: "Who is an interrogative pronoun when used to ask questions."
+            },
+            {
+                question: "Which pronoun is demonstrative?",
+                options: ["he", "mine", "that", "someone"],
+                correct: 2,
+                explanation: "That is a demonstrative pronoun because it points to something specific."
+            },
+            {
+                question: "What's the difference between reflexive and intensive pronouns?",
+                options: ["They use different words", "Reflexive refers back, intensive emphasizes", "There is no difference", "Intensive pronouns are always plural"],
+                correct: 1,
+                explanation: "Both use the same words, but reflexive pronouns refer back to the subject while intensive pronouns add emphasis."
+            },
+            {
+                question: "Which is an indefinite pronoun?",
+                options: ["this", "everyone", "whose", "herself"],
+                correct: 1,
+                explanation: "Everyone is an indefinite pronoun because it refers to people in general, not specific individuals."
+            },
+            {
+                question: "In 'The book that I read was great,' what type of pronoun is 'that'?",
+                options: ["Demonstrative", "Relative", "Interrogative", "Personal"],
+                correct: 1,
+                explanation: "That is a relative pronoun here because it connects the clause 'I read' to 'book'."
+            },
+            {
+                question: "Which pronouns can be both interrogative and relative?",
+                options: ["this, that", "who, which", "mine, yours", "myself, yourself"],
+                correct: 1,
+                explanation: "Who and which can be both interrogative (asking questions) and relative (connecting clauses)."
+            },
+            {
+                question: "What type of pronoun is 'theirs'?",
+                options: ["Personal", "Possessive", "Reflexive", "Demonstrative"],
+                correct: 1,
+                explanation: "Theirs is a possessive pronoun that shows something belongs to them."
+            },
+            {
+                question: "In 'I did it myself,' what type of pronoun is 'myself'?",
+                options: ["Reflexive", "Intensive", "Personal", "Possessive"],
+                correct: 1,
+                explanation: "In this context, 'myself' is intensive because it emphasizes that I did it personally, not someone else."
+            }
+        ];
+        
+        let currentQuestion = 0;
+        let quizScore = 0;
+        let quizStarted = false;
+
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Update progress when viewing progress tab
+            if (tabName === 'progress') {
+                updateProgressDisplay();
+            }
+        }
+
+        // Drag and Drop functionality
+        function initializeDragDrop() {
+            const draggableWords = document.querySelectorAll('.draggable-word');
+            const dropZones = document.querySelectorAll('.drop-zone');
+
+            draggableWords.forEach(word => {
+                word.addEventListener('dragstart', handleDragStart);
+                word.addEventListener('dragend', handleDragEnd);
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('drop', handleDrop);
+                zone.addEventListener('dragenter', handleDragEnter);
+                zone.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.textContent);
+            e.dataTransfer.setData('data-type', e.target.dataset.type);
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            e.target.closest('.drop-zone').classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            if (!e.target.closest('.drop-zone').contains(e.relatedTarget)) {
+                e.target.closest('.drop-zone').classList.remove('drag-over');
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const dropZone = e.target.closest('.drop-zone');
+            dropZone.classList.remove('drag-over');
+            
+            const wordText = e.dataTransfer.getData('text/plain');
+            const wordType = e.dataTransfer.getData('data-type');
+            const zoneCategory = dropZone.dataset.category;
+            
+            // Find the dragged element
+            const draggedElement = Array.from(document.querySelectorAll('.draggable-word')).find(
+                el => el.textContent === wordText && el.dataset.type === wordType
+            );
+            
+            if (draggedElement) {
+                // Remove from current location
+                draggedElement.remove();
+                
+                // Create new element in drop zone
+                const newElement = document.createElement('span');
+                newElement.className = 'example-tag';
+                newElement.textContent = wordText;
+                newElement.style.cursor = 'pointer';
+                newElement.onclick = () => returnToBank(newElement, wordType);
+                
+                dropZone.querySelector('.dropped-words').appendChild(newElement);
+                
+                // Check if correct
+                if (wordType === zoneCategory) {
+                    dragScore++;
+                    newElement.style.background = '#28a745';
+                    showFeedback('Correct! Great job! 🎉', 'correct');
+                } else {
+                    newElement.style.background = '#dc3545';
+                    showFeedback('Not quite right. Try again! 🤔', 'incorrect');
+                }
+                
+                updateDragScore();
+                saveProgress();
+            }
+        }
+
+        function returnToBank(element, wordType) {
+            const wordText = element.textContent;
+            element.remove();
+            
+            // Create new draggable element
+            const newDraggable = document.createElement('div');
+            newDraggable.className = 'draggable-word';
+            newDraggable.draggable = true;
+            newDraggable.dataset.type = wordType;
+            newDraggable.textContent = wordText;
+            
+            // Add event listeners
+            newDraggable.addEventListener('dragstart', handleDragStart);
+            newDraggable.addEventListener('dragend', handleDragEnd);
+            
+            document.getElementById('wordBank').appendChild(newDraggable);
+            
+            // Decrease score if it was correct
+            if (element.style.background === 'rgb(40, 167, 69)') {
+                dragScore--;
+            }
+            updateDragScore();
+            saveProgress();
+        }
+
+        function updateDragScore() {
+            document.getElementById('dragScore').textContent = dragScore;
+            
+            // Check for achievements
+            if (dragScore > 0) {
+                unlockAchievement('achievement1');
+            }
+            if (dragScore === dragTotal) {
+                unlockAchievement('achievement2');
+            }
+        }
+
+        function resetDragDrop() {
+            // Clear all drop zones
+            document.querySelectorAll('.dropped-words').forEach(zone => {
+                zone.innerHTML = '';
+            });
+            
+            // Reset word bank
+            const wordBank = document.getElementById('wordBank');
+            wordBank.innerHTML = `
+                <div class="draggable-word" draggable="true" data-type="personal">she</div>
+                <div class="draggable-word" draggable="true" data-type="possessive">mine</div>
+                <div class="draggable-word" draggable="true" data-type="reflexive">myself</div>
+                <div class="draggable-word" draggable="true" data-type="demonstrative">this</div>
+                <div class="draggable-word" draggable="true" data-type="personal">they</div>
+                <div class="draggable-word" draggable="true" data-type="possessive">yours</div>
+                <div class="draggable-word" draggable="true" data-type="reflexive">himself</div>
+                <div class="draggable-word" draggable="true" data-type="demonstrative">those</div>
+                <div class="draggable-word" draggable="true" data-type="interrogative">who</div>
+                <div class="draggable-word" draggable="true" data-type="relative">which</div>
+                <div class="draggable-word" draggable="true" data-type="indefinite">someone</div>
+                <div class="draggable-word" draggable="true" data-type="intensive">herself</div>
+                <div class="draggable-word" draggable="true" data-type="interrogative">what</div>
+                <div class="draggable-word" draggable="true" data-type="relative">that</div>
+                <div class="draggable-word" draggable="true" data-type="indefinite">everyone</div>
+                <div class="draggable-word" draggable="true" data-type="intensive">ourselves</div>
+            `;
+            
+            dragScore = 0;
+            updateDragScore();
+            initializeDragDrop();
+            clearFeedback();
+        }
+
+        // Quiz functionality
+        function startQuiz() {
+            currentQuestion = 0;
+            quizScore = 0;
+            quizStarted = true;
+            
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('restartBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const container = document.getElementById('quizContainer');
+            const question = quizQuestions[currentQuestion];
+            
+            container.innerHTML = `
+                <div class="quiz-question">
+                    <div class="question-text">
+                        Question ${currentQuestion + 1} of ${quizQuestions.length}: ${question.question}
+                    </div>
+                    <div class="quiz-options">
+                        ${question.options.map((option, index) => `
+                            <div class="quiz-option" onclick="selectAnswer(${index})">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            updateQuizProgress();
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = quizQuestions[currentQuestion];
+            const options = document.querySelectorAll('.quiz-option');
+            
+            // Disable all options
+            options.forEach((option, index) => {
+                option.style.pointerEvents = 'none';
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            // Show feedback
+            const isCorrect = selectedIndex === question.correct;
+            if (isCorrect) {
+                quizScore++;
+                showFeedback(`Correct! ${question.explanation}`, 'correct');
+            } else {
+                showFeedback(`Incorrect. ${question.explanation}`, 'incorrect');
+            }
+            
+            // Show next button or finish
+            if (currentQuestion < quizQuestions.length - 1) {
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            document.getElementById('nextBtn').style.display = 'none';
+            clearFeedback();
+            showQuestion();
+        }
+
+        function finishQuiz() {
+            const container = document.getElementById('quizContainer');
+            const percentage = Math.round((quizScore / quizQuestions.length) * 100);
+            
+            container.innerHTML = `
+                <div class="quiz-question">
+                    <div class="question-text" style="text-align: center; font-size: 1.5rem;">
+                        🎉 Quiz Complete!
+                    </div>
+                    <div class="score-display">
+                        Your Score: ${quizScore} / ${quizQuestions.length} (${percentage}%)
+                    </div>
+                    <div style="text-align: center; margin-top: 20px;">
+                        ${percentage >= 80 ? 
+                            '<p style="color: #28a745; font-size: 1.2rem;">🏆 Excellent work! You\'ve mastered pronouns!</p>' :
+                            percentage >= 60 ?
+                            '<p style="color: #ffc107; font-size: 1.2rem;">👍 Good job! Keep practicing to improve!</p>' :
+                            '<p style="color: #dc3545; font-size: 1.2rem;">📚 Keep studying! Review the lesson and try again!</p>'
+                        }
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('restartBtn').style.display = 'inline-block';
+            
+            // Check for achievements
+            if (percentage >= 80) {
+                unlockAchievement('achievement3');
+            }
+            
+            saveProgress();
+            clearFeedback();
+        }
+
+        function updateQuizProgress() {
+            const progress = ((currentQuestion + 1) / quizQuestions.length) * 100;
+            document.getElementById('quizProgress').style.width = progress + '%';
+        }
+
+        // Feedback system
+        function showFeedback(message, type) {
+            clearFeedback();
+            const feedback = document.createElement('div');
+            feedback.className = `feedback ${type}`;
+            feedback.textContent = message;
+            
+            // Add to current tab
+            const activeTab = document.querySelector('.tab-content.active');
+            const container = activeTab.querySelector('.activity-container');
+            container.appendChild(feedback);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (feedback.parentNode) {
+                    feedback.remove();
+                }
+            }, 3000);
+        }
+
+        function clearFeedback() {
+            document.querySelectorAll('.feedback').forEach(feedback => {
+                feedback.remove();
+            });
+        }
+
+        // Progress tracking
+        function saveProgress() {
+            const progress = {
+                dragScore: Math.max(dragScore, parseInt(localStorage.getItem('bestPronounDragScore') || '0')),
+                quizScore: Math.max(quizScore, parseInt(localStorage.getItem('bestPronounQuizScore') || '0')),
+                achievements: JSON.parse(localStorage.getItem('pronounAchievements') || '[]')
+            };
+            
+            localStorage.setItem('bestPronounDragScore', progress.dragScore);
+            localStorage.setItem('bestPronounQuizScore', progress.quizScore);
+            localStorage.setItem('pronounAchievements', JSON.stringify(progress.achievements));
+        }
+
+        function updateProgressDisplay() {
+            const bestDrag = parseInt(localStorage.getItem('bestPronounDragScore') || '0');
+            const bestQuiz = parseInt(localStorage.getItem('bestPronounQuizScore') || '0');
+            
+            document.getElementById('bestDragScore').textContent = bestDrag;
+            document.getElementById('bestQuizScore').textContent = bestQuiz;
+            
+            const dragPercent = (bestDrag / dragTotal) * 100;
+            const quizPercent = (bestQuiz / quizQuestions.length) * 100;
+            const overall = (dragPercent + quizPercent) / 2;
+            
+            document.getElementById('dragProgress').style.width = dragPercent + '%';
+            document.getElementById('quizProgressBar').style.width = quizPercent + '%';
+            document.getElementById('overallProgress').textContent = Math.round(overall);
+            
+            // Update achievements display
+            const achievements = JSON.parse(localStorage.getItem('pronounAchievements') || '[]');
+            achievements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+                    element.style.color = 'white';
+                }
+            });
+        }
+
+        function unlockAchievement(achievementId) {
+            const achievements = JSON.parse(localStorage.getItem('pronounAchievements') || '[]');
+            if (!achievements.includes(achievementId)) {
+                achievements.push(achievementId);
+                localStorage.setItem('pronounAchievements', JSON.stringify(achievements));
+                
+                const element = document.getElementById(achievementId);
+                if (element) {
+                    element.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+                    element.style.color = 'white';
+                    showFeedback(`🏆 Achievement Unlocked: ${element.querySelector('h4').textContent}`, 'correct');
+                }
+            }
+        }
+
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+                localStorage.removeItem('bestPronounDragScore');
+                localStorage.removeItem('bestPronounQuizScore');
+                localStorage.removeItem('pronounAchievements');
+                location.reload();
+            }
+        }
+
+        // Home dashboard function
+        function goToHomeDashboard() {
+            // Navigate to the home dashboard page
+            window.location.href = 'home.html';
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDragDrop();
+            updateProgressDisplay();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97727d8e22e33e3d',t:'MTc1NjUzODA1OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

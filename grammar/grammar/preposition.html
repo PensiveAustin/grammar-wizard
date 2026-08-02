@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Preposition Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bounce {
+            animation: bounce 0.6s ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        .correct { background-color: #10b981; }
+        .incorrect { background-color: #ef4444; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-8 relative">
+            <a href="home.html" class="absolute left-0 top-0 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center space-x-2">
+                <span>🏠</span>
+                <span>Home</span>
+            </a>
+            <h1 class="text-4xl font-bold text-indigo-800 mb-2">📍 Master Prepositions</h1>
+            <p class="text-lg text-gray-600">Interactive lesson with activities and examples</p>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">📚 Lesson Topics</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button onclick="showSection('intro')" class="nav-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-3 rounded-lg transition-all duration-300 transform hover:scale-105">
+                    🎯 Introduction
+                </button>
+                <button onclick="showSection('time')" class="nav-btn bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-lg transition-all duration-300 transform hover:scale-105">
+                    ⏰ Time
+                </button>
+                <button onclick="showSection('place')" class="nav-btn bg-purple-500 hover:bg-purple-600 text-white px-4 py-3 rounded-lg transition-all duration-300 transform hover:scale-105">
+                    📍 Place
+                </button>
+                <button onclick="showSection('direction')" class="nav-btn bg-orange-500 hover:bg-orange-600 text-white px-4 py-3 rounded-lg transition-all duration-300 transform hover:scale-105">
+                    ➡️ Direction
+                </button>
+                <button onclick="showSection('examples')" class="nav-btn bg-pink-500 hover:bg-pink-600 text-white px-4 py-3 rounded-lg transition-all duration-300 transform hover:scale-105">
+                    💡 Examples
+                </button>
+                <button onclick="showSection('activity1')" class="nav-btn bg-red-500 hover:bg-red-600 text-white px-4 py-3 rounded-lg transition-all duration-300 transform hover:scale-105">
+                    🎮 Quiz Game
+                </button>
+                <button onclick="showSection('activity2')" class="nav-btn bg-teal-500 hover:bg-teal-600 text-white px-4 py-3 rounded-lg transition-all duration-300 transform hover:scale-105">
+                    🏠 Room Activity
+                </button>
+                <button onclick="showSection('practice')" class="nav-btn bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-3 rounded-lg transition-all duration-300 transform hover:scale-105">
+                    ✍️ Practice
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Sections -->
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <!-- Introduction Section -->
+            <div id="intro" class="content-section">
+                <h2 class="text-3xl font-bold text-indigo-800 mb-6">🎯 What are Prepositions?</h2>
+                <div class="space-y-6">
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <p class="text-lg text-gray-700 mb-4">
+                            Prepositions are small words that show the relationship between other words in a sentence. 
+                            They tell us about position, time, direction, and more!
+                        </p>
+                        <div class="bg-white p-4 rounded-lg border-l-4 border-blue-500">
+                            <p class="font-semibold text-gray-800">Example:</p>
+                            <p class="text-gray-700">"The cat is <span class="bg-yellow-200 px-2 py-1 rounded font-semibold">on</span> the table."</p>
+                            <p class="text-sm text-gray-600 mt-2">Here, "on" shows the position of the cat.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="bg-green-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl mb-2">⏰</div>
+                            <h3 class="font-semibold text-green-800">Time</h3>
+                            <p class="text-sm text-gray-600">at, on, in, during</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl mb-2">📍</div>
+                            <h3 class="font-semibold text-purple-800">Place</h3>
+                            <p class="text-sm text-gray-600">in, on, at, under</p>
+                        </div>
+                        <div class="bg-orange-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl mb-2">➡️</div>
+                            <h3 class="font-semibold text-orange-800">Direction</h3>
+                            <p class="text-sm text-gray-600">to, from, into, onto</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Time Prepositions -->
+            <div id="time" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-green-800 mb-6">⏰ Time Prepositions</h2>
+                <div class="space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-green-50 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold text-green-800 mb-4">📅 AT</h3>
+                            <ul class="space-y-2 text-gray-700">
+                                <li>• Specific times: <strong>at 3 o'clock</strong></li>
+                                <li>• Meal times: <strong>at breakfast</strong></li>
+                                <li>• Special times: <strong>at midnight</strong></li>
+                                <li>• Holidays: <strong>at Christmas</strong></li>
+                            </ul>
+                        </div>
+                        <div class="bg-blue-50 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold text-blue-800 mb-4">📆 ON</h3>
+                            <ul class="space-y-2 text-gray-700">
+                                <li>• Days: <strong>on Monday</strong></li>
+                                <li>• Dates: <strong>on July 4th</strong></li>
+                                <li>• Special days: <strong>on my birthday</strong></li>
+                                <li>• Weekends: <strong>on the weekend</strong></li>
+                            </ul>
+                        </div>
+                        <div class="bg-purple-50 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold text-purple-800 mb-4">📅 IN</h3>
+                            <ul class="space-y-2 text-gray-700">
+                                <li>• Months: <strong>in January</strong></li>
+                                <li>• Years: <strong>in 2024</strong></li>
+                                <li>• Seasons: <strong>in summer</strong></li>
+                                <li>• Parts of day: <strong>in the morning</strong></li>
+                            </ul>
+                        </div>
+                        <div class="bg-orange-50 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold text-orange-800 mb-4">⏳ DURING</h3>
+                            <ul class="space-y-2 text-gray-700">
+                                <li>• Events: <strong>during the movie</strong></li>
+                                <li>• Periods: <strong>during the war</strong></li>
+                                <li>• Activities: <strong>during class</strong></li>
+                                <li>• Time spans: <strong>during the night</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Place Prepositions -->
+            <div id="place" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-purple-800 mb-6">📍 Place Prepositions</h2>
+                <div class="space-y-6">
+                    <div class="bg-gray-100 p-6 rounded-lg">
+                        <div class="text-center mb-6">
+                            <h3 class="text-xl font-semibold mb-4">Visual Guide</h3>
+                            <div class="relative bg-white p-8 rounded-lg border-2 border-gray-300 mx-auto max-w-md">
+                                <div class="absolute top-2 left-1/2 transform -translate-x-1/2 text-sm font-semibold text-blue-600">ABOVE</div>
+                                <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 text-sm font-semibold text-green-600">BELOW</div>
+                                <div class="absolute left-2 top-1/2 transform -translate-y-1/2 text-sm font-semibold text-red-600">LEFT</div>
+                                <div class="absolute right-2 top-1/2 transform -translate-y-1/2 text-sm font-semibold text-orange-600">RIGHT</div>
+                                <div class="w-16 h-16 bg-yellow-400 rounded-lg mx-auto flex items-center justify-center text-2xl">📦</div>
+                                <div class="text-center mt-2 text-sm font-semibold text-purple-600">ON THE BOX</div>
+                                <div class="absolute -bottom-8 left-1/2 transform -translate-x-1/2 text-sm font-semibold text-indigo-600">UNDER</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-blue-800 mb-2">IN</h4>
+                            <p class="text-sm text-gray-700">Inside something</p>
+                            <p class="text-xs text-gray-600 mt-1">in the box, in the room</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-green-800 mb-2">ON</h4>
+                            <p class="text-sm text-gray-700">Surface contact</p>
+                            <p class="text-xs text-gray-600 mt-1">on the table, on the wall</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-purple-800 mb-2">AT</h4>
+                            <p class="text-sm text-gray-700">Specific location</p>
+                            <p class="text-xs text-gray-600 mt-1">at school, at home</p>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-red-800 mb-2">UNDER</h4>
+                            <p class="text-sm text-gray-700">Below something</p>
+                            <p class="text-xs text-gray-600 mt-1">under the bed, under the bridge</p>
+                        </div>
+                        <div class="bg-orange-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-orange-800 mb-2">BETWEEN</h4>
+                            <p class="text-sm text-gray-700">In the middle of two</p>
+                            <p class="text-xs text-gray-600 mt-1">between the trees</p>
+                        </div>
+                        <div class="bg-teal-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-teal-800 mb-2">BEHIND</h4>
+                            <p class="text-sm text-gray-700">At the back of</p>
+                            <p class="text-xs text-gray-600 mt-1">behind the house</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direction Prepositions -->
+            <div id="direction" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-orange-800 mb-6">➡️ Direction Prepositions</h2>
+                <div class="space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-orange-50 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold text-orange-800 mb-4">Movement TO</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">🏠</span>
+                                    <span class="text-2xl">➡️</span>
+                                    <span class="text-2xl">🏫</span>
+                                </div>
+                                <p class="text-gray-700">I'm going <strong>to</strong> school.</p>
+                                <p class="text-gray-700">She walked <strong>to</strong> the store.</p>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold text-blue-800 mb-4">Movement FROM</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">🏫</span>
+                                    <span class="text-2xl">⬅️</span>
+                                    <span class="text-2xl">🏠</span>
+                                </div>
+                                <p class="text-gray-700">I came <strong>from</strong> school.</p>
+                                <p class="text-gray-700">The train <strong>from</strong> London.</p>
+                            </div>
+                        </div>
+                        <div class="bg-green-50 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold text-green-800 mb-4">INTO</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">🚶</span>
+                                    <span class="text-2xl">➡️</span>
+                                    <span class="text-2xl">🏠</span>
+                                </div>
+                                <p class="text-gray-700">He walked <strong>into</strong> the room.</p>
+                                <p class="text-gray-700">Jump <strong>into</strong> the pool.</p>
+                            </div>
+                        </div>
+                        <div class="bg-purple-50 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold text-purple-800 mb-4">THROUGH</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">🚶</span>
+                                    <span class="text-2xl">🌳</span>
+                                    <span class="text-2xl">🌳</span>
+                                </div>
+                                <p class="text-gray-700">Walk <strong>through</strong> the forest.</p>
+                                <p class="text-gray-700">Drive <strong>through</strong> the tunnel.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Examples Section -->
+            <div id="examples" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-pink-800 mb-6">💡 Interactive Examples</h2>
+                <div class="space-y-6">
+                    <div class="bg-pink-50 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4">Click to see prepositions in action!</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="example-card bg-white p-4 rounded-lg border-2 border-gray-200 cursor-pointer hover:border-pink-400 transition-all" onclick="highlightPreposition(this, 'at')">
+                                <p class="text-gray-700">I wake up <span class="preposition">at</span> 7 AM every day.</p>
+                                <div class="explanation hidden mt-2 p-2 bg-pink-100 rounded text-sm">
+                                    "At" is used for specific times! ⏰
+                                </div>
+                            </div>
+                            <div class="example-card bg-white p-4 rounded-lg border-2 border-gray-200 cursor-pointer hover:border-pink-400 transition-all" onclick="highlightPreposition(this, 'in')">
+                                <p class="text-gray-700">The books are <span class="preposition">in</span> the library.</p>
+                                <div class="explanation hidden mt-2 p-2 bg-pink-100 rounded text-sm">
+                                    "In" shows something is inside! 📚
+                                </div>
+                            </div>
+                            <div class="example-card bg-white p-4 rounded-lg border-2 border-gray-200 cursor-pointer hover:border-pink-400 transition-all" onclick="highlightPreposition(this, 'on')">
+                                <p class="text-gray-700">The cat is sleeping <span class="preposition">on</span> the sofa.</p>
+                                <div class="explanation hidden mt-2 p-2 bg-pink-100 rounded text-sm">
+                                    "On" shows surface contact! 🐱
+                                </div>
+                            </div>
+                            <div class="example-card bg-white p-4 rounded-lg border-2 border-gray-200 cursor-pointer hover:border-pink-400 transition-all" onclick="highlightPreposition(this, 'under')">
+                                <p class="text-gray-700">The dog hides <span class="preposition">under</span> the table.</p>
+                                <div class="explanation hidden mt-2 p-2 bg-pink-100 rounded text-sm">
+                                    "Under" means below something! 🐕
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Activity -->
+            <div id="activity1" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-red-800 mb-6">🎮 Preposition Quiz Game</h2>
+                <div class="bg-red-50 p-6 rounded-lg">
+                    <div id="quiz-container">
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-lg font-semibold">Question <span id="question-number">1</span> of 5</span>
+                                <span class="bg-red-200 px-3 py-1 rounded-full text-red-800 font-semibold">Score: <span id="score">0</span></span>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg">
+                                <p class="text-xl mb-4" id="quiz-question">I will meet you ___ 3 o'clock.</p>
+                                <div class="grid grid-cols-2 gap-3" id="quiz-options">
+                                    <button class="quiz-option bg-gray-100 hover:bg-gray-200 p-3 rounded-lg transition-all" onclick="selectAnswer(this, 'at')">at</button>
+                                    <button class="quiz-option bg-gray-100 hover:bg-gray-200 p-3 rounded-lg transition-all" onclick="selectAnswer(this, 'in')">in</button>
+                                    <button class="quiz-option bg-gray-100 hover:bg-gray-200 p-3 rounded-lg transition-all" onclick="selectAnswer(this, 'on')">on</button>
+                                    <button class="quiz-option bg-gray-100 hover:bg-gray-200 p-3 rounded-lg transition-all" onclick="selectAnswer(this, 'during')">during</button>
+                                </div>
+                                <div id="quiz-feedback" class="mt-4 hidden"></div>
+                                <button id="next-question" class="mt-4 bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600 transition-all hidden" onclick="nextQuestion()">Next Question</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Room Activity -->
+            <div id="activity2" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-teal-800 mb-6">🏠 Interactive Room Activity</h2>
+                <div class="bg-teal-50 p-6 rounded-lg">
+                    <p class="text-lg mb-6 text-gray-700">Click on objects in the room to learn prepositions!</p>
+                    <div class="relative bg-gradient-to-b from-blue-200 to-green-200 p-8 rounded-lg mx-auto max-w-2xl" style="height: 400px;">
+                        <!-- Room elements -->
+                        <div class="absolute bottom-0 left-0 right-0 h-16 bg-brown-600" style="background-color: #8B4513;"></div>
+                        
+                        <!-- Table -->
+                        <div class="absolute bottom-16 left-1/2 transform -translate-x-1/2 w-32 h-16 bg-yellow-800 rounded cursor-pointer hover:shadow-lg transition-all" onclick="showRoomDescription('table', 'The lamp is ON the table')">
+                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-yellow-400 rounded-full cursor-pointer" onclick="event.stopPropagation(); showRoomDescription('lamp', 'The lamp is ON the table')">💡</div>
+                        </div>
+                        
+                        <!-- Chair -->
+                        <div class="absolute bottom-16 left-8 w-12 h-16 bg-red-600 rounded cursor-pointer hover:shadow-lg transition-all" onclick="showRoomDescription('chair', 'The chair is BESIDE the table')">🪑</div>
+                        
+                        <!-- Cat under table -->
+                        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-2xl cursor-pointer hover:scale-110 transition-all" onclick="showRoomDescription('cat', 'The cat is UNDER the table')">🐱</div>
+                        
+                        <!-- Picture on wall -->
+                        <div class="absolute top-8 left-8 w-16 h-12 bg-white border-4 border-gray-800 cursor-pointer hover:shadow-lg transition-all" onclick="showRoomDescription('picture', 'The picture is ON the wall')">🖼️</div>
+                        
+                        <!-- Clock on wall -->
+                        <div class="absolute top-8 right-8 text-3xl cursor-pointer hover:scale-110 transition-all" onclick="showRoomDescription('clock', 'The clock is ON the wall')">🕐</div>
+                        
+                        <!-- Plant in corner -->
+                        <div class="absolute bottom-16 right-8 text-3xl cursor-pointer hover:scale-110 transition-all" onclick="showRoomDescription('plant', 'The plant is IN the corner')">🪴</div>
+                        
+                        <!-- Book on floor -->
+                        <div class="absolute bottom-4 left-24 text-2xl cursor-pointer hover:scale-110 transition-all" onclick="showRoomDescription('book', 'The book is ON the floor')">📚</div>
+                    </div>
+                    
+                    <div id="room-description" class="mt-6 p-4 bg-white rounded-lg border-2 border-teal-300 hidden">
+                        <p class="text-lg font-semibold text-teal-800" id="room-text"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Practice Section -->
+            <div id="practice" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-indigo-800 mb-6">✍️ Fill in the Blanks Practice</h2>
+                <div class="bg-indigo-50 p-6 rounded-lg">
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold mb-4">Complete the sentences:</h3>
+                            <div class="space-y-4">
+                                <div class="practice-item">
+                                    <p class="text-lg mb-2">1. I was born ___ 1995.</p>
+                                    <input type="text" class="practice-input border-2 border-gray-300 rounded px-3 py-2 w-24" data-answer="in" onblur="checkPracticeAnswer(this)">
+                                    <span class="feedback ml-2"></span>
+                                </div>
+                                <div class="practice-item">
+                                    <p class="text-lg mb-2">2. The meeting is ___ Monday.</p>
+                                    <input type="text" class="practice-input border-2 border-gray-300 rounded px-3 py-2 w-24" data-answer="on" onblur="checkPracticeAnswer(this)">
+                                    <span class="feedback ml-2"></span>
+                                </div>
+                                <div class="practice-item">
+                                    <p class="text-lg mb-2">3. She is waiting ___ the bus stop.</p>
+                                    <input type="text" class="practice-input border-2 border-gray-300 rounded px-3 py-2 w-24" data-answer="at" onblur="checkPracticeAnswer(this)">
+                                    <span class="feedback ml-2"></span>
+                                </div>
+                                <div class="practice-item">
+                                    <p class="text-lg mb-2">4. The bird flew ___ the window.</p>
+                                    <input type="text" class="practice-input border-2 border-gray-300 rounded px-3 py-2 w-24" data-answer="through" onblur="checkPracticeAnswer(this)">
+                                    <span class="feedback ml-2"></span>
+                                </div>
+                                <div class="practice-item">
+                                    <p class="text-lg mb-2">5. The keys are ___ the drawer.</p>
+                                    <input type="text" class="practice-input border-2 border-gray-300 rounded px-3 py-2 w-24" data-answer="in" onblur="checkPracticeAnswer(this)">
+                                    <span class="feedback ml-2"></span>
+                                </div>
+                            </div>
+                            <button onclick="checkAllAnswers()" class="mt-6 bg-indigo-500 text-white px-6 py-3 rounded-lg hover:bg-indigo-600 transition-all">Check All Answers</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-8 bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-lg font-semibold mb-4">📊 Your Progress</h3>
+            <div class="bg-gray-200 rounded-full h-4">
+                <div id="progress-bar" class="bg-gradient-to-r from-blue-500 to-purple-500 h-4 rounded-full transition-all duration-500" style="width: 12.5%"></div>
+            </div>
+            <p class="text-sm text-gray-600 mt-2">Complete all sections to master prepositions!</p>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data
+        const quizData = [
+            {
+                question: "I will meet you ___ 3 o'clock.",
+                options: ["at", "in", "on", "during"],
+                correct: "at",
+                explanation: "We use 'at' for specific times!"
+            },
+            {
+                question: "The book is ___ the table.",
+                options: ["in", "on", "at", "under"],
+                correct: "on",
+                explanation: "We use 'on' for surfaces!"
+            },
+            {
+                question: "She was born ___ December.",
+                options: ["at", "in", "on", "during"],
+                correct: "in",
+                explanation: "We use 'in' for months!"
+            },
+            {
+                question: "The cat is hiding ___ the bed.",
+                options: ["on", "in", "under", "at"],
+                correct: "under",
+                explanation: "We use 'under' for below something!"
+            },
+            {
+                question: "I'm going ___ school now.",
+                options: ["at", "in", "on", "to"],
+                correct: "to",
+                explanation: "We use 'to' for direction/destination!"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let sectionsCompleted = new Set();
+
+        // Navigation functions
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            document.getElementById(sectionId).classList.add('fade-in');
+            
+            // Update progress
+            sectionsCompleted.add(sectionId);
+            updateProgress();
+            
+            // Reset quiz if showing quiz section
+            if (sectionId === 'activity1') {
+                resetQuiz();
+            }
+        }
+
+        function updateProgress() {
+            const totalSections = 8;
+            const completed = sectionsCompleted.size;
+            const percentage = (completed / totalSections) * 100;
+            document.getElementById('progress-bar').style.width = percentage + '%';
+        }
+
+        // Example highlighting
+        function highlightPreposition(element, prep) {
+            const preposition = element.querySelector('.preposition');
+            const explanation = element.querySelector('.explanation');
+            
+            preposition.classList.add('bg-yellow-300', 'px-2', 'py-1', 'rounded', 'bounce');
+            explanation.classList.remove('hidden');
+            
+            setTimeout(() => {
+                preposition.classList.remove('bounce');
+            }, 600);
+        }
+
+        // Quiz functions
+        function resetQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('score').textContent = score;
+            document.getElementById('question-number').textContent = '1';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= quizData.length) {
+                showQuizResults();
+                return;
+            }
+
+            const question = quizData[currentQuestion];
+            document.getElementById('quiz-question').textContent = question.question;
+            document.getElementById('question-number').textContent = currentQuestion + 1;
+            
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'quiz-option bg-gray-100 hover:bg-gray-200 p-3 rounded-lg transition-all';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(button, option);
+                optionsContainer.appendChild(button);
+            });
+            
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('next-question').classList.add('hidden');
+        }
+
+        function selectAnswer(button, answer) {
+            const question = quizData[currentQuestion];
+            const feedback = document.getElementById('quiz-feedback');
+            const nextButton = document.getElementById('next-question');
+            
+            // Disable all options
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.disabled = true;
+                opt.classList.remove('hover:bg-gray-200');
+            });
+            
+            if (answer === question.correct) {
+                button.classList.add('correct');
+                button.classList.add('text-white');
+                score++;
+                document.getElementById('score').textContent = score;
+                feedback.innerHTML = `<div class="text-green-600 font-semibold">✅ Correct! ${question.explanation}</div>`;
+            } else {
+                button.classList.add('incorrect');
+                button.classList.add('text-white');
+                // Highlight correct answer
+                document.querySelectorAll('.quiz-option').forEach(opt => {
+                    if (opt.textContent === question.correct) {
+                        opt.classList.add('correct');
+                        opt.classList.add('text-white');
+                    }
+                });
+                feedback.innerHTML = `<div class="text-red-600 font-semibold">❌ Incorrect. ${question.explanation}</div>`;
+            }
+            
+            feedback.classList.remove('hidden');
+            nextButton.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            // Reset option styles
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.disabled = false;
+                opt.classList.remove('correct', 'incorrect', 'text-white');
+                opt.classList.add('hover:bg-gray-200');
+            });
+            
+            loadQuestion();
+        }
+
+        function showQuizResults() {
+            const container = document.getElementById('quiz-container');
+            const percentage = (score / quizData.length) * 100;
+            let message = '';
+            
+            if (percentage >= 80) {
+                message = '🎉 Excellent! You\'re a preposition master!';
+            } else if (percentage >= 60) {
+                message = '👍 Good job! Keep practicing!';
+            } else {
+                message = '📚 Keep studying! You\'ll get better!';
+            }
+            
+            container.innerHTML = `
+                <div class="text-center">
+                    <h3 class="text-2xl font-bold mb-4">Quiz Complete!</h3>
+                    <div class="text-6xl mb-4">${percentage >= 80 ? '🏆' : percentage >= 60 ? '🎯' : '📖'}</div>
+                    <p class="text-xl mb-4">${message}</p>
+                    <p class="text-lg mb-6">Your Score: ${score}/${quizData.length} (${percentage}%)</p>
+                    <button onclick="resetQuiz()" class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 transition-all">Try Again</button>
+                </div>
+            `;
+        }
+
+        // Room activity
+        function showRoomDescription(item, description) {
+            const descriptionDiv = document.getElementById('room-description');
+            const textElement = document.getElementById('room-text');
+            
+            textElement.textContent = description;
+            descriptionDiv.classList.remove('hidden');
+            descriptionDiv.classList.add('bounce');
+            
+            setTimeout(() => {
+                descriptionDiv.classList.remove('bounce');
+            }, 600);
+        }
+
+        // Practice functions
+        function checkPracticeAnswer(input) {
+            const answer = input.value.toLowerCase().trim();
+            const correct = input.dataset.answer;
+            const feedback = input.parentElement.querySelector('.feedback');
+            
+            if (answer === correct) {
+                input.classList.remove('border-red-300');
+                input.classList.add('border-green-300');
+                feedback.innerHTML = '<span class="text-green-600">✅</span>';
+            } else if (answer !== '') {
+                input.classList.remove('border-green-300');
+                input.classList.add('border-red-300');
+                feedback.innerHTML = '<span class="text-red-600">❌</span>';
+            } else {
+                input.classList.remove('border-green-300', 'border-red-300');
+                feedback.innerHTML = '';
+            }
+        }
+
+        function checkAllAnswers() {
+            const inputs = document.querySelectorAll('.practice-input');
+            let correct = 0;
+            let total = inputs.length;
+            
+            inputs.forEach(input => {
+                const answer = input.value.toLowerCase().trim();
+                const correctAnswer = input.dataset.answer;
+                const feedback = input.parentElement.querySelector('.feedback');
+                
+                if (answer === correctAnswer) {
+                    input.classList.remove('border-red-300');
+                    input.classList.add('border-green-300');
+                    feedback.innerHTML = '<span class="text-green-600">✅ Correct!</span>';
+                    correct++;
+                } else {
+                    input.classList.remove('border-green-300');
+                    input.classList.add('border-red-300');
+                    feedback.innerHTML = `<span class="text-red-600">❌ Answer: ${correctAnswer}</span>`;
+                }
+            });
+            
+            // Show overall result
+            const resultDiv = document.createElement('div');
+            resultDiv.className = 'mt-4 p-4 rounded-lg text-center font-semibold';
+            
+            if (correct === total) {
+                resultDiv.classList.add('bg-green-100', 'text-green-800');
+                resultDiv.textContent = `🎉 Perfect! You got all ${total} correct!`;
+            } else {
+                resultDiv.classList.add('bg-blue-100', 'text-blue-800');
+                resultDiv.textContent = `Good effort! You got ${correct} out of ${total} correct.`;
+            }
+            
+            // Remove existing result if any
+            const existingResult = document.querySelector('.practice-result');
+            if (existingResult) {
+                existingResult.remove();
+            }
+            
+            resultDiv.classList.add('practice-result');
+            document.querySelector('#practice .bg-white').appendChild(resultDiv);
+        }
+
+        // Initialize the lesson
+        document.addEventListener('DOMContentLoaded', function() {
+            showSection('intro');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97783199a2d83e17',t:'MTc1NjU5Nzg2MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

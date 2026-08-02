@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>30-Point Diagnostic Grammar Pre-Test</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="h-full text-slate-800 flex flex-col justify-between">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-indigo-900 text-white shadow-md border-b border-indigo-800 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-lg font-bold text-xl flex items-center justify-center w-10 h-10 shadow-sm">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-bold tracking-tight">Grammar Diagnostic Pre-Test</h1>
+                    <p class="text-xs text-indigo-200">30 Points &bull; Diagnostic Assessment & Analytics</p>
+                </div>
+            </div>
+            <div id="quiz-status-badge" class="hidden sm:flex items-center space-x-2 bg-indigo-800 px-3 py-1.5 rounded-full text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="header-progress-text">Question 1 of 30</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+
+        <!-- SCREEN 1: WELCOME / INTRO SCREEN -->
+        <div id="screen-welcome" class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-10 max-w-3xl mx-auto w-full transition-all duration-300">
+            <div class="text-center mb-8">
+                <span class="inline-block bg-indigo-100 text-indigo-700 font-semibold px-3 py-1 rounded-full text-xs uppercase tracking-wider mb-3">Diagnostic Assessment</span>
+                <h2 class="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">Comprehensive Grammar Evaluation</h2>
+                <p class="text-slate-600 text-sm md:text-base leading-relaxed max-w-xl mx-auto">
+                    Evaluate your mastery across core English grammar concepts. Upon completion, you will receive an in-depth diagnosis highlighting specific areas where you excel and concepts where you face difficulty.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center text-center">
+                    <i class="fa-solid fa-list-check text-indigo-600 text-2xl mb-2"></i>
+                    <span class="text-xl font-bold text-slate-800">30 Questions</span>
+                    <span class="text-xs text-slate-500">1 Point Per Question</span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center text-center">
+                    <i class="fa-solid fa-layer-group text-indigo-600 text-2xl mb-2"></i>
+                    <span class="text-xl font-bold text-slate-800">6 Key Domains</span>
+                    <span class="text-xs text-slate-500">Targeted Diagnostic Areas</span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center text-center">
+                    <i class="fa-solid fa-chart-pie text-indigo-600 text-2xl mb-2"></i>
+                    <span class="text-xl font-bold text-slate-800">Weak Area Alert</span>
+                    <span class="text-xs text-slate-500">Personalized Feedback</span>
+                </div>
+            </div>
+
+            <!-- Categories Included List -->
+            <div class="mb-8">
+                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Grammar Domains Tested:</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-600">
+                    <div class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-emerald-500 text-xs"></i> <span>Subject-Verb Agreement</span></div>
+                    <div class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-emerald-500 text-xs"></i> <span>Verb Tenses & Aspect</span></div>
+                    <div class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-emerald-500 text-xs"></i> <span>Pronoun Case & Agreement</span></div>
+                    <div class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-emerald-500 text-xs"></i> <span>Sentence Structure & Modifiers</span></div>
+                    <div class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-emerald-500 text-xs"></i> <span>Punctuation & Mechanics</span></div>
+                    <div class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-emerald-500 text-xs"></i> <span>Diction, Idioms & Prepositions</span></div>
+                </div>
+            </div>
+
+            <button id="btn-start" onclick="startQuiz()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg hover:shadow-indigo-500/25 transition duration-200 text-lg flex items-center justify-center space-x-2">
+                <span>Begin Diagnostic Test</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <!-- SCREEN 2: ACTIVE QUIZ SCREEN -->
+        <div id="screen-quiz" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <!-- Question Content Section (Cols 1-3) -->
+            <div class="lg:col-span-3 space-y-6">
+                <!-- Top Progress Bar Card -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center text-sm font-semibold text-slate-600 mb-2">
+                        <span id="progress-question-num">Question 1 of 30</span>
+                        <span id="progress-percentage-text">0% Completed</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                        <div id="progress-bar-fill" class="bg-indigo-600 h-full transition-all duration-300 rounded-full" style="width: 3.33%;"></div>
+                    </div>
+                </div>
+
+                <!-- Main Question Box -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8 relative">
+                    <!-- Category Badge -->
+                    <div class="flex items-center justify-between mb-4">
+                        <span id="question-category" class="inline-block bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-1 rounded-md border border-indigo-100 uppercase tracking-wide">
+                            Subject-Verb Agreement
+                        </span>
+                        <button onclick="toggleBookmark()" id="btn-bookmark" class="text-slate-400 hover:text-amber-500 text-sm font-medium transition flex items-center space-x-1">
+                            <i class="fa-regular fa-bookmark" id="bookmark-icon"></i>
+                            <span id="bookmark-text">Mark for Review</span>
+                        </button>
+                    </div>
+
+                    <!-- Question Prompt -->
+                    <h2 id="question-text" class="text-lg md:text-xl font-bold text-slate-900 mb-6 leading-relaxed">
+                        Loading question...
+                    </h2>
+
+                    <!-- Options Container -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Options injected dynamically via JavaScript -->
+                    </div>
+
+                    <!-- Answer Required Warning Alert -->
+                    <div id="answer-warning-msg" class="hidden mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 text-base"></i>
+                        <span id="warning-text-content">Please select an answer before moving to the next question.</span>
+                    </div>
+
+                    <!-- Navigation Action Buttons -->
+                    <div class="flex justify-between items-center pt-8 border-t border-slate-100 mt-8">
+                        <button id="btn-prev" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center space-x-2">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                            <span>Previous</span>
+                        </button>
+
+                        <div class="flex space-x-3">
+                            <button id="btn-next" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow transition flex items-center space-x-2">
+                                <span>Next</span>
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                            <button id="btn-submit" onclick="confirmSubmit()" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition items-center space-x-2">
+                                <i class="fa-solid fa-check text-xs"></i>
+                                <span>Submit Pre-Test</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Palette Sidebar (Col 4) -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 sticky top-20">
+                    <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center justify-between">
+                        <span>Question Navigator</span>
+                        <span id="answered-count-badge" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-normal">0/30</span>
+                    </h3>
+
+                    <div class="grid grid-cols-5 gap-2 my-4" id="question-palette">
+                        <!-- 30 Palette buttons injected via JS -->
+                    </div>
+
+                    <div class="text-xs space-y-2 pt-3 border-t border-slate-100 text-slate-500">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>
+                            <span>Answered</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded border border-slate-300 bg-white inline-block"></span>
+                            <span>Unanswered</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>
+                            <span>Marked for Review</span>
+                        </div>
+                    </div>
+
+                    <button onclick="confirmSubmit()" class="w-full mt-5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold border border-emerald-200 rounded-xl text-sm transition">
+                        Finish & View Results
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULTS & DIAGNOSTIC ANALYTICS -->
+        <div id="screen-results" class="hidden space-y-8">
+            
+            <!-- Overview Summary Card -->
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                    <!-- Left: Score Badge -->
+                    <div class="flex flex-col items-center justify-center text-center p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Your Total Score</span>
+                        <div class="flex items-baseline space-x-1 my-2">
+                            <span id="result-score-num" class="text-5xl font-extrabold text-indigo-600">0</span>
+                            <span class="text-2xl font-bold text-slate-400">/ 30</span>
+                        </div>
+                        <span id="result-percentage-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-3">
+                            0% Accuracy
+                        </span>
+                        <p id="result-performance-title" class="text-sm font-semibold text-slate-700">Competency Level</p>
+                    </div>
+
+                    <!-- Center & Right: Diagnosis summary -->
+                    <div class="md:col-span-2 space-y-4">
+                        <div>
+                            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Diagnostic Assessment</span>
+                            <h2 class="text-2xl font-bold text-slate-900">Grammar Proficiency Breakdown</h2>
+                        </div>
+                        <p id="result-summary-text" class="text-slate-600 text-sm leading-relaxed">
+                            Based on your responses, we have evaluated your performance across all 6 core grammar domains. Review the diagnostic breakdown below to target specific topics for study and improvement.
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="scrollToDiagnostic()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-sm transition flex items-center space-x-2">
+                                <i class="fa-solid fa-chart-line"></i>
+                                <span>View Weak Areas</span>
+                            </button>
+                            <button onclick="restartQuiz()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-sm transition flex items-center space-x-2">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>Retake Pre-Test</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DIAGNOSTIC AREA: HARD TO COPE WITH / WEAK AREAS PANEL -->
+            <div id="diagnostic-section" class="bg-amber-50/70 border border-amber-200 rounded-2xl p-6 md:p-8 space-y-6">
+                <div class="flex items-start space-x-3">
+                    <div class="p-3 bg-amber-500 text-white rounded-xl shadow-md">
+                        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Areas Where You Struggle / Hard to Cope With</h3>
+                        <p class="text-sm text-slate-600">
+                            These grammar domains yielded accuracy below 70%. Focus your revision on these concepts to raise your written accuracy.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Dynamic Weak Areas Grid -->
+                <div id="weak-areas-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Weak areas injected dynamically -->
+                </div>
+            </div>
+
+            <!-- Complete Category Performance Breakdown Bar Charts -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8 space-y-6">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
+                    <i class="fa-solid fa-chart-bar text-indigo-600"></i>
+                    <span>Category-by-Category Diagnostic Analytics</span>
+                </h3>
+
+                <div id="category-breakdown-list" class="space-y-4">
+                    <!-- Category performance bars injected dynamically -->
+                </div>
+            </div>
+
+            <!-- Question-by-Question Detailed Review -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
+                        <i class="fa-solid fa-list-check text-indigo-600"></i>
+                        <span>Detailed Item Analysis & Explanations</span>
+                    </h3>
+                    <div class="flex items-center space-x-2 text-xs">
+                        <button onclick="filterReview('all')" id="filter-btn-all" class="px-3 py-1 bg-indigo-600 text-white font-semibold rounded-md">All (30)</button>
+                        <button onclick="filterReview('incorrect')" id="filter-btn-incorrect" class="px-3 py-1 bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold rounded-md">Incorrect Only</button>
+                    </div>
+                </div>
+
+                <div id="review-questions-container" class="space-y-4">
+                    <!-- Reviewed items injected dynamically -->
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Modal Dialog for Submission Confirmation -->
+    <div id="submit-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-100 space-y-4">
+            <div class="text-center">
+                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i class="fa-solid fa-paper-plane text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Submit Pre-Test?</h3>
+                <p id="modal-unanswered-warning" class="text-slate-600 text-sm mt-1">
+                    Are you sure you want to finalize your diagnostic test?
+                </p>
+            </div>
+            <div class="flex space-x-3 pt-2">
+                <button onclick="closeSubmitModal()" class="flex-1 py-2.5 border border-slate-300 font-semibold text-slate-700 rounded-xl hover:bg-slate-50 transition text-sm">
+                    Continue Testing
+                </button>
+                <button onclick="finalizeQuiz()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow transition text-sm">
+                    Submit Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Strictly verified 30-Question Grammar Pre-Test Data Array
+        const GRAMMAR_QUESTIONS = [
+            // CATEGORY 1: Subject-Verb Agreement (Questions 1-5)
+            {
+                id: 1,
+                category: "Subject-Verb Agreement",
+                question: "Neither the principal nor the teachers _____ prepared for the unannounced emergency drill.",
+                options: ["was", "were", "is", "has been"],
+                answer: 1, // "were"
+                explanation: "When subjects are joined by 'neither... nor', the verb agrees with the closer subject. 'Teachers' is plural, so 'were' is correct."
+            },
+            {
+                id: 2,
+                category: "Subject-Verb Agreement",
+                question: "The collection of rare, antique manuscripts _____ safely secured in the climate-controlled vault.",
+                options: ["are", "were", "is", "have been"],
+                answer: 2, // "is"
+                explanation: "The head noun of the subject phrase is 'collection' (singular), not 'manuscripts'. Singular subjects require singular verbs ('is')."
+            },
+            {
+                id: 3,
+                category: "Subject-Verb Agreement",
+                question: "Every student and instructor _____ required to submit their health clearance form prior to entry.",
+                options: ["is", "are", "were", "have been"],
+                answer: 0, // "is"
+                explanation: "When compound subjects joined by 'and' are preceded by 'every' or 'each', they take a singular verb ('is')."
+            },
+            {
+                id: 4,
+                category: "Subject-Verb Agreement",
+                question: "Statistics _____ a required course for data science majors, but the team's official statistics _____ released every Friday.",
+                options: ["are; are", "is; are", "is; is", "are; is"],
+                answer: 1, // "is; are"
+                explanation: "When referring to a field of study or course title, 'Statistics' is singular ('is'). When referring to numerical data calculations or figures, 'statistics' is plural ('are')."
+            },
+            {
+                id: 5,
+                category: "Subject-Verb Agreement",
+                question: "A number of applicants _____ requested an extension, although the total number of submissions _____ high.",
+                options: ["has; is", "have; are", "have; is", "has; are"],
+                answer: 2, // "have; is"
+                explanation: "The expression 'a number of' takes a plural verb ('have requested'), while 'the number of' takes a singular verb ('is high')."
+            },
+
+            // CATEGORY 2: Verb Tenses & Aspect (Questions 6-10)
+            {
+                id: 6,
+                category: "Verb Tenses & Aspect",
+                question: "By the time the search party arrived, the lost hikers _____ under an improvised shelter for over eight hours.",
+                options: ["have waited", "waited", "had been waiting", "were waiting"],
+                answer: 2, // "had been waiting"
+                explanation: "The past perfect continuous ('had been waiting') correctly indicates an action that began in the past and continued up until another point in the past."
+            },
+            {
+                id: 7,
+                category: "Verb Tenses & Aspect",
+                question: "If the committee _____ the proposal earlier, we would not be facing this budget deficit today.",
+                options: ["approved", "had approved", "would approve", "has approved"],
+                answer: 1, // "had approved"
+                explanation: "A mixed conditional sentence expressing an unfulfilled past condition with a present result requires the past perfect ('had approved') in the 'if' clause."
+            },
+            {
+                id: 8,
+                category: "Verb Tenses & Aspect",
+                question: "The research team reported that the compound _____ under extreme pressure conditions.",
+                options: ["reacts", "reacted", "will react", "reacting"],
+                answer: 0, // "reacts"
+                explanation: "General scientific facts, universal truths, and habitual physical properties remain in the simple present tense ('reacts') even in indirect speech."
+            },
+            {
+                id: 9,
+                category: "Verb Tenses & Aspect",
+                question: "Next month, Dr. Aris _____ at the university for twenty-five years.",
+                options: ["will teach", "will be teaching", "will have been teaching", "has taught"],
+                answer: 2, // "will have been teaching"
+                explanation: "The future perfect continuous ('will have been teaching') is used to express an ongoing action that will reach a benchmark duration at a specified future time."
+            },
+            {
+                id: 10,
+                category: "Verb Tenses & Aspect",
+                question: "Scarcely had the keynote speaker stepped onto the stage when the power outage _____.",
+                options: ["occurs", "occurred", "had occurred", "was occurring"],
+                answer: 1, // "occurred"
+                explanation: "Inverted structures with 'Scarcely had... when' take the past perfect in the main clause and the simple past ('occurred') in the dependent clause."
+            },
+
+            // CATEGORY 3: Pronoun Case & Agreement (Questions 11-15)
+            {
+                id: 11,
+                category: "Pronoun Case & Agreement",
+                question: "Between you and _____, the newly proposed policy seems counterproductive.",
+                options: ["I", "me", "myself", "he"],
+                answer: 1, // "me"
+                explanation: "'Between' is a preposition; prepositions govern objective pronouns ('me', not subjective 'I' or reflexive 'myself')."
+            },
+            {
+                id: 12,
+                category: "Pronoun Case & Agreement",
+                question: "Each of the female athletes must bring _____ own official identification card to registration.",
+                options: ["their", "her", "there", "his or her"],
+                answer: 1, // "her"
+                explanation: "'Each' is an indefinite singular pronoun. Because the antecedent specifies female athletes, the singular feminine pronoun 'her' is required."
+            },
+            {
+                id: 13,
+                category: "Pronoun Case & Agreement",
+                question: "The director praised the sound design team, _____ had spent weeks perfecting the acoustic balance.",
+                options: ["whom", "who", "which", "whose"],
+                answer: 1, // "who"
+                explanation: "'Who' is the subject relative pronoun referring to the team members performing the action in the clause ('who had spent')."
+            },
+            {
+                id: 14,
+                category: "Pronoun Case & Agreement",
+                question: "You should present the award to _____ submits the most innovative engineering prototype.",
+                options: ["whoever", "whomever", "who", "whom"],
+                answer: 0, // "whoever"
+                explanation: "The pronoun is the subject of the subordinate clause 'whoever submits...', requiring the nominative case 'whoever'."
+            },
+            {
+                id: 15,
+                category: "Pronoun Case & Agreement",
+                question: "It was _____ who resolved the server disruption during midnight maintenance.",
+                options: ["him", "he", "himself", "his"],
+                answer: 1, // "he"
+                explanation: "A predicate nominative pronoun following a linking verb ('It was...') requires the subjective case ('he')."
+            },
+
+            // CATEGORY 4: Sentence Structure & Modifiers (Questions 16-20)
+            {
+                id: 16,
+                category: "Sentence Structure & Modifiers",
+                question: "Having finished the laboratory experiment, _____.",
+                options: [
+                    "the report was immediately typed by Maria",
+                    "Maria's laptop was used to write the report",
+                    "Maria carefully analyzed the recorded dataset",
+                    "the results were verified by the lab supervisor"
+                ],
+                answer: 2, // "Maria carefully analyzed..."
+                explanation: "An introductory participial phrase ('Having finished...') must immediately precede the noun/subject that actually completed the action ('Maria')."
+            },
+            {
+                id: 17,
+                category: "Sentence Structure & Modifiers",
+                question: "Which of the following sentences exhibits proper parallel structure?",
+                options: [
+                    "She likes swimming, to hike in the mountains, and cycling.",
+                    "She likes swimming, hiking in the mountains, and cycling.",
+                    "She likes to swim, hiking in the mountains, and to cycle.",
+                    "She likes swimming, hiking in the mountains, and to cycle."
+                ],
+                answer: 1, // "swimming, hiking..., and cycling"
+                explanation: "Parallelism requires items in a list to share the same grammatical form (all gerunds: swimming, hiking, cycling)."
+            },
+            {
+                id: 18,
+                category: "Sentence Structure & Modifiers",
+                question: "Select the sentence that is free from dangling or misplaced modifiers:",
+                options: [
+                    "Walking down the hallway, the noise sounded exceptionally loud.",
+                    "Having finished the assignment, the laptop was closed.",
+                    "While driving to work, a deer ran across the road.",
+                    "After carefully reviewing the evidence, the investigator solved the case."
+                ],
+                answer: 3, // "After carefully reviewing..."
+                explanation: "In options A, B, and C, the introductory modifying clause dangles because it does not logically modify the subject that follows. Option D correctly aligns 'the investigator' with the action of reviewing."
+            },
+            {
+                id: 19,
+                category: "Sentence Structure & Modifiers",
+                question: "Choose the correct compound sentence punctuation:",
+                options: [
+                    "The deadline was tight, however, the team delivered a flawless presentation.",
+                    "The deadline was tight; however, the team delivered a flawless presentation.",
+                    "The deadline was tight however the team delivered a flawless presentation.",
+                    "The deadline was tight, however the team delivered a flawless presentation."
+                ],
+                answer: 1, // semicolon before however, comma after
+                explanation: "Joining two independent clauses with a conjunctive adverb ('however') requires a semicolon preceding the adverb and a comma following it."
+            },
+            {
+                id: 20,
+                category: "Sentence Structure & Modifiers",
+                question: "Which sentence avoids a comma splice?",
+                options: [
+                    "The storm was intense, we decided to postpone the flight.",
+                    "The storm was intense; consequently, we decided to postpone the flight.",
+                    "The storm was intense, therefore we decided to postpone the flight.",
+                    "The storm was intense, it caused severe widespread damage."
+                ],
+                answer: 1, // semicolon with consequently
+                explanation: "Option B correctly uses a semicolon with a conjunctive adverb. Options A, C, and D are comma splices (joining two independent clauses with only a comma)."
+            },
+
+            // CATEGORY 5: Punctuation & Mechanics (Questions 21-25)
+            {
+                id: 21,
+                category: "Punctuation & Mechanics",
+                question: "Select the sentence with correct apostrophe usage:",
+                options: [
+                    "The cat licked it's paws after eating.",
+                    "The editor checked the manuscript's footnotes.",
+                    "Both girl's coats were left in the cloakroom.",
+                    "The decision is entirely your's."
+                ],
+                answer: 1, // "manuscript's"
+                explanation: "'Manuscript's' correctly denotes singular possession. 'It's' is a contraction for 'it is', plural girls require 'girls'', and possessive pronouns ('yours') never take apostrophes."
+            },
+            {
+                id: 22,
+                category: "Punctuation & Mechanics",
+                question: "Which sentence utilizes punctuation correctly with restrictive and non-restrictive clauses?",
+                options: [
+                    "My brother, who lives in Tokyo is a software engineer.",
+                    "My brother who lives in Tokyo, is a software engineer.",
+                    "My brother, who lives in Tokyo, is a software engineer.",
+                    "My brother who lives in Tokyo is, a software engineer."
+                ],
+                answer: 2, // non-restrictive commas
+                explanation: "Non-restrictive relative clauses (providing non-essential parenthetical information) must be set off by commas before and after."
+            },
+            {
+                id: 23,
+                category: "Punctuation & Mechanics",
+                question: "Choose the correct formatting for hyphenation in compound modifiers:",
+                options: [
+                    "She presented a well thought out strategy.",
+                    "She presented a well-thought-out strategy.",
+                    "Her strategy was well-thought-out.",
+                    "She presented a well-thought out strategy."
+                ],
+                answer: 1, // "well-thought-out strategy"
+                explanation: "Compound modifiers that precede a noun should be hyphenated ('well-thought-out strategy')."
+            },
+            {
+                id: 24,
+                category: "Punctuation & Mechanics",
+                question: "Select the sentence with proper colon usage:",
+                options: [
+                    "The ingredients include: flour, sugar, and eggs.",
+                    "Please bring the following items: a notebook, a blue pen, and a calculator.",
+                    "He wanted to visit: France, Italy, and Spain.",
+                    "The three main goals are: speed, accuracy, and durability."
+                ],
+                answer: 1, // "following items: a notebook..."
+                explanation: "A colon introducing a list must be preceded by a complete independent clause. Introducing lists directly after verbs or prepositions is incorrect."
+            },
+            {
+                id: 25,
+                category: "Punctuation & Mechanics",
+                question: "Where should quotation marks and punctuation be correctly placed?",
+                options: [
+                    "\"Have you read 'The Raven'?\" asked the literature professor.",
+                    "\"Have you read 'The Raven?\" asked the literature professor.",
+                    "\"Have you read \"The Raven\"?\" asked the literature professor.",
+                    "\"Have you read 'The Raven'?\", asked the literature professor."
+                ],
+                answer: 0, // "'The Raven'?"
+                explanation: "Single quotation marks enclose titles inside double quotes. The question mark remains inside the double quotes as it applies to the overall quoted question."
+            },
+
+            // CATEGORY 6: Diction, Idioms & Prepositions (Questions 26-30)
+            {
+                id: 26,
+                category: "Diction, Idioms & Prepositions",
+                question: "The new regulations will have a profound _____ on environmental compliance.",
+                options: ["affect", "effect", "effective", "affective"],
+                answer: 1, // "effect"
+                explanation: "'Effect' is a noun meaning result or impact. 'Affect' is almost always a verb meaning to influence."
+            },
+            {
+                id: 27,
+                category: "Diction, Idioms & Prepositions",
+                question: "His explanation was so complex that it served only to _____ the existing confusion.",
+                options: ["exacerbate", "exasperate", "alleviate", "exculpate"],
+                answer: 0, // "exacerbate"
+                explanation: "'Exacerbate' means to worsen a problem or situation. 'Exasperate' means to intensely irritate a person."
+            },
+            {
+                id: 28,
+                category: "Diction, Idioms & Prepositions",
+                question: "The team was fully compliant _____ all safety protocols during the audit.",
+                options: ["to", "with", "for", "on"],
+                answer: 1, // "with"
+                explanation: "The idiomatic prepositional combination is 'compliant with' (not 'compliant to' or 'compliant for')."
+            },
+            {
+                id: 29,
+                category: "Diction, Idioms & Prepositions",
+                question: "Neither candidate was willing to _____ defeat until every mail-in ballot was counted.",
+                options: ["concede", "recede", "exceed", "precede"],
+                answer: 0, // "concede"
+                explanation: "'Concede' means to yield or acknowledge defeat. 'Recede' means to move back; 'precede' means to come before."
+            },
+            {
+                id: 30,
+                category: "Diction, Idioms & Prepositions",
+                question: "The manager divided the remaining budget funds _____ the four project sub-teams.",
+                options: ["between", "among", "amidst", "into"],
+                answer: 1, // "among"
+                explanation: "Use 'among' when referring to distribution among three or more distinct entities. Use 'between' primarily for two entities."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(GRAMMAR_QUESTIONS.length).fill(null);
+        let bookmarkedQuestions = new Set();
+        let reviewFilter = 'all';
+
+        // DOM Element Cache
+        const screenWelcome = document.getElementById('screen-welcome');
+        const screenQuiz = document.getElementById('screen-quiz');
+        const screenResults = document.getElementById('screen-results');
+        const headerStatusBadge = document.getElementById('quiz-status-badge');
+
+        function startQuiz() {
+            screenWelcome.classList.add('hidden');
+            screenQuiz.classList.remove('hidden');
+            headerStatusBadge.classList.remove('hidden');
+            headerStatusBadge.classList.add('flex');
+            
+            renderPalette();
+            loadQuestion(0);
+        }
+
+        function loadQuestion(index) {
+            hideAnswerWarning();
+            currentQuestionIndex = index;
+            const q = GRAMMAR_QUESTIONS[index];
+
+            // Update Progress Header & Bar
+            document.getElementById('header-progress-text').textContent = `Question ${index + 1} of ${GRAMMAR_QUESTIONS.length}`;
+            document.getElementById('progress-question-num').textContent = `Question ${index + 1} of ${GRAMMAR_QUESTIONS.length}`;
+            
+            const pct = Math.round(((index + 1) / GRAMMAR_QUESTIONS.length) * 100);
+            document.getElementById('progress-percentage-text').textContent = `${pct}% Completed`;
+            document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+            // Question Details
+            document.getElementById('question-category').textContent = q.category;
+            document.getElementById('question-text').textContent = `${index + 1}. ${q.question}`;
+
+            // Bookmark Toggle
+            updateBookmarkButton();
+
+            // Render Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((optText, optIdx) => {
+                const isSelected = userAnswers[index] === optIdx;
+                
+                const optButton = document.createElement('button');
+                optButton.type = 'button';
+                optButton.onclick = () => selectOption(optIdx);
+                optButton.className = `w-full text-left p-4 rounded-xl border transition flex items-center justify-between group ${
+                    isSelected 
+                    ? 'border-indigo-600 bg-indigo-50/80 text-indigo-900 font-medium ring-2 ring-indigo-500/20' 
+                    : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700'
+                }`;
+
+                const labelLetter = String.fromCharCode(65 + optIdx); // A, B, C, D
+
+                optButton.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs ${
+                            isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200'
+                        }">${labelLetter}</span>
+                        <span class="text-sm md:text-base">${optText}</span>
+                    </div>
+                    <div class="w-5 h-5 rounded-full border flex items-center justify-center ${
+                        isSelected ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300'
+                    }">
+                        ${isSelected ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                    </div>
+                `;
+
+                optionsContainer.appendChild(optButton);
+            });
+
+            // Prev / Next button states
+            document.getElementById('btn-prev').disabled = index === 0;
+            
+            if (index === GRAMMAR_QUESTIONS.length - 1) {
+                document.getElementById('btn-next').classList.add('hidden');
+                document.getElementById('btn-submit').classList.remove('hidden');
+                document.getElementById('btn-submit').classList.add('flex');
+            } else {
+                document.getElementById('btn-next').classList.remove('hidden');
+                document.getElementById('btn-submit').classList.add('hidden');
+                document.getElementById('btn-submit').classList.remove('flex');
+            }
+
+            updatePaletteUI();
+        }
+
+        function selectOption(optIndex) {
+            userAnswers[currentQuestionIndex] = optIndex;
+            hideAnswerWarning();
+            loadQuestion(currentQuestionIndex);
+            updateAnsweredCount();
+        }
+
+        function goToQuestion(index) {
+            // Strict check: Prevent skipping forward if current or intermediate questions are unanswered
+            if (index > currentQuestionIndex) {
+                for (let i = 0; i <= currentQuestionIndex; i++) {
+                    if (userAnswers[i] === null) {
+                        showAnswerWarning(`Please answer Question ${i + 1} before moving forward.`);
+                        return;
+                    }
+                }
+            }
+            hideAnswerWarning();
+            loadQuestion(index);
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                showAnswerWarning("Please select an answer before proceeding to the next question.");
+                return;
+            }
+            if (currentQuestionIndex < GRAMMAR_QUESTIONS.length - 1) {
+                loadQuestion(currentQuestionIndex + 1);
+            }
+        }
+
+        function prevQuestion() {
+            hideAnswerWarning();
+            if (currentQuestionIndex > 0) {
+                loadQuestion(currentQuestionIndex - 1);
+            }
+        }
+
+        function showAnswerWarning(msg) {
+            const warnEl = document.getElementById('answer-warning-msg');
+            const warnText = document.getElementById('warning-text-content');
+            if (warnEl && warnText) {
+                if (msg) warnText.textContent = msg;
+                warnEl.classList.remove('hidden');
+            }
+        }
+
+        function hideAnswerWarning() {
+            const warnEl = document.getElementById('answer-warning-msg');
+            if (warnEl) {
+                warnEl.classList.add('hidden');
+            }
+        }
+
+        function toggleBookmark() {
+            if (bookmarkedQuestions.has(currentQuestionIndex)) {
+                bookmarkedQuestions.delete(currentQuestionIndex);
+            } else {
+                bookmarkedQuestions.add(currentQuestionIndex);
+            }
+            updateBookmarkButton();
+            updatePaletteUI();
+        }
+
+        function updateBookmarkButton() {
+            const isBookmarked = bookmarkedQuestions.has(currentQuestionIndex);
+            const icon = document.getElementById('bookmark-icon');
+            const text = document.getElementById('bookmark-text');
+
+            if (isBookmarked) {
+                icon.className = "fa-solid fa-bookmark text-amber-500";
+                text.textContent = "Marked for Review";
+                text.className = "text-amber-600 font-semibold";
+            } else {
+                icon.className = "fa-regular fa-bookmark text-slate-400";
+                text.textContent = "Mark for Review";
+                text.className = "text-slate-500";
+            }
+        }
+
+        function renderPalette() {
+            const paletteContainer = document.getElementById('question-palette');
+            paletteContainer.innerHTML = '';
+
+            GRAMMAR_QUESTIONS.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `palette-btn-${idx}`;
+                btn.onclick = () => goToQuestion(idx);
+                btn.className = "w-full aspect-square rounded-lg font-bold text-xs flex items-center justify-center transition border";
+                paletteContainer.appendChild(btn);
+            });
+
+            updatePaletteUI();
+        }
+
+        function updatePaletteUI() {
+            GRAMMAR_QUESTIONS.forEach((_, idx) => {
+                const btn = document.getElementById(`palette-btn-${idx}`);
+                if (!btn) return;
+
+                const isCurrent = idx === currentQuestionIndex;
+                const isAnswered = userAnswers[idx] !== null;
+                const isBookmarked = bookmarkedQuestions.has(idx);
+
+                let classNames = "w-full aspect-square rounded-lg font-bold text-xs flex items-center justify-center transition border relative ";
+
+                if (isCurrent) {
+                    classNames += "ring-2 ring-indigo-600 ring-offset-1 ";
+                }
+
+                if (isBookmarked) {
+                    classNames += "bg-amber-100 text-amber-900 border-amber-300 ";
+                } else if (isAnswered) {
+                    classNames += "bg-indigo-600 text-white border-indigo-600 ";
+                } else {
+                    classNames += "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 ";
+                }
+
+                btn.className = classNames;
+                btn.innerHTML = `${idx + 1} ${isBookmarked ? '<span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-amber-500 rounded-full"></span>' : ''}`;
+            });
+        }
+
+        function updateAnsweredCount() {
+            const answered = userAnswers.filter(a => a !== null).length;
+            document.getElementById('answered-count-badge').textContent = `${answered}/30`;
+        }
+
+        function confirmSubmit() {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            const warningText = document.getElementById('modal-unanswered-warning');
+
+            if (unanswered > 0) {
+                warningText.textContent = `You have ${unanswered} unanswered question(s). Are you sure you want to finalize your pre-test now?`;
+            } else {
+                warningText.textContent = "All 30 questions have been answered. Ready to generate your diagnostic analytics report?";
+            }
+
+            document.getElementById('submit-modal').classList.remove('hidden');
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submit-modal').classList.add('hidden');
+        }
+
+        function finalizeQuiz() {
+            closeSubmitModal();
+            screenQuiz.classList.add('hidden');
+            screenResults.classList.remove('hidden');
+            headerStatusBadge.classList.add('hidden');
+
+            // Calculate overall score
+            let correctCount = 0;
+            const categoryStats = {};
+
+            GRAMMAR_QUESTIONS.forEach((q, index) => {
+                if (!categoryStats[q.category]) {
+                    categoryStats[q.category] = { total: 0, correct: 0, questionIndices: [] };
+                }
+                categoryStats[q.category].total++;
+                categoryStats[q.category].questionIndices.push(index);
+
+                if (userAnswers[index] === q.answer) {
+                    correctCount++;
+                    categoryStats[q.category].correct++;
+                }
+            });
+
+            const percentage = Math.round((correctCount / GRAMMAR_QUESTIONS.length) * 100);
+
+            // Display Top Scores
+            document.getElementById('result-score-num').textContent = correctCount;
+            document.getElementById('result-percentage-badge').textContent = `${percentage}% Accuracy`;
+
+            const titleEl = document.getElementById('result-performance-title');
+            if (percentage >= 85) {
+                titleEl.textContent = "Advanced Proficiency";
+                titleEl.className = "text-sm font-semibold text-emerald-600";
+            } else if (percentage >= 70) {
+                titleEl.textContent = "Moderate Proficiency";
+                titleEl.className = "text-sm font-semibold text-indigo-600";
+            } else {
+                titleEl.textContent = "Diagnostic Attention Required";
+                titleEl.className = "text-sm font-semibold text-amber-600";
+            }
+
+            // Identify Weak Areas (< 70% accuracy)
+            renderWeakAreasDiagnostic(categoryStats);
+
+            // Render Full Category Breakdown
+            renderCategoryBreakdown(categoryStats);
+
+            // Render Itemized Review
+            renderItemizedReview();
+        }
+
+        function renderWeakAreasDiagnostic(categoryStats) {
+            const container = document.getElementById('weak-areas-container');
+            container.innerHTML = '';
+
+            const weakCategories = [];
+
+            for (const [catName, data] of Object.entries(categoryStats)) {
+                const catPct = Math.round((data.correct / data.total) * 100);
+                if (catPct < 70) {
+                    weakCategories.push({ category: catName, pct: catPct, correct: data.correct, total: data.total });
+                }
+            }
+
+            if (weakCategories.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-2 bg-emerald-100/70 border border-emerald-200 p-5 rounded-xl text-center">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-3xl mb-2"></i>
+                        <h4 class="font-bold text-emerald-900">Outstanding Diagnostic Performance!</h4>
+                        <p class="text-xs text-emerald-800 mt-1">
+                            You demonstrated over 70% accuracy across all grammar categories. Maintain your skills with regular practice!
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            weakCategories.sort((a, b) => a.pct - b.pct);
+
+            weakCategories.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-xl border border-amber-200 shadow-sm flex flex-col justify-between";
+
+                let specificTip = "";
+                switch(item.category) {
+                    case "Subject-Verb Agreement":
+                        specificTip = "Review compound subjects joined by 'neither/nor', singular indefinite pronouns ('each', 'every'), and collective nouns.";
+                        break;
+                    case "Verb Tenses & Aspect":
+                        specificTip = "Practice past perfect continuous vs simple past, conditional sequence of tenses, and general truths in reported speech.";
+                        break;
+                    case "Pronoun Case & Agreement":
+                        specificTip = "Focus on prepositional objects ('between you and me'), subjective complement pronouns, and subject/object relative pronouns ('whoever/whomever').";
+                        break;
+                    case "Sentence Structure & Modifiers":
+                        specificTip = "Study dangling participial phrases, misplaced adverbs ('almost'), parallel gerunds/infinitives, and conjunctive adverb punctuation.";
+                        break;
+                    case "Punctuation & Mechanics":
+                        specificTip = "Review possessive apostrophes vs contractions, introductory colons, and non-restrictive relative clause commas.";
+                        break;
+                    case "Diction, Idioms & Prepositions":
+                        specificTip = "Clarify commonly confused homophones ('affect' vs 'effect'), precise vocabulary ('exacerbate'), and mandatory prepositions ('compliant with').";
+                        break;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-slate-800 text-sm">${item.category}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">
+                                ${item.pct}% (${item.correct}/${item.total})
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            <strong class="text-slate-800">Targeted Remedy:</strong> ${specificTip}
+                        </p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-amber-700 font-semibold">
+                        <span>Status: Hard to Cope With</span>
+                        <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderCategoryBreakdown(categoryStats) {
+            const listContainer = document.getElementById('category-breakdown-list');
+            listContainer.innerHTML = '';
+
+            for (const [catName, data] of Object.entries(categoryStats)) {
+                const catPct = Math.round((data.correct / data.total) * 100);
+
+                let barColor = "bg-emerald-500";
+                if (catPct < 50) barColor = "bg-rose-500";
+                else if (catPct < 70) barColor = "bg-amber-500";
+
+                const row = document.createElement('div');
+                row.className = "space-y-1.5";
+                row.innerHTML = `
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="font-medium text-slate-700">${catName}</span>
+                        <span class="font-bold text-slate-800">${data.correct} / ${data.total} <span class="text-xs text-slate-400 font-normal">(${catPct}%)</span></span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                        <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${catPct}%;"></div>
+                    </div>
+                `;
+                listContainer.appendChild(row);
+            }
+        }
+
+        function renderItemizedReview() {
+            const container = document.getElementById('review-questions-container');
+            container.innerHTML = '';
+
+            GRAMMAR_QUESTIONS.forEach((q, idx) => {
+                const userAnswer = userAnswers[idx];
+                const isCorrect = userAnswer === q.answer;
+
+                if (reviewFilter === 'incorrect' && isCorrect) {
+                    return; // Skip correct ones if filtering for errors
+                }
+
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-xl border text-sm transition ${
+                    isCorrect ? 'bg-slate-50 border-slate-200' : 'bg-rose-50/50 border-rose-200'
+                }`;
+
+                const userText = userAnswer !== null ? q.options[userAnswer] : "No Answer Selected";
+                const correctText = q.options[q.answer];
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">${q.category}</span>
+                        <span class="font-bold text-xs flex items-center space-x-1 ${
+                            isCorrect ? 'text-emerald-700' : 'text-rose-700'
+                        }">
+                            <i class="fa-solid ${isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'}"></i>
+                            <span>${isCorrect ? 'Correct (+1 Pt)' : 'Incorrect (0 Pts)'}</span>
+                        </span>
+                    </div>
+
+                    <h4 class="font-bold text-slate-900 mb-3">${idx + 1}. ${q.question}</h4>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs mb-3">
+                        <div class="p-2.5 rounded-lg border ${
+                            isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-100/60 border-rose-200 text-rose-900'
+                        }">
+                            <strong>Your Answer:</strong> ${userText}
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">
+                            <strong>Correct Answer:</strong> ${correctText}
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-white rounded-lg border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                        <strong class="text-indigo-700 block mb-1"><i class="fa-solid fa-lightbulb"></i> Explanation:</strong>
+                        ${q.explanation}
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function filterReview(filter) {
+            reviewFilter = filter;
+            const btnAll = document.getElementById('filter-btn-all');
+            const btnInc = document.getElementById('filter-btn-incorrect');
+
+            if (filter === 'all') {
+                btnAll.className = "px-3 py-1 bg-indigo-600 text-white font-semibold rounded-md";
+                btnInc.className = "px-3 py-1 bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold rounded-md";
+            } else {
+                btnInc.className = "px-3 py-1 bg-indigo-600 text-white font-semibold rounded-md";
+                btnAll.className = "px-3 py-1 bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold rounded-md";
+            }
+
+            renderItemizedReview();
+        }
+
+        function scrollToDiagnostic() {
+            document.getElementById('diagnostic-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function restartQuiz() {
+            userAnswers = new Array(GRAMMAR_QUESTIONS.length).fill(null);
+            bookmarkedQuestions.clear();
+            currentQuestionIndex = 0;
+
+            screenResults.classList.add('hidden');
+            screenWelcome.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pora The Grammar Wizard - Interactive Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+        .wizard-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="min-h-screen wizard-gradient">
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="text-4xl">🧙‍♂️</div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white">Pora The Grammar Wizard</h1>
+                        <p class="text-white/80 text-sm">Master the Magic of Grammar</p>
+                    </div>
+                </div>
+                <div class="text-3xl">✨</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Menu -->
+    <nav class="bg-white/5 backdrop-blur-sm border-b border-white/10">
+        <div class="container mx-auto px-6">
+            <div class="flex items-center justify-center space-x-6 py-4">
+                <!-- Grammar Dropdown -->
+                <div class="dropdown relative">
+                    <button class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
+                        <span class="font-medium">📚 Grammar</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="dropdown-menu absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 hidden z-50">
+                        <a href="noun.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-t-lg">
+                            <span class="mr-2">🏷️</span>Noun
+                        </a>
+                        <a href="pronoun.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
+                            <span class="mr-2">👤</span>Pronoun
+                        </a>
+                        <a href="verb.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
+                            <span class="mr-2">⚡</span>Verb
+                        </a>
+                        <a href="adjective.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
+                            <span class="mr-2">🌟</span>Adjective
+                        </a>
+                        <a href="adverb.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
+                            <span class="mr-2">🎯</span>Adverb
+                        </a>
+                        <a href="conjunction.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
+                            <span class="mr-2">🔗</span>Conjunction
+                        </a>
+                        <a href="preposition.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
+                            <span class="mr-2">📍</span>Preposition
+                        </a>
+                        <a href="interjection.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-b-lg">
+                            <span class="mr-2">❗</span>Interjection
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Sentences -->
+                <button onclick="navigateTo('sentence.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
+                    <span class="font-medium">📝 Sentences</span>
+                </button>
+
+                <!-- Games Dropdown -->
+                <div class="dropdown relative">
+                    <button class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
+                        <span class="font-medium">🎮 Games</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="dropdown-menu absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 hidden z-50">
+                        <a href="hangman.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-t-lg">
+                            <span class="mr-2">🎯</span>Hangman
+                        </a>
+                        <a href="mastery.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-b-lg">
+                            <span class="mr-2">🏅</span>Mastery
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Pretest -->
+                <button onclick="navigateTo('pretest.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
+                    <span class="font-medium">📋 Pretest</span>
+                </button>
+
+                <!-- Posttest -->
+                <button onclick="navigateTo('posttest.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
+                    <span class="font-medium">📊 Posttest</span>
+                </button>
+
+                <!-- Final Activity -->
+                <button onclick="navigateTo('final activity.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
+                    <span class="font-medium">🏆 Final Activity</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard Content -->
+    <main class="container mx-auto px-6 py-12">
+        <!-- Welcome Section -->
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-bold text-white mb-4">Welcome to Your Grammar Journey!</h2>
+            <p class="text-xl text-white/90 max-w-2xl mx-auto">Embark on a magical adventure to master the fundamentals of English grammar with Pora, your friendly Grammar Wizard.</p>
+        </div>
+
+        <!-- Dashboard Cards -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-12">
+            <!-- Pretest Card -->
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('pretest.html')">
+                <div class="text-center">
+                    <div class="text-4xl mb-4">📋</div>
+                    <h3 class="text-lg font-bold text-white mb-2">Pretest</h3>
+                    <p class="text-white/80 text-xs">Check your current level</p>
+                    <div class="mt-4 text-orange-300 text-xs font-medium">Start Here</div>
+                </div>
+            </div>
+
+            <!-- Grammar Card -->
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="toggleGrammarSection()">
+                <div class="text-center">
+                    <div class="text-4xl mb-4">📚</div>
+                    <h3 class="text-lg font-bold text-white mb-2">Grammar Basics</h3>
+                    <p class="text-white/80 text-xs">Learn the 8 parts of speech</p>
+                    <div class="mt-4 text-yellow-300 text-xs font-medium">8 Topics Available</div>
+                </div>
+            </div>
+
+            <!-- Sentences Card -->
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('sentence.html')">
+                <div class="text-center">
+                    <div class="text-4xl mb-4">📝</div>
+                    <h3 class="text-lg font-bold text-white mb-2">Sentences</h3>
+                    <p class="text-white/80 text-xs">Build perfect sentences</p>
+                    <div class="mt-4 text-green-300 text-xs font-medium">Interactive Lessons</div>
+                </div>
+            </div>
+
+            <!-- Games Card -->
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('hangman.html')">
+                <div class="text-center">
+                    <div class="text-4xl mb-4">🎮</div>
+                    <h3 class="text-lg font-bold text-white mb-2">Grammar Games</h3>
+                    <p class="text-white/80 text-xs">Learn through play</p>
+                    <div class="mt-4 text-blue-300 text-xs font-medium">2 Games Available</div>
+                </div>
+            </div>
+
+            <!-- Posttest Card -->
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('posttest.html')">
+                <div class="text-center">
+                    <div class="text-4xl mb-4">📊</div>
+                    <h3 class="text-lg font-bold text-white mb-2">Posttest</h3>
+                    <p class="text-white/80 text-xs">Measure your progress</p>
+                    <div class="mt-4 text-cyan-300 text-xs font-medium">Final Assessment</div>
+                </div>
+            </div>
+
+            <!-- Final Activity Card -->
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('final activity.html')">
+                <div class="text-center">
+                    <div class="text-4xl mb-4">🏆</div>
+                    <h3 class="text-lg font-bold text-white mb-2">Final Activity</h3>
+                    <p class="text-white/80 text-xs">Test your knowledge</p>
+                    <div class="mt-4 text-purple-300 text-xs font-medium">Challenge Yourself</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grammar Topics Grid (Initially Hidden) -->
+        <div id="grammarTopics" class="hidden">
+            <h3 class="text-2xl font-bold text-white mb-6 text-center">Choose a Grammar Topic</h3>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <button onclick="navigateTo('noun.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
+                    <div class="text-2xl mb-2">🏷️</div>
+                    <div class="font-medium">Noun</div>
+                </button>
+                <button onclick="navigateTo('pronoun.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
+                    <div class="text-2xl mb-2">👤</div>
+                    <div class="font-medium">Pronoun</div>
+                </button>
+                <button onclick="navigateTo('verb.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
+                    <div class="text-2xl mb-2">⚡</div>
+                    <div class="font-medium">Verb</div>
+                </button>
+                <button onclick="navigateTo('adjective.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
+                    <div class="text-2xl mb-2">🌟</div>
+                    <div class="font-medium">Adjective</div>
+                </button>
+                <button onclick="navigateTo('adverb.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
+                    <div class="text-2xl mb-2">🎯</div>
+                    <div class="font-medium">Adverb</div>
+                </button>
+                <button onclick="navigateTo('conjunction.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
+                    <div class="text-2xl mb-2">🔗</div>
+                    <div class="font-medium">Conjunction</div>
+                </button>
+                <button onclick="navigateTo('preposition.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
+                    <div class="text-2xl mb-2">📍</div>
+                    <div class="font-medium">Preposition</div>
+                </button>
+                <button onclick="navigateTo('interjection.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
+                    <div class="text-2xl mb-2">❗</div>
+                    <div class="font-medium">Interjection</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 mt-8">
+            <h3 class="text-xl font-bold text-white mb-4 text-center">Your Learning Progress</h3>
+            <div class="grid md:grid-cols-3 gap-4 text-center">
+                <div class="bg-white/5 rounded-lg p-4">
+                    <div class="text-2xl mb-2">📊</div>
+                    <div class="text-white font-medium">Grammar Topics</div>
+                    <div class="text-white/80 text-sm">0/8 Completed</div>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4">
+                    <div class="text-2xl mb-2">🎯</div>
+                    <div class="text-white font-medium">Games Played</div>
+                    <div class="text-white/80 text-sm">0 Games</div>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4">
+                    <div class="text-2xl mb-2">⭐</div>
+                    <div class="text-white font-medium">Overall Score</div>
+                    <div class="text-white/80 text-sm">Not Started</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/5 backdrop-blur-sm border-t border-white/10 mt-12">
+        <div class="container mx-auto px-6 py-6 text-center">
+            <p class="text-white/80">© 2025 PNHS Interactive Grammar Lesson by Joebert Omagap and Arlene D. Reyes ✨</p>
+        </div>
+    </footer>
+
+    <script>
+        function navigateTo(page) {
+            // Navigate to the actual page
+            window.location.href = page;
+        }
+
+        function toggleGrammarSection() {
+            const grammarTopics = document.getElementById('grammarTopics');
+            if (grammarTopics.classList.contains('hidden')) {
+                grammarTopics.classList.remove('hidden');
+                grammarTopics.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                grammarTopics.classList.add('hidden');
+            }
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdowns = document.querySelectorAll('.dropdown');
+            dropdowns.forEach(dropdown => {
+                if (!dropdown.contains(event.target)) {
+                    const menu = dropdown.querySelector('.dropdown-menu');
+                    menu.classList.add('hidden');
+                }
+            });
+        });
+
+        // Show dropdown menus on click for mobile
+        document.querySelectorAll('.dropdown button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const menu = this.nextElementSibling;
+                menu.classList.toggle('hidden');
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'977a17ea51c2289f',t:'MTc1NjYxNzc4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
