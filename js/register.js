@@ -1,4 +1,4 @@
-console.log("register.js loaded");
+console.log("VERSION 2");
 
 document.addEventListener("DOMContentLoaded", () => {
 
