@@ -42,18 +42,13 @@ if (result.success) {
 
     console.log("Redirecting to home.html...");
 
-    alert("Redirecting to home.html");
-
-    return;
-
-    // window.location.href = "home.html";
+    window.location.href = "home.html";
 
 } else {
 
     alert(result.message);
 
 }
-
         } catch (err) {
 
             console.error(err);
