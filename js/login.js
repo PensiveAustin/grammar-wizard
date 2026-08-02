@@ -40,8 +40,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 alert("Login successful!");
 
-console.log("Going to home.html...");
-window.location.href = "home.html";
+alert("Redirecting to home.html");
+
+// STOP HERE
+return;
+
+// window.location.href = "home.html";
 
             } else {
 
