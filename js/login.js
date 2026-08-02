@@ -36,19 +36,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
             console.log(result);
 
-            if (result.success) {
+if (result.success) {
 
-                alert("Login successful!");
+    alert("Login successful!");
 
-                if (result.user.role === "teacher") {
-                    window.location.href = "teacher-dashboard.html";
-                } else {
-                    window.location.href = "student-dashboard.html";
-                }
+    window.location.href = "home.html";
 
-            } else {
-                alert(result.message);
-            }
+}
 
         } catch (err) {
             console.error(err);
