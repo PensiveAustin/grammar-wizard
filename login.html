@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log in | Grammar Wizard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest: #12352A;
+    --emerald: #1E6B4E;
+    --leaf: #2F9463;
+    --gold: #E8B93C;
+    --gold-light: #F6D983;
+    --cream: #FAF7EC;
+    --ink: #16241D;
+    --ink-soft: #4A5C52;
+    --line: rgba(18,53,42,0.12);
+    --shadow: 0 20px 45px -25px rgba(18,53,42,0.35);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    font-family:'Plus Jakarta Sans', sans-serif;
+    color:var(--ink);
+    background:var(--cream);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  h1,h2,.display{font-family:'Fraunces', serif; letter-spacing:-0.01em;}
+  a{color:inherit; text-decoration:none;}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+
+  .bg-glow{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    background:
+      radial-gradient(circle at 12% -5%, rgba(232,185,60,0.16), transparent 40%),
+      radial-gradient(circle at 100% 15%, rgba(47,148,99,0.14), transparent 45%),
+      var(--cream);
+    pointer-events:none;
+  }
+
+  /* header */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(250,247,236,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+
+  .nav{display:flex; align-items:center; justify-content:space-between; padding:16px 32px;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .seal{width:44px; height:44px; flex-shrink:0; border-radius:50%; object-fit:cover;}
+  .brand-text{display:flex; flex-direction:column; line-height:1.15;}
+  .brand-eyebrow{font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-soft); font-weight:600;}
+  .brand-name{font-family:'Fraunces', serif; font-weight:600; font-size:19px; color:var(--forest);}
+
+  .nav-links{display:flex; align-items:center; gap:34px;}
+  .nav-links a{font-size:14.5px; font-weight:600; color:var(--ink-soft); transition:color .2s ease;}
+  .nav-links a:hover{color:var(--forest);}
+
+  .nav-actions{display:flex; align-items:center; gap:12px;}
+
+  .btn{
+    font-family:'Plus Jakarta Sans', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    padding:10px 22px;
+    border-radius:999px;
+    border:1.5px solid transparent;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, background .2s ease, border-color .2s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .btn-ghost{color:var(--forest); border-color:rgba(18,53,42,0.22); background:transparent;}
+  .btn-ghost:hover{border-color:var(--forest); background:rgba(18,53,42,0.04);}
+
+  .btn-gold{
+    background:linear-gradient(180deg, var(--gold-light), var(--gold));
+    color:var(--forest);
+    box-shadow:0 10px 24px -10px rgba(232,185,60,0.75);
+  }
+  .btn-gold:hover{transform:translateY(-1.5px); box-shadow:0 14px 28px -10px rgba(232,185,60,0.9);}
+
+  .btn-forest{background:var(--forest); color:var(--cream); width:100%; justify-content:center;}
+  .btn-forest:hover{transform:translateY(-1.5px); background:var(--emerald);}
+
+  .btn-lg{padding:15px 30px; font-size:15px;}
+
+  /* main / auth section */
+  main{flex:1; display:flex; align-items:center;}
+
+  .auth-section{width:100%; padding:60px 0;}
+
+  .auth-inner{
+    max-width:420px;
+    margin:0 auto;
+    text-align:center;
+  }
+
+  .auth-seal{
+    display:block;
+    width:96px;
+    height:96px;
+    border-radius:50%;
+    object-fit:cover;
+    box-shadow:0 0 0 4px var(--cream), 0 0 0 6px var(--gold), var(--shadow);
+    margin:0 auto 24px;
+  }
+
+  .eyebrow-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(47,148,99,0.1);
+    border:1px solid rgba(47,148,99,0.25);
+    color:var(--emerald);
+    font-weight:700;
+    font-size:12.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:7px 14px;
+    border-radius:999px;
+    margin-bottom:20px;
+  }
+
+  .auth-inner h1{
+    font-size:clamp(28px, 4vw, 36px);
+    font-weight:600;
+    color:var(--forest);
+    line-height:1.15;
+  }
+
+  .auth-inner p.lead{
+    margin-top:12px;
+    font-size:15.5px;
+    color:var(--ink-soft);
+  }
+
+  /* card */
+  .auth-card{
+    margin-top:36px;
+    background:#FFFFFF;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:36px;
+    text-align:left;
+    box-shadow:var(--shadow);
+  }
+
+  .field{margin-bottom:20px;}
+  .field:last-of-type{margin-bottom:0;}
+
+  .field label{
+    display:block;
+    font-size:13px;
+    font-weight:700;
+    color:var(--forest);
+    margin-bottom:8px;
+  }
+
+  .field input{
+    width:100%;
+    padding:13px 16px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    background:var(--cream);
+    font-family:'Plus Jakarta Sans', sans-serif;
+    font-size:14.5px;
+    color:var(--ink);
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+
+  .field input:focus{
+    outline:none;
+    border-color:var(--leaf);
+    box-shadow:0 0 0 3px rgba(47,148,99,0.15);
+  }
+
+  .field-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin:18px 0 26px;
+    font-size:13.5px;
+  }
+
+  .remember{display:flex; align-items:center; gap:8px; color:var(--ink-soft); font-weight:600;}
+  .remember input{width:15px; height:15px; accent-color:var(--leaf);}
+
+  .field-row a{color:var(--emerald); font-weight:700;}
+  .field-row a:hover{text-decoration:underline;}
+
+  .auth-divider{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:26px 0;
+    color:var(--ink-soft);
+    font-size:12.5px;
+    font-weight:600;
+  }
+  .auth-divider::before, .auth-divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  .auth-switch{
+    text-align:center;
+    margin-top:26px;
+    font-size:14px;
+    color:var(--ink-soft);
+  }
+  .auth-switch a{color:var(--forest); font-weight:700;}
+  .auth-switch a:hover{text-decoration:underline;}
+
+  /* footer */
+  footer{background:#0E2A21; color:rgba(250,247,236,0.6); padding:32px 0;}
+  .footer-bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    font-size:12.5px;
+  }
+  .footer-brand{display:flex; align-items:center; gap:10px;}
+  .footer-brand span{font-family:'Fraunces', serif; color:var(--cream); font-weight:600; font-size:15px;}
+
+  @media (max-width:900px){
+    .nav-links{display:none;}
+  }
+
+  @media (max-width:560px){
+    .wrap{padding:0 20px;}
+    .auth-card{padding:26px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<header>
+  <nav class="nav wrap">
+    <a href="index.html" class="brand">
+      <img class="seal" src="logo.png" alt="Porais National High School official seal">
+      <div class="brand-text">
+        <span class="brand-eyebrow">Porais National High School</span>
+        <span class="brand-name">Grammar Wizard</span>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="index.html#about">About</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-ghost" style="border-color:var(--forest); background:rgba(18,53,42,0.06);">Log in</a>
+      <a href="#" class="btn btn-gold">Register</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="auth-section">
+    <div class="wrap">
+      <div class="auth-inner">
+        <img class="auth-seal" src="logo.png" alt="Porais National High School official seal">
+        <span class="eyebrow-tag">✦ Official learning platform of PNHS</span>
+        <h1>Welcome back, wizard</h1>
+        <p class="lead">Log in to continue your grammar journey.</p>
+
+        <div class="auth-card">
+          <form>
+            <div class="field">
+              <label for="email">Email or student ID</label>
+              <input type="text" id="email" placeholder="you@example.com" required>
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+
+            <div class="field-row">
+              <label class="remember">
+                <input type="checkbox">
+                Remember me
+              </label>
+              <a href="#">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-forest btn-lg">Log in</button>
+          </form>
+        </div>
+
+        <p class="auth-switch">Don't have an account yet? <a href="#">Register here</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-bottom">
+    <div class="footer-brand">
+      <img src="logo.png" alt="Porais National High School official seal" style="width:26px;height:26px;border-radius:50%;object-fit:cover;">
+      <span>Grammar Wizard</span>
+    </div>
+    <span>© 2026 Porais National High School</span>
+  </div>
+</footer>
+
+</body>
+</html>
