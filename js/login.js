@@ -36,17 +36,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
             console.log(result);
 
-if (result.success) {
+            if (result.success) {
 
-    alert("Login successful!");
+                alert("Login successful!");
 
-    window.location.href = "home.html";
+                window.location.href = "home.html";
 
-}
+            } else {
+
+                alert(result.message);
+
+            }
 
         } catch (err) {
+
             console.error(err);
             alert("Unable to connect to the server.");
+
         }
 
     });
