@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Quiz & Writing Skills</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .correct { background: linear-gradient(135deg, #10b981, #059669); }
+        .incorrect { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .quiz-progress { transition: width 0.3s ease; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Grammar Mastery Quiz</h1>
+            <p class="text-gray-600 text-lg">Test your grammar knowledge and practice your writing skills</p>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz-section" class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-600">Progress</span>
+                    <span id="progress-text" class="text-sm font-medium text-gray-600">1 of 8</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div id="progress-bar" class="quiz-progress bg-gradient-to-r from-blue-500 to-indigo-600 h-3 rounded-full" style="width: 12.5%"></div>
+                </div>
+            </div>
+
+            <!-- Question Container -->
+            <div id="question-container" class="fade-in">
+                <h2 id="question-title" class="text-2xl font-semibold text-gray-800 mb-6">Question 1</h2>
+                <p id="question-text" class="text-lg text-gray-700 mb-6">Which sentence uses correct subject-verb agreement?</p>
+                <div id="options-container" class="space-y-3">
+                    <!-- Options will be populated by JavaScript -->
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="bg-white rounded-2xl shadow-xl p-8 mb-8 hidden">
+            <div class="text-center">
+                <div id="score-circle" class="mx-auto mb-6 w-32 h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white"></div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Complete!</h2>
+                <p id="score-text" class="text-xl text-gray-600 mb-6"></p>
+                <div id="performance-feedback" class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Your Performance:</h3>
+                    <div id="topic-breakdown" class="space-y-2"></div>
+                </div>
+                <button id="start-writing" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-8 py-4 rounded-lg font-medium text-lg hover:from-green-600 hover:to-emerald-700 transition-all duration-200">Start Writing Exercise</button>
+            </div>
+        </div>
+
+        <!-- Writing Section -->
+        <div id="writing-section" class="bg-white rounded-2xl shadow-xl p-8 hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Paragraph Writing Exercise</h2>
+            <div class="bg-blue-50 rounded-lg p-6 mb-6">
+                <h3 class="text-lg font-semibold text-blue-800 mb-3">📝 Writing Prompt</h3>
+                <p id="writing-prompt" class="text-blue-700 text-lg"></p>
+            </div>
+            
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3">Remember: A good paragraph includes:</h3>
+                <ul class="list-disc list-inside text-gray-600 space-y-1 bg-gray-50 p-4 rounded-lg">
+                    <li><strong>Topic sentence:</strong> Introduces the main idea</li>
+                    <li><strong>Supporting sentences:</strong> Provide details and examples</li>
+                    <li><strong>Concluding sentence:</strong> Wraps up the paragraph</li>
+                    <li><strong>Unity:</strong> All sentences relate to the main topic</li>
+                    <li><strong>Coherence:</strong> Ideas flow logically</li>
+                </ul>
+            </div>
+
+            <div class="mb-6">
+                <label for="paragraph-text" class="block text-lg font-medium text-gray-700 mb-2">Write your paragraph (minimum 100 words):</label>
+                <textarea id="paragraph-text" rows="8" class="w-full p-4 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none text-lg" placeholder="Start writing your paragraph here..."></textarea>
+                <div class="flex justify-between items-center mt-2">
+                    <span id="word-count" class="text-sm text-gray-500">Word count: 0</span>
+                    <span id="word-status" class="text-sm"></span>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <button id="analyze-btn" class="bg-gradient-to-r from-purple-500 to-pink-600 text-white px-6 py-3 rounded-lg font-medium hover:from-purple-600 hover:to-pink-700 transition-all duration-200">Analyze My Writing</button>
+                <button id="restart-quiz" class="bg-gradient-to-r from-gray-500 to-gray-600 text-white px-6 py-3 rounded-lg font-medium hover:from-gray-600 hover:to-gray-700 transition-all duration-200">Take Quiz Again</button>
+            </div>
+
+            <div id="writing-feedback" class="mt-6 p-6 bg-gray-50 rounded-lg hidden">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3">Writing Analysis:</h3>
+                <div id="analysis-results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Which sentence uses correct subject-verb agreement?",
+                options: [
+                    "The group of students are studying hard.",
+                    "The group of students is studying hard.",
+                    "The group of students were studying hard.",
+                    "The group of students have studying hard."
+                ],
+                correct: 1,
+                topic: "Subject-Verb Agreement",
+                explanation: "When the subject is a collective noun like 'group,' it takes a singular verb. 'The group... is studying' is correct."
+            },
+            {
+                question: "Choose the sentence with correct punctuation:",
+                options: [
+                    "I went to the store, and bought milk bread and eggs.",
+                    "I went to the store and bought milk, bread, and eggs.",
+                    "I went to the store and bought milk bread, and eggs.",
+                    "I went to the store, and bought milk, bread and eggs."
+                ],
+                correct: 1,
+                topic: "Punctuation",
+                explanation: "Items in a series should be separated by commas. The Oxford comma before 'and' is recommended for clarity."
+            },
+            {
+                question: "Which sentence correctly uses an apostrophe?",
+                options: [
+                    "The dog's are playing in the yard.",
+                    "The dogs' are playing in the yard.",
+                    "The dogs are playing in the yard.",
+                    "The dog's toys are scattered everywhere."
+                ],
+                correct: 3,
+                topic: "Apostrophes",
+                explanation: "Apostrophes show possession. 'The dog's toys' means the toys belonging to the dog. Don't use apostrophes for plural nouns."
+            },
+            {
+                question: "Identify the sentence fragment:",
+                options: [
+                    "Although it was raining heavily.",
+                    "It was raining heavily.",
+                    "The rain was heavy.",
+                    "Heavy rain fell all day."
+                ],
+                correct: 0,
+                topic: "Sentence Structure",
+                explanation: "'Although it was raining heavily' is a dependent clause and cannot stand alone as a complete sentence."
+            },
+            {
+                question: "Which sentence uses the correct pronoun?",
+                options: [
+                    "Between you and I, this is difficult.",
+                    "Between you and me, this is difficult.",
+                    "Between yourself and I, this is difficult.",
+                    "Between yourself and myself, this is difficult."
+                ],
+                correct: 1,
+                topic: "Pronouns",
+                explanation: "After prepositions like 'between,' use object pronouns. 'Me' is the object form of 'I.'"
+            },
+            {
+                question: "Choose the sentence with correct verb tense:",
+                options: [
+                    "Yesterday, I have gone to the movies.",
+                    "Yesterday, I had went to the movies.",
+                    "Yesterday, I went to the movies.",
+                    "Yesterday, I have went to the movies."
+                ],
+                correct: 2,
+                topic: "Verb Tenses",
+                explanation: "For a completed action in the past with a specific time (yesterday), use simple past tense: 'went.'"
+            },
+            {
+                question: "Which sentence correctly uses a modifier?",
+                options: [
+                    "Walking down the street, the trees looked beautiful.",
+                    "Walking down the street, I noticed the beautiful trees.",
+                    "The trees looked beautiful walking down the street.",
+                    "Beautiful trees walking down the street caught my eye."
+                ],
+                correct: 1,
+                topic: "Modifiers",
+                explanation: "The modifier 'walking down the street' should clearly refer to 'I,' not the trees. Avoid dangling modifiers."
+            },
+            {
+                question: "Choose the sentence with correct capitalization:",
+                options: [
+                    "I study spanish and History at the University.",
+                    "I study Spanish and history at the university.",
+                    "I study spanish and history at the University.",
+                    "I study Spanish and History at the university."
+                ],
+                correct: 1,
+                topic: "Capitalization",
+                explanation: "Capitalize proper nouns (Spanish) and the first word of sentences. Common nouns like 'history' and 'university' are not capitalized unless they're part of a proper name."
+            },
+            {
+                question: "Which sentence shows correct parallel structure?",
+                options: [
+                    "She likes reading, writing, and to paint.",
+                    "She likes reading, writing, and painting.",
+                    "She likes to read, writing, and painting.",
+                    "She likes reading, to write, and painting."
+                ],
+                correct: 1,
+                topic: "Parallel Structure",
+                explanation: "Parallel structure requires similar grammatical forms. All three activities should be gerunds: reading, writing, and painting."
+            },
+            {
+                question: "Select the correct use of 'who' or 'whom':",
+                options: [
+                    "Who did you give the book to?",
+                    "Whom did you give the book to?",
+                    "Who did you give the book?",
+                    "Whom did you give the book?"
+                ],
+                correct: 1,
+                topic: "Pronouns",
+                explanation: "Use 'whom' as the object of a preposition or verb. 'Whom did you give the book to?' is correct because 'whom' is the object."
+            },
+            {
+                question: "Which sentence uses commas correctly with a nonrestrictive clause?",
+                options: [
+                    "My brother who lives in Texas is visiting.",
+                    "My brother, who lives in Texas, is visiting.",
+                    "My brother who lives in Texas, is visiting.",
+                    "My brother, who lives in Texas is visiting."
+                ],
+                correct: 1,
+                topic: "Punctuation",
+                explanation: "Nonrestrictive clauses (providing extra information) should be set off with commas on both sides."
+            },
+            {
+                question: "Choose the sentence with correct subject-verb agreement:",
+                options: [
+                    "Neither the teacher nor the students was ready.",
+                    "Neither the teacher nor the students were ready.",
+                    "Neither the teachers nor the student were ready.",
+                    "Neither the teachers nor the student was ready."
+                ],
+                correct: 1,
+                topic: "Subject-Verb Agreement",
+                explanation: "With 'neither...nor,' the verb agrees with the subject closest to it. 'Students' is plural, so use 'were.'"
+            },
+            {
+                question: "Which sentence correctly uses a semicolon?",
+                options: [
+                    "I love pizza; but I'm on a diet.",
+                    "I love pizza; however, I'm on a diet.",
+                    "I love pizza; and I eat it often.",
+                    "I love pizza; because it's delicious."
+                ],
+                correct: 1,
+                topic: "Punctuation",
+                explanation: "Use semicolons before conjunctive adverbs like 'however' that connect independent clauses."
+            },
+            {
+                question: "Identify the run-on sentence:",
+                options: [
+                    "The weather was beautiful, so we went to the beach.",
+                    "The weather was beautiful we went to the beach.",
+                    "The weather was beautiful. We went to the beach.",
+                    "Because the weather was beautiful, we went to the beach."
+                ],
+                correct: 1,
+                topic: "Sentence Structure",
+                explanation: "Two independent clauses cannot be joined without proper punctuation or conjunctions. This creates a run-on sentence."
+            },
+            {
+                question: "Which sentence uses the correct comparative form?",
+                options: [
+                    "This book is more better than that one.",
+                    "This book is better than that one.",
+                    "This book is more good than that one.",
+                    "This book is gooder than that one."
+                ],
+                correct: 1,
+                topic: "Adjectives & Adverbs",
+                explanation: "'Good' becomes 'better' in comparative form. Don't use 'more' with irregular comparatives."
+            },
+            {
+                question: "Choose the sentence with correct pronoun-antecedent agreement:",
+                options: [
+                    "Each student must bring their own lunch.",
+                    "Each student must bring his or her own lunch.",
+                    "Each student must bring they own lunch.",
+                    "Each student must bring there own lunch."
+                ],
+                correct: 1,
+                topic: "Pronouns",
+                explanation: "'Each student' is singular, so it requires a singular pronoun. 'His or her' maintains agreement."
+            },
+            {
+                question: "Which sentence correctly uses quotation marks?",
+                options: [
+                    "She said, 'I'll be there at 3:00.'",
+                    "She said, 'I'll be there at 3:00'.",
+                    "She said 'I'll be there at 3:00.'",
+                    "She said, I'll be there at 3:00."
+                ],
+                correct: 0,
+                topic: "Punctuation",
+                explanation: "Periods go inside quotation marks in American English, and use a comma before the quoted speech."
+            },
+            {
+                question: "Select the sentence with correct use of 'its' or 'it's':",
+                options: [
+                    "The dog wagged it's tail happily.",
+                    "The dog wagged its tail happily.",
+                    "Its going to rain today.",
+                    "The weather lost it's charm."
+                ],
+                correct: 1,
+                topic: "Apostrophes",
+                explanation: "'Its' is possessive (no apostrophe). 'It's' is a contraction for 'it is' or 'it has.'"
+            },
+            {
+                question: "Which sentence uses the active voice?",
+                options: [
+                    "The cake was eaten by the children.",
+                    "The children ate the cake.",
+                    "The cake was being eaten.",
+                    "The cake had been eaten by them."
+                ],
+                correct: 1,
+                topic: "Voice",
+                explanation: "Active voice has the subject performing the action: 'The children ate the cake.'"
+            },
+            {
+                question: "Choose the sentence with correct use of 'lay' or 'lie':",
+                options: [
+                    "I'm going to lay down for a nap.",
+                    "I'm going to lie down for a nap.",
+                    "I laid down for a nap yesterday.",
+                    "The book is laying on the table."
+                ],
+                correct: 1,
+                topic: "Verb Usage",
+                explanation: "'Lie' means to recline (intransitive). 'Lay' means to place something (transitive, needs an object)."
+            },
+            {
+                question: "Which sentence correctly uses a colon?",
+                options: [
+                    "I need three things: milk, bread, and eggs.",
+                    "I need: milk, bread, and eggs.",
+                    "I need three things, milk, bread, and eggs.",
+                    "I need three things; milk, bread, and eggs."
+                ],
+                correct: 0,
+                topic: "Punctuation",
+                explanation: "Use a colon after a complete sentence to introduce a list, explanation, or example."
+            },
+            {
+                question: "Select the sentence with correct adjective order:",
+                options: [
+                    "She bought a red beautiful small car.",
+                    "She bought a small red beautiful car.",
+                    "She bought a beautiful small red car.",
+                    "She bought a beautiful red small car."
+                ],
+                correct: 2,
+                topic: "Adjectives & Adverbs",
+                explanation: "Adjective order: opinion (beautiful), size (small), color (red). Opinion comes first, then size, then color."
+            },
+            {
+                question: "Which sentence uses 'affect' or 'effect' correctly?",
+                options: [
+                    "The rain will effect our picnic plans.",
+                    "The rain will affect our picnic plans.",
+                    "What affect will this have?",
+                    "The medicine had no affect on her."
+                ],
+                correct: 1,
+                topic: "Word Choice",
+                explanation: "'Affect' is usually a verb meaning to influence. 'Effect' is usually a noun meaning a result."
+            },
+            {
+                question: "Choose the sentence with correct conditional structure:",
+                options: [
+                    "If I would have known, I would have come.",
+                    "If I had known, I would have come.",
+                    "If I would know, I would come.",
+                    "If I have known, I would have come."
+                ],
+                correct: 1,
+                topic: "Verb Tenses",
+                explanation: "In third conditional (unreal past), use 'if + past perfect' with 'would have + past participle.'"
+            },
+            {
+                question: "Which sentence correctly uses 'fewer' or 'less'?",
+                options: [
+                    "There are less people here today.",
+                    "There are fewer people here today.",
+                    "I have less books than you.",
+                    "She made less mistakes this time."
+                ],
+                correct: 1,
+                topic: "Word Choice",
+                explanation: "Use 'fewer' with countable nouns (people, books). Use 'less' with uncountable nouns (water, time)."
+            }
+        ];
+
+        const writingPrompts = [
+            "Describe your favorite season and explain why you enjoy it most. Include specific details about the weather, activities, and feelings associated with this season.",
+            "Write about a skill you would like to learn and explain why it interests you. Discuss how learning this skill might benefit you in the future.",
+            "Describe your ideal weekend day. Include details about activities, people you'd spend time with, and what would make it perfect for you.",
+            "Write about the importance of friendship in your life. Explain what makes a good friend and share what friendship means to you.",
+            "Describe a place that is special to you. Explain why this place is meaningful and how it makes you feel when you're there."
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answers = [];
+        let topicScores = {};
+
+        // Initialize topic scores
+        quizData.forEach(q => {
+            if (!topicScores[q.topic]) {
+                topicScores[q.topic] = { correct: 0, total: 0 };
+            }
+            topicScores[q.topic].total++;
+        });
+
+        function displayQuestion() {
+            const question = quizData[currentQuestion];
+            document.getElementById('question-title').textContent = `Question ${currentQuestion + 1}`;
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('progress-text').textContent = `${currentQuestion + 1} of ${quizData.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / quizData.length) * 100}%`;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'w-full text-left p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-all duration-200 option-btn';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+
+
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = quizData[currentQuestion];
+            const isCorrect = selectedIndex === question.correct;
+            
+            answers.push({
+                question: currentQuestion,
+                selected: selectedIndex,
+                correct: isCorrect,
+                topic: question.topic
+            });
+
+            if (isCorrect) {
+                score++;
+                topicScores[question.topic].correct++;
+            }
+
+            // Highlight selected answer briefly
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === selectedIndex) {
+                    btn.classList.add('bg-blue-500', 'text-white', 'transform', 'scale-105');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // Auto-advance after brief delay
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < quizData.length) {
+                    displayQuestion();
+                } else {
+                    showResults();
+                }
+            }, 800);
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            const scoreCircle = document.getElementById('score-circle');
+            
+            // Color based on performance
+            if (percentage >= 80) {
+                scoreCircle.className = 'mx-auto mb-6 w-32 h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white bg-gradient-to-br from-green-400 to-green-600';
+            } else if (percentage >= 60) {
+                scoreCircle.className = 'mx-auto mb-6 w-32 h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white bg-gradient-to-br from-yellow-400 to-orange-500';
+            } else {
+                scoreCircle.className = 'mx-auto mb-6 w-32 h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white bg-gradient-to-br from-red-400 to-red-600';
+            }
+            
+            scoreCircle.textContent = `${percentage}%`;
+            document.getElementById('score-text').textContent = `You scored ${score} out of ${quizData.length} questions correctly!`;
+
+            // Topic breakdown
+            const topicBreakdown = document.getElementById('topic-breakdown');
+            topicBreakdown.innerHTML = '';
+            
+            Object.entries(topicScores).forEach(([topic, scores]) => {
+                const topicPercentage = Math.round((scores.correct / scores.total) * 100);
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center py-2 border-b border-gray-200 last:border-b-0';
+                div.innerHTML = `
+                    <span class="text-gray-700 font-medium">${topic}:</span>
+                    <span class="font-semibold ${topicPercentage >= 80 ? 'text-green-600' : topicPercentage >= 60 ? 'text-yellow-600' : 'text-red-600'}">
+                        ${scores.correct}/${scores.total} (${topicPercentage}%)
+                    </span>
+                `;
+                topicBreakdown.appendChild(div);
+            });
+
+            // Add detailed question review
+            const detailedReview = document.createElement('div');
+            detailedReview.className = 'mt-6 bg-white border rounded-lg p-6';
+            detailedReview.innerHTML = '<h3 class="text-lg font-semibold text-gray-800 mb-4">📋 Question Review</h3>';
+            
+            answers.forEach((answer, index) => {
+                const question = quizData[answer.question];
+                const reviewItem = document.createElement('div');
+                reviewItem.className = `mb-4 p-4 rounded-lg border-l-4 ${answer.correct ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`;
+                reviewItem.innerHTML = `
+                    <div class="flex items-start justify-between mb-2">
+                        <span class="font-medium text-gray-800">Question ${index + 1}</span>
+                        <span class="text-sm px-2 py-1 rounded ${answer.correct ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}">
+                            ${answer.correct ? 'Correct' : 'Incorrect'}
+                        </span>
+                    </div>
+                    <p class="text-gray-700 mb-2">${question.question}</p>
+                    <div class="text-sm">
+                        <p class="text-gray-600">Your answer: <span class="font-medium">${question.options[answer.selected]}</span></p>
+                        ${!answer.correct ? `<p class="text-green-700 mt-1">Correct answer: <span class="font-medium">${question.options[question.correct]}</span></p>` : ''}
+                        <p class="text-gray-600 mt-2 italic">${question.explanation}</p>
+                    </div>
+                `;
+                detailedReview.appendChild(reviewItem);
+            });
+
+            document.getElementById('performance-feedback').appendChild(detailedReview);
+        }
+
+        function startWriting() {
+            document.getElementById('results-section').classList.add('hidden');
+            document.getElementById('writing-section').classList.remove('hidden');
+            
+            // Select random prompt
+            const randomPrompt = writingPrompts[Math.floor(Math.random() * writingPrompts.length)];
+            document.getElementById('writing-prompt').textContent = randomPrompt;
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById('paragraph-text').value;
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+            const wordCount = words.length;
+            
+            document.getElementById('word-count').textContent = `Word count: ${wordCount}`;
+            
+            const status = document.getElementById('word-status');
+            if (wordCount < 100) {
+                status.textContent = `${100 - wordCount} more words needed`;
+                status.className = 'text-sm text-red-500';
+            } else {
+                status.textContent = 'Great! You\'ve met the minimum word count.';
+                status.className = 'text-sm text-green-600';
+            }
+        }
+
+        function analyzeWriting() {
+            const text = document.getElementById('paragraph-text').value.trim();
+            if (text.length === 0) {
+                alert('Please write your paragraph first!');
+                return;
+            }
+
+            const words = text.split(/\s+/).filter(word => word.length > 0);
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+            const wordCount = words.length;
+            const sentenceCount = sentences.length;
+            const avgWordsPerSentence = Math.round(wordCount / sentenceCount);
+
+            // Basic analysis
+            const feedback = document.getElementById('writing-feedback');
+            const results = document.getElementById('analysis-results');
+            
+            let analysis = `
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-semibold text-gray-800 mb-2">📊 Statistics</h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>Word count: ${wordCount}</li>
+                            <li>Sentences: ${sentenceCount}</li>
+                            <li>Avg words per sentence: ${avgWordsPerSentence}</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-semibold text-gray-800 mb-2">✅ Checklist</h4>
+                        <ul class="text-sm space-y-1">
+                            <li class="${wordCount >= 100 ? 'text-green-600' : 'text-red-500'}">
+                                ${wordCount >= 100 ? '✓' : '✗'} Minimum 100 words
+                            </li>
+                            <li class="${sentenceCount >= 4 ? 'text-green-600' : 'text-yellow-600'}">
+                                ${sentenceCount >= 4 ? '✓' : '!'} ${sentenceCount >= 4 ? 'Good sentence variety' : 'Consider adding more sentences'}
+                            </li>
+                            <li class="${avgWordsPerSentence >= 10 && avgWordsPerSentence <= 25 ? 'text-green-600' : 'text-yellow-600'}">
+                                ${avgWordsPerSentence >= 10 && avgWordsPerSentence <= 25 ? '✓' : '!'} 
+                                ${avgWordsPerSentence >= 10 && avgWordsPerSentence <= 25 ? 'Good sentence length' : 'Consider varying sentence length'}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h4 class="font-semibold text-blue-800 mb-2">💡 Writing Tips</h4>
+                    <ul class="text-sm text-blue-700 space-y-1">
+                        <li>• Make sure your first sentence introduces the main topic</li>
+                        <li>• Use specific examples and details to support your main idea</li>
+                        <li>• End with a sentence that concludes or summarizes your thoughts</li>
+                        <li>• Check that all sentences relate to your main topic</li>
+                        <li>• Use transition words to connect your ideas smoothly</li>
+                    </ul>
+                </div>
+            `;
+
+            results.innerHTML = analysis;
+            feedback.classList.remove('hidden');
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answers = [];
+            
+            // Reset topic scores
+            Object.keys(topicScores).forEach(topic => {
+                topicScores[topic].correct = 0;
+            });
+
+            document.getElementById('writing-section').classList.add('hidden');
+            document.getElementById('results-section').classList.add('hidden');
+            document.getElementById('quiz-section').classList.remove('hidden');
+            document.getElementById('paragraph-text').value = '';
+            document.getElementById('writing-feedback').classList.add('hidden');
+            updateWordCount();
+            displayQuestion();
+        }
+
+        // Event listeners
+        document.getElementById('start-writing').onclick = startWriting;
+        document.getElementById('analyze-btn').onclick = analyzeWriting;
+        document.getElementById('restart-quiz').onclick = restartQuiz;
+        document.getElementById('paragraph-text').oninput = updateWordCount;
+
+        // Initialize quiz
+        displayQuestion();
+        updateWordCount();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9779da8700acfd83',t:'MTc1NjYxNTI2Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
