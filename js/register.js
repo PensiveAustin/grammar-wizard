@@ -1,46 +1,17 @@
-console.log("register.js loaded successfully!");
+console.log("register.js loaded");
 
-const form = document.getElementById("registerForm");
+document.addEventListener("DOMContentLoaded", () => {
+    console.log("DOM loaded");
 
-console.log("Form:", form);
+    const form = document.getElementById("registerForm");
 
-form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+    console.log("Form:", form);
 
-    console.log("Submit clicked");
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
 
-    const account_name = document.getElementById("account-name").value.trim();
-    const password = document.getElementById("password").value;
+        alert("IT WORKS!");
 
-    console.log("Sending:", account_name);
-
-    try {
-        const response = await fetch("https://grammarwizard-api.official-austin1228.workers.dev/register", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                account_name,
-                password
-            })
-        });
-
-        console.log("Response status:", response.status);
-
-        const result = await response.json();
-
-        console.log("Backend response:", result);
-
-        if (result.success) {
-            alert("Account created successfully!");
-            window.location.href = "login.html";
-        } else {
-            alert(result.message);
-        }
-
-    } catch (error) {
-        console.error("Fetch error:", error);
-        alert("Failed to connect to the server.");
-    }
+        console.log("Submit fired");
+    });
 });
