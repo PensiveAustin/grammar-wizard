@@ -1,8 +1,8 @@
-console.log("register.js loaded");
+console.log("register.js loaded successfully!");
 
 const form = document.getElementById("registerForm");
 
-console.log("Form found:", form);
+console.log("Form:", form);
 
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
