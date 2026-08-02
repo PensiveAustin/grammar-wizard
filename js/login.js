@@ -36,22 +36,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
             console.log(result);
 
-            if (result.success) {
+if (result.success) {
 
-                alert("Login successful!");
+    alert("Login successful!");
 
-alert("Redirecting to home.html");
+    console.log("Redirecting to home.html...");
 
-// STOP HERE
-return;
+    alert("Redirecting to home.html");
 
-// window.location.href = "home.html";
+    return;
 
-            } else {
+    // window.location.href = "home.html";
 
-                alert(result.message);
+} else {
 
-            }
+    alert(result.message);
+
+}
 
         } catch (err) {
 
