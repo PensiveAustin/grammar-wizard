@@ -34,24 +34,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const result = await response.json();
 
-            console.log(result);
+            console.log("Full response:", result);
 
-if (result.success) {
+            if (result.success) {
 
-    // Save logged in user
-    localStorage.setItem("user", JSON.stringify(result.user));
+                console.log("User object:", result.user);
 
-    alert("Login successful!");
+                // Save logged in user
+                localStorage.setItem("user", JSON.stringify(result.user));
 
-    console.log("Redirecting to home.html...");
+                console.log(
+                    "Saved to localStorage:",
+                    localStorage.getItem("user")
+                );
 
-    window.location.href = "home.html";
+                alert("Login successful!");
 
-} else {
+                console.log("Redirecting to home.html...");
 
-    alert(result.message);
+                window.location.href = "home.html";
 
-}
+            } else {
+
+                alert(result.message);
+
+            }
+
         } catch (err) {
 
             console.error(err);
