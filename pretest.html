@@ -710,7 +710,7 @@ async function handleStartQuiz() {
             document.getElementById('unansweredModal').classList.add('hidden');
         }
 
-        function calculateAndDisplayResults() {
+async function calculateAndDisplayResults() {
             clearInterval(appState.timerInterval);
 
             let score = 0;
@@ -731,6 +731,31 @@ async function handleStartQuiz() {
 
             const total = QUESTIONS_DATA.length;
             const percentage = Math.round((score / total) * 100);
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (user) {
+    try {
+        const response = await fetch(
+            "https://grammarwizard-api.official-austin1228.workers.dev/save-pretest",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    user_id: user.id,
+                    account_name: user.account_name,
+                    score: score,
+                    total: total
+                })
+            }
+        );
+
+        console.log(await response.json());
+    } catch (err) {
+        console.error(err);
+    }
+}
 
             document.getElementById('screenQuiz').classList.add('hidden');
             document.getElementById('screenResults').classList.remove('hidden');
