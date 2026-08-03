@@ -54,7 +54,7 @@
                 </div>
                 <div>
                     <h1 class="text-lg font-bold text-slate-900 leading-tight">Grammar Assessment Suite</h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">Diagnostic Evaluation & Google Sheets Sync</p>
+                    <p class="text-xs text-slate-500 hidden sm:block">Diagnostic Evaluation</p>
                 </div>
             </div>
 
@@ -120,7 +120,6 @@
                             <li>30 Diagnostic Multiple Choice Questions (30 Points Total)</li>
                             <li>4 Choices per question (Only 1 correct option)</li>
                             <li>Instant skill mastery analysis by core grammar domain</li>
-                            <li>Automatic spreadsheet submission upon completion</li>
                         </ul>
                     </div>
 
@@ -237,23 +236,19 @@
                     </div>
                 </div>
 
-                <!-- Google Sheet Sync Banner -->
+                <!-- Export Options Banner -->
                 <div id="syncStatusCard" class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div class="flex items-center space-x-3">
                         <div id="syncIconBox" class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <i class="fa-solid fa-circle-check"></i>
                         </div>
                         <div>
-                            <h4 id="syncStatusTitle" class="text-xs font-bold text-slate-800">Sending results to Google Sheet...</h4>
-                            <p id="syncStatusSub" class="text-[11px] text-slate-500">Automated synchronization in progress.</p>
+                            <h4 id="syncStatusTitle" class="text-xs font-bold text-slate-800">Assessment Successfully Completed</h4>
+                            <p id="syncStatusSub" class="text-[11px] text-slate-500">You can export your results using the button below.</p>
                         </div>
                     </div>
 
                     <div class="flex items-center space-x-2">
-                        <button onclick="sendDataToGoogleSheet(true)" id="btnRetrySync" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition-all flex items-center space-x-1.5 shadow-sm">
-                            <i class="fa-solid fa-arrows-rotate text-xs"></i>
-                            <span>Re-send Data</span>
-                        </button>
                         <button onclick="downloadCSV()" class="px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg transition-all flex items-center space-x-1.5">
                             <i class="fa-solid fa-file-csv text-xs"></i>
                             <span>Export CSV</span>
@@ -299,8 +294,6 @@
         </section>
 
     </main>
-
-    <!-- Google Apps Script Configuration Modal removed -->
 
     <!-- Notification Toast Modal -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
@@ -588,8 +581,7 @@
             currentIndex: 0,
             startTime: null,
             timerInterval: null,
-            secondsElapsed: 0,
-            webhookUrl: 'https://script.google.com/macros/s/AKfycbwivn7DcP5jvzMJ5AAJPNspE_8ilqIJ_q74QYsAheyxf5NIyiUjc2G6QwPJotzOd5uh/exec'
+            secondsElapsed: 0
         };
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -876,8 +868,7 @@
             renderCategoryBreakdown(categoryStats);
             renderReviewAccordion();
 
-            // Auto-trigger Google Sheets Webhook payload submission
-            sendDataToGoogleSheet(false, {
+            currentPayload = {
                 timestamp: new Date().toLocaleString(),
                 studentName: appState.studentName,
                 studentUrn: appState.studentUrn,
@@ -887,7 +878,7 @@
                 percentage: percentage,
                 level: levelText,
                 categoryBreakdown: categoryStats
-            });
+            };
         }
 
         function renderCategoryBreakdown(stats) {
@@ -973,59 +964,6 @@
 
         let currentPayload = null;
 
-        async function sendDataToGoogleSheet(isRetry = false, payloadData = null) {
-            if (payloadData) currentPayload = payloadData;
-            if (!currentPayload) return;
-
-            const syncIcon = document.getElementById('syncIconBox');
-            const syncTitle = document.getElementById('syncStatusTitle');
-            const syncSub = document.getElementById('syncStatusSub');
-
-            syncIcon.className = "w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-lg animate-spin";
-            syncIcon.innerHTML = `<i class="fa-solid fa-spinner"></i>`;
-            syncTitle.innerText = "Synchronizing with Google Sheet...";
-            syncSub.innerText = "Transmitting diagnostic score & category payload.";
-
-            const webhookUrl = appState.webhookUrl.trim();
-
-            if (!webhookUrl) {
-                // Simulated Sync Mode when no custom Apps Script Webhook URL is supplied
-                setTimeout(() => {
-                    syncIcon.className = "w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg";
-                    syncIcon.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
-                    syncTitle.innerText = "Logged to Sheet (Simulation Mode)";
-                    syncSub.innerText = "Setup your Google Webhook URL in settings to auto-append rows to live Google Sheets.";
-                    showToast("Results logged locally! Connect Apps Script Webhook for live Sheet sync.", "info");
-                }, 1000);
-                return;
-            }
-
-            try {
-                // Sending POST request to Google Apps Script Webapp endpoint
-                // Note: mode 'no-cors' is used due to Google Apps Script redirects cross-origin behavior
-                await fetch(webhookUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(currentPayload)
-                });
-
-                syncIcon.className = "w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg";
-                syncIcon.innerHTML = `<i class="fa-solid fa-cloud-check"></i>`;
-                syncTitle.innerText = "Successfully Transmitted to Google Sheet!";
-                syncSub.innerText = `Data appended to spreadsheet for student ${currentPayload.studentName}.`;
-                showToast("Data sent to Google Sheet successfully!", "success");
-
-            } catch (error) {
-                console.error("Webhook Error:", error);
-                syncIcon.className = "w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg";
-                syncIcon.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
-                syncTitle.innerText = "Transmission Interrupted";
-                syncSub.innerText = "Could not reach endpoint. Click 'Re-send Data' or export CSV.";
-                showToast("Failed to send data. Check Webhook URL.", "error");
-            }
-        }
-
         // CSV Export Utility
         function downloadCSV() {
             if (!currentPayload) return;
@@ -1051,44 +989,6 @@
             link.click();
             document.body.removeChild(link);
             showToast("CSV file downloaded!", "success");
-        }
-
-        // Configuration Modal Handlers
-        function openConfigModal() {
-            document.getElementById('inputWebhookUrl').value = appState.webhookUrl;
-            document.getElementById('configModal').classList.remove('hidden');
-        }
-
-        function closeConfigModal() {
-            document.getElementById('configModal').classList.add('hidden');
-        }
-
-        function saveConfigModal() {
-            const url = document.getElementById('inputWebhookUrl').value.trim();
-            appState.webhookUrl = url;
-            localStorage.setItem('grammar_test_webhook_url', url);
-            initWebhookStatus();
-            closeConfigModal();
-            showToast("Google Webhook settings saved!", "success");
-        }
-
-        function copyAppsScriptCode() {
-            const code = document.getElementById('codeBlock').innerText;
-            navigator.clipboard.writeText(code).then(() => {
-                const btnText = document.getElementById('copyBtnText');
-                btnText.innerText = "Copied!";
-                setTimeout(() => btnText.innerText = "Copy Code", 2000);
-                showToast("Google Apps Script copied to clipboard!", "success");
-            }).catch(() => {
-                // Fallback copying
-                const textarea = document.createElement('textarea');
-                textarea.value = code;
-                document.body.appendChild(textarea);
-                textarea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textarea);
-                showToast("Code copied to clipboard!", "success");
-            });
         }
 
         function resetApp() {
