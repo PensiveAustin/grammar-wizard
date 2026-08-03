@@ -1,9 +1,9 @@
 const user = JSON.parse(localStorage.getItem("user"));
 
 const user_id = user.id;
-const score = 25; // Replace with the user's actual score
+const score = currentPayload.score; // or your actual quiz score
 
-await fetch(
+const response = await fetch(
     "https://grammarwizard-api.official-austin1228.workers.dev/save-pretest",
     {
         method: "POST",
@@ -16,3 +16,7 @@ await fetch(
         })
     }
 );
+
+const result = await response.json();
+
+console.log("Response:", result);
