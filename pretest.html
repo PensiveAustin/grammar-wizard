@@ -3,324 +3,1131 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grammar Pretest</title>
+    <title>Interactive Grammar Diagnostic Test</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 1rem;
-        }
-        .container {
-            width: 100%;
-            max-width: 600px;
-            background-color: #ffffff;
-            border-radius: 1.5rem;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-            padding: 2rem;
-            text-align: center;
-        }
-        .question-card {
-            padding: 1.5rem;
-            background-color: #f9fafb;
-            border-radius: 1rem;
-            margin-top: 1.5rem;
-        }
-        .option-button {
-            width: 100%;
-            background-color: #e5e7eb;
-            color: #374151;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.75rem;
-            transition: all 0.2s ease-in-out;
-            cursor: pointer;
-            border: 2px solid transparent;
-            font-weight: 500;
-        }
-        .option-button:hover {
-            background-color: #d1d5db;
-        }
-        .option-button:disabled {
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-        .writing-input {
-            width: 100%;
-            padding: 0.75rem;
-            border-radius: 0.75rem;
-            border: 2px solid #d1d5db;
-            margin-top: 1rem;
-            resize: vertical;
-        }
-        .button {
-            background-color: #4f46e5;
-            color: white;
-            padding: 0.75rem 2rem;
-            border-radius: 0.75rem;
-            font-weight: 600;
-            transition: background-color 0.2s;
-        }
-        .button:hover {
-            background-color: #4338ca;
-        }
-        .button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        .score-bar {
-            height: 10px;
-            background-color: #e5e7eb;
-            border-radius: 9999px;
-            margin-top: 1rem;
-        }
-        .score-progress {
-            height: 100%;
-            background-color: #10b981;
-            border-radius: 9999px;
-            transition: width 0.5s ease-in-out;
-        }
-        .fade-in {
-            animation: fadeIn 0.5s ease-in-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        #analysis-feedback {
-            margin-top: 1rem;
-            padding: 1rem;
-            background-color: #eff6ff;
-            border: 1px solid #dbeafe;
-            border-radius: 0.75rem;
-            text-align: left;
-            color: #1e40af;
-            font-size: 0.875rem;
-        }
-    </style>
-</head>
-<body>
-
-<div id="app" class="container">
-    <div id="start-screen" class="fade-in">
-        <h1 class="text-3xl font-bold text-gray-800 mb-4">Grammar Pretest</h1>
-        <p class="text-gray-600 mb-6">This test contains 20 questions to assess your grammar and writing skills. Each question is worth one point.</p>
-        <button id="start-btn" class="button">Start Test</button>
-    </div>
-
-    <div id="quiz-screen" class="hidden">
-        <div class="flex justify-between items-center text-gray-600">
-            <span id="question-counter" class="text-lg font-medium">Question 1 of 20</span>
-            <span id="score-display" class="text-lg font-medium">Score: 0 / 20</span>
-        </div>
-        <div class="score-bar">
-            <div id="score-progress" class="score-progress" style="width: 0%;"></div>
-        </div>
-        
-        <div class="question-card fade-in">
-            <p id="question-text" class="text-xl font-semibold text-gray-800 mb-4 text-left"></p>
-            <div id="options-container" class="space-y-3"></div>
-            <textarea id="writing-input" class="hidden writing-input" rows="4" placeholder="Write your complete sentence here..."></textarea>
-            <button id="writing-submit-btn" class="button mt-6 w-full hidden">Submit</button>
-        </div>
-    </div>
-
-    <div id="result-screen" class="hidden fade-in">
-        <h2 class="text-3xl font-bold text-gray-800 mb-4">Test Complete!</h2>
-        <p id="final-score" class="text-5xl font-extrabold text-indigo-600 mb-4"></p>
-        <p id="result-message" class="text-gray-700 mb-6"></p>
-
-        <div id="analysis-section" class="text-left mt-6">
-            <hr class="my-4">
-            <h3 class="text-2xl font-bold text-gray-800 mb-2">Performance Analysis</h3>
-            <p class="text-lg font-semibold text-gray-700">Grammar: <span id="grammar-score-display"></span> / 15</p>
-            <p class="text-lg font-semibold text-gray-700">Writing: <span id="writing-score-display"></span> / 5</p>
-            <hr class="my-4">
-            <h4 class="text-xl font-semibold text-gray-800 mb-1">Strengths</h4>
-            <p id="strengths-analysis" class="text-gray-700 mb-4"></p>
-            <h4 class="text-xl font-semibold text-gray-800 mb-1">Weaknesses</h4>
-            <p id="weaknesses-analysis" class="text-gray-700 mb-4"></p>
-        </div>
-
-        <button id="retry-btn" class="button mt-6">Retry</button>
-        
-    </div>
-
-</div>
-
-<script>
-    const startScreen = document.getElementById('start-screen');
-    const quizScreen = document.getElementById('quiz-screen');
-    const resultScreen = document.getElementById('result-screen');
-    const startBtn = document.getElementById('start-btn');
-    const retryBtn = document.getElementById('retry-btn');
-    const questionText = document.getElementById('question-text');
-    const optionsContainer = document.getElementById('options-container');
-    const writingInput = document.getElementById('writing-input');
-    const writingSubmitBtn = document.getElementById('writing-submit-btn');
-    const questionCounter = document.getElementById('question-counter');
-    const scoreDisplay = document.getElementById('score-display');
-    const finalScore = document.getElementById('final-score');
-    const resultMessage = document.getElementById('result-message');
-    const scoreProgress = document.getElementById('score-progress');
-    const analysisSection = document.getElementById('analysis-section');
-    const grammarScoreDisplay = document.getElementById('grammar-score-display');
-    const writingScoreDisplay = document.getElementById('writing-score-display');
-    const strengthsAnalysis = document.getElementById('strengths-analysis');
-    const weaknessesAnalysis = document.getElementById('weaknesses-analysis');
-    
-    let currentQuestionIndex = 0;
-    let grammarScore = 0;
-    let writingScore = 0;
-    
-    const questions = [
-        { type: 'mc', category: 'grammar', question: 'Which is the correct form?', options: ['I have drank water.', 'I have drunk water.'], answer: 'I have drunk water.' },
-        { type: 'mc', category: 'grammar', question: 'Identify the verb in the sentence: "The dog chased the ball."', options: ['dog', 'chased', 'ball', 'The'], answer: 'chased' },
-        { type: 'mc', category: 'grammar', question: 'Which sentence uses "their" correctly?', options: ['They\'re going to the park.', 'Their going to the park.', 'They left their keys on the table.'], answer: 'They left their keys on the table.' },
-        { type: 'mc', category: 'grammar', question: 'Choose the correct sentence.', options: ['Between you and I, I think he\'s wrong.', 'Between you and me, I think he\'s wrong.'], answer: 'Between you and me, I think he\'s wrong.' },
-        { type: 'mc', category: 'grammar', question: 'Which of the following is a complete sentence?', options: ['Running in the park.', 'He is running in the park.'], answer: 'He is running in the park.' },
-        { type: 'mc', category: 'grammar', question: 'Find the prepositional phrase: "The book on the table is mine."', options: ['The book', 'on the table', 'is mine', 'the table'], answer: 'on the table' },
-        { type: 'mc', category: 'grammar', question: 'Which is a common noun?', options: ['Paris', 'teacher', 'Amazon River', 'John'], answer: 'teacher' },
-        { type: 'mc', category: 'grammar', question: 'Choose the sentence with correct subject-verb agreement.', options: ['The students in my class is smart.', 'The students in my class are smart.'], answer: 'The students in my class are smart.' },
-        { type: 'mc', category: 'grammar', question: 'Which word is the adverb in this sentence: "He ran quickly."', options: ['He', 'ran', 'quickly'], answer: 'quickly' },
-        { type: 'mc', category: 'grammar', question: 'What is the correct punctuation for a question?', options: ['period', 'exclamation mark', 'question mark'], answer: 'question mark' },
-        { type: 'mc', category: 'grammar', question: 'Which sentence uses a semicolon correctly?', options: ['I like books; she likes movies.', 'I am tired; so I will sleep.'], answer: 'I like books; she likes movies.' },
-        { type: 'mc', category: 'grammar', question: 'Which sentence is in the passive voice?', options: ['The boy kicked the ball.', 'The ball was kicked by the boy.'], answer: 'The ball was kicked by the boy.' },
-        { type: 'mc', category: 'grammar', question: 'What is the plural of "child"?', options: ['childs', 'childrens', 'children'], answer: 'children' },
-        { type: 'mc', category: 'grammar', question: 'Which of these is a coordinating conjunction?', options: ['because', 'for', 'unless'], answer: 'for' },
-        { type: 'mc', category: 'grammar', question: 'Which sentence is grammatically correct?', options: ['The student had been sleeping for hours.', 'The student was sleeping for hours.'], answer: 'The student had been sleeping for hours.' },
-        { type: 'writing', category: 'writing', question: 'Write a complete sentence using the noun "house".', answer: 'house' },
-        { type: 'writing', category: 'writing', question: 'Write a complete sentence using the adjective "happy".', answer: 'happy' },
-        { type: 'writing', category: 'writing', question: 'Write a complete sentence using the verb "walked".', answer: 'walked' },
-        { type: 'writing', category: 'writing', question: 'Write a complete sentence using the adverb "quickly".', answer: 'quickly' },
-        { type: 'writing', category: 'writing', question: 'Write a complete sentence using the preposition "under".', answer: 'under' }
-    ];
-
-    function updateProgressBar() {
-        const progress = (currentQuestionIndex / questions.length) * 100;
-        scoreProgress.style.width = `${progress}%`;
-    }
-
-    function renderQuestion() {
-        if (currentQuestionIndex >= questions.length) {
-            showResults();
-            return;
-        }
-
-        const question = questions[currentQuestionIndex];
-        questionText.textContent = `Q${currentQuestionIndex + 1}. ${question.question}`;
-        
-        if (question.type === 'mc') {
-            optionsContainer.classList.remove('hidden');
-            writingInput.classList.add('hidden');
-            writingSubmitBtn.classList.add('hidden');
-            optionsContainer.innerHTML = '';
-            
-            question.options.forEach(option => {
-                const button = document.createElement('button');
-                button.textContent = option;
-                button.classList.add('option-button', 'block');
-                button.onclick = () => handleOptionClick(option);
-                optionsContainer.appendChild(button);
-            });
-        } else {
-            optionsContainer.classList.add('hidden');
-            writingInput.classList.remove('hidden');
-            writingSubmitBtn.classList.remove('hidden');
-            writingInput.value = '';
-            writingInput.placeholder = 'Write your complete sentence here...';
-            writingSubmitBtn.disabled = true;
-            writingInput.oninput = () => {
-                writingSubmitBtn.disabled = writingInput.value.trim().length === 0;
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
             }
         }
-        
-        questionCounter.textContent = `Question ${currentQuestionIndex + 1} of 20`;
-        scoreDisplay.textContent = `Score: ${grammarScore + writingScore} / 20`;
-        updateProgressBar();
-    }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white">
 
-    function handleOptionClick(option) {
-        if (option === questions[currentQuestionIndex].answer) {
-            grammarScore++;
+    <!-- Header Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-md">
+                    <i class="fa-solid fa-[#]">G</i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Grammar Assessment Suite</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Diagnostic Evaluation & Google Sheets Sync</p>
+                </div>
+            </div>
+
+            <!-- Header Actions -->
+            <div class="flex items-center space-x-2">
+                <!-- Google Sheet Settings button removed -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+        <!-- SCREEN 1: Registration Form -->
+        <section id="screenRegister" class="max-w-xl mx-auto">
+            <div class="glass-card bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-brand-600 to-indigo-700 p-6 text-white">
+                    <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold mb-2">Diagnostic Mode</span>
+                    <h2 class="text-2xl font-bold">English Grammar Diagnostic</h2>
+                    <p class="text-brand-100 text-sm mt-1">Evaluates tenses, clauses, subject-verb agreement, prepositions, modals, and sentence structure.</p>
+                </div>
+
+                <form id="studentForm" onsubmit="handleStartQuiz(event)" class="p-6 sm:p-8 space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Student / User Name *</label>
+                        <div class="relative">
+                            <i class="fa-regular fa-user absolute left-3.5 top-3.5 text-slate-400"></i>
+                            <input type="text" id="inputName" required placeholder="e.g. Alex Morgan" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm outline-none transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">URN (Unique Reference Number) *</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-id-card absolute left-3.5 top-3.5 text-slate-400"></i>
+                            <input type="text" id="inputUrn" required placeholder="e.g. URN-2026-8901" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm outline-none transition-all">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Grade / Level *</label>
+                            <select id="inputLevel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm outline-none transition-all bg-white">
+                                <option value="Grade 11">Grade 11</option>
+                                <option value="Grade 12">Grade 12</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Time Target</label>
+                            <div class="px-3.5 py-2.5 bg-slate-100 rounded-xl text-sm font-semibold text-slate-700 flex items-center justify-between">
+                                <span><i class="fa-regular fa-clock text-brand-600 mr-2"></i>15 Mins</span>
+                                <span class="text-xs text-slate-400">Untimed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Test Info Box -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 space-y-2">
+                        <div class="flex items-center font-bold text-slate-800">
+                            <i class="fa-solid fa-circle-info text-brand-600 mr-2 text-sm"></i> Test Parameters:
+                        </div>
+                        <ul class="list-disc list-inside space-y-1 text-slate-600">
+                            <li>30 Diagnostic Multiple Choice Questions (30 Points Total)</li>
+                            <li>4 Choices per question (Only 1 correct option)</li>
+                            <li>Instant skill mastery analysis by core grammar domain</li>
+                            <li>Automatic spreadsheet submission upon completion</li>
+                        </ul>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-500/25 transition-all transform active:scale-[0.99] flex items-center justify-center space-x-2">
+                        <span>Begin Diagnostic Test</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: Interactive Test Canvas -->
+        <section id="screenQuiz" class="hidden max-w-3xl mx-auto space-y-6">
+            
+            <!-- Top Quiz Bar -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <span id="questionCategoryBadge" class="px-3 py-1 bg-brand-50 text-brand-700 rounded-full text-xs font-bold uppercase tracking-wider border border-brand-200">
+                        Category
+                    </span>
+                    <span class="text-slate-400">|</span>
+                    <span class="text-xs font-semibold text-slate-500">
+                        Question <span id="currentQNumText" class="text-slate-900 font-bold">1</span> of <span id="totalQNumText">30</span>
+                    </span>
+                </div>
+
+                <!-- Timer & Review indicator -->
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-1.5 text-xs font-mono font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                        <i class="fa-regular fa-clock text-brand-600"></i>
+                        <span id="timerDisplay">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div id="quizProgressBar" class="bg-gradient-to-r from-brand-500 to-indigo-600 h-full w-0 transition-all duration-300"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 relative">
+                
+                <h3 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6">
+                    Question prompt will appear here...
+                </h3>
+
+                <!-- 4 Choices List -->
+                <div id="optionsContainer" class="space-y-3">
+                    <!-- Dynamic option buttons injected via JS -->
+                </div>
+
+                <!-- Question Navigation Bar -->
+                <div class="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+                    <button id="btnPrev" onclick="navigatePrev()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center space-x-2">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                        <span>Previous</span>
+                    </button>
+
+                    <div class="flex items-center space-x-2">
+                        <button onclick="toggleFlag()" id="btnFlag" class="px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all flex items-center space-x-1">
+                            <i class="fa-regular fa-bookmark text-amber-500" id="flagIcon"></i>
+                            <span class="hidden sm:inline">Flag for Review</span>
+                        </button>
+
+                        <button id="btnNext" onclick="navigateNext()" class="px-5 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md shadow-brand-500/20 transition-all flex items-center space-x-2">
+                            <span id="nextBtnText">Next Question</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Jump Matrix -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Question Navigator</div>
+                <div id="questionGrid" class="flex flex-wrap gap-2">
+                    <!-- Grid of question numbers dynamically populated -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: Diagnostic Results Screen -->
+        <section id="screenResults" class="hidden space-y-8 max-w-4xl mx-auto">
+            
+            <!-- Result Summary Banner -->
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-brand-900 p-8 text-white text-center relative overflow-hidden">
+                    <div class="relative z-10 space-y-4">
+                        <span class="px-3.5 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-semibold uppercase tracking-wider text-brand-200 border border-white/10">
+                            Assessment Complete
+                        </span>
+                        
+                        <h2 class="text-3xl font-extrabold tracking-tight">Diagnostic Grammar Report</h2>
+                        <p id="resultStudentTag" class="text-slate-300 text-sm">Prepared for Student Name</p>
+
+                        <!-- Score Circle & Level Badge -->
+                        <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-6">
+                            <div class="w-32 h-32 rounded-full border-4 border-brand-400/30 bg-white/10 backdrop-blur-lg flex flex-col items-center justify-center shadow-2xl">
+                                <span id="scorePercentageText" class="text-3xl font-black text-white">0%</span>
+                                <span id="scoreFractionText" class="text-xs text-brand-200 font-medium">0 / 30 Correct</span>
+                            </div>
+
+                            <div class="text-center sm:text-left space-y-2">
+                                <div class="text-xs text-slate-400 font-bold uppercase tracking-wider">Assessed Proficiency Band</div>
+                                <div id="proficiencyBadge" class="inline-block px-4 py-1.5 rounded-xl text-sm font-extrabold bg-emerald-500 text-white shadow-lg">
+                                    Intermediate (B2)
+                                </div>
+                                <p id="summaryAdvice" class="text-xs text-slate-300 max-w-md">
+                                    Diagnostic insight statement...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Google Sheet Sync Banner -->
+                <div id="syncStatusCard" class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center space-x-3">
+                        <div id="syncIconBox" class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <div>
+                            <h4 id="syncStatusTitle" class="text-xs font-bold text-slate-800">Sending results to Google Sheet...</h4>
+                            <p id="syncStatusSub" class="text-[11px] text-slate-500">Automated synchronization in progress.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <button onclick="sendDataToGoogleSheet(true)" id="btnRetrySync" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition-all flex items-center space-x-1.5 shadow-sm">
+                            <i class="fa-solid fa-arrows-rotate text-xs"></i>
+                            <span>Re-send Data</span>
+                        </button>
+                        <button onclick="downloadCSV()" class="px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg transition-all flex items-center space-x-1.5">
+                            <i class="fa-solid fa-file-csv text-xs"></i>
+                            <span>Export CSV</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Breakdown Grid -->
+            <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 space-y-4">
+                <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                    <i class="fa-solid fa-chart-pie text-brand-600"></i>
+                    <span>Grammar Competency Breakdown</span>
+                </h3>
+
+                <div id="categoryAnalysisGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Dynamic Category Skill Cards -->
+                </div>
+            </div>
+
+            <!-- Detailed Answers & Review Accordion -->
+            <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                        <i class="fa-solid fa-list-check text-indigo-600"></i>
+                        <span>Question & Explanation Breakdown</span>
+                    </h3>
+                    <span class="text-xs text-slate-500 font-medium">Reviewing all 30 questions</span>
+                </div>
+
+                <div id="reviewContainer" class="space-y-3">
+                    <!-- Dynamically filled with detailed feedback per question -->
+                </div>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="flex justify-center pt-4">
+                <button onclick="resetApp()" class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-lg transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Take Another Assessment</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Google Apps Script Configuration Modal removed -->
+
+    <!-- Notification Toast Modal -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toastInner" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center space-x-3 text-xs sm:text-sm font-medium">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+            <span id="toastMessage">Message text</span>
+        </div>
+    </div>
+
+    <!-- Custom Unanswered Questions Confirmation Modal -->
+    <div id="unansweredModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Unanswered Questions</h3>
+            <p id="unansweredModalText" class="text-sm text-slate-600">You have unanswered questions. Are you sure you want to finish?</p>
+            <div class="flex items-center space-x-3 pt-2">
+                <button onclick="closeUnansweredModal()" class="w-1/2 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition-all">Continue Test</button>
+                <button onclick="closeUnansweredModal(); calculateAndDisplayResults();" class="w-1/2 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition-all">Submit Anyway</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Diagnostic Grammar Dataset (30 Standardized Diagnostic Questions - 30 Points Total)
+         * Each question features 4 choices, category tag, and complete pedagogical explanation.
+         */
+        const QUESTIONS_DATA = [
+            {
+                id: 1,
+                category: "Subject-Verb Agreement",
+                question: "Neither the principal nor the teachers ____ present at yesterday's emergency committee meeting.",
+                options: ["was", "were", "are", "has been"],
+                correctIndex: 1,
+                explanation: "When subjects are joined by 'neither... nor', the verb agrees with the closer subject ('the teachers' -> plural 'were')."
+            },
+            {
+                id: 2,
+                category: "Verb Tenses & Aspect",
+                question: "By the time the lead inspector arrived, the engineering team ____ on the project for over seven hours.",
+                options: ["worked", "has been working", "had been working", "is working"],
+                correctIndex: 2,
+                explanation: "The past perfect continuous ('had been working') expresses an action ongoing prior to a specified past event."
+            },
+            {
+                id: 3,
+                category: "Conditionals",
+                question: "If Sarah ____ harder during the early semester, she would have passed the advanced calculus examination.",
+                options: ["studied", "has studied", "had studied", "would study"],
+                correctIndex: 2,
+                explanation: "Third Conditional requires past perfect ('had studied') in the condition clause for past hypothetical scenarios."
+            },
+            {
+                id: 4,
+                category: "Relative Clauses",
+                question: "The research candidate ____ preliminary paper received the highest rating was granted a full fellowship.",
+                options: ["who", "whom", "whose", "which"],
+                correctIndex: 2,
+                explanation: "'Whose' is the possessive relative pronoun indicating ownership of the preliminary paper."
+            },
+            {
+                id: 5,
+                category: "Prepositions & Collocations",
+                question: "Although new to the department, Julian proved remarkably adept ____ handling complex negotiations.",
+                options: ["in", "at", "with", "for"],
+                correctIndex: 1,
+                explanation: "The adjective 'adept' standardly collocates with the preposition 'at'."
+            },
+            {
+                id: 6,
+                category: "Modal Verbs & Deduction",
+                question: "He has been in back-to-back client meetings since 7:00 AM without a lunch break; he ____ be exhausted.",
+                options: ["must", "can", "should", "would"],
+                correctIndex: 0,
+                explanation: "The modal verb 'must' is used for strong logical deductions based on context."
+            },
+            {
+                id: 7,
+                category: "Inverted Sentence Structure",
+                question: "Seldom ____ such a high degree of artistic precision in a debut performance.",
+                options: ["we have witnessed", "have we witnessed", "we witnessed", "do we witnessing"],
+                correctIndex: 1,
+                explanation: "Negative adverbs like 'seldom' at the head of a clause trigger subject-auxiliary inversion ('have we witnessed')."
+            },
+            {
+                id: 8,
+                category: "Modifiers & Syntax",
+                question: "Walking down the central boulevard after sunset, ____.",
+                options: [
+                    "the historic clock tower appeared striking",
+                    "we observed a striking view of the historic clock tower",
+                    "a striking clock tower was observed by us",
+                    "the view of the clock tower was striking"
+                ],
+                correctIndex: 1,
+                explanation: "The subject immediately following an introductory participle phrase must logically perform the action ('we observed...')."
+            },
+            {
+                id: 9,
+                category: "Subjunctive Mood",
+                question: "The director urgently requested that every department representative ____ present at 9:00 AM tomorrow.",
+                options: ["is", "be", "will be", "should being"],
+                correctIndex: 1,
+                explanation: "Verbs expressing requests or mandates ('requested that') govern the base subjunctive form ('be')."
+            },
+            {
+                id: 10,
+                category: "Passive Voice",
+                question: "The revised financial compliance reports are expected ____ to all division heads early next week.",
+                options: ["to distribute", "to be distributed", "distributing", "having distributed"],
+                correctIndex: 1,
+                explanation: "The passive infinitive 'to be distributed' is required since the subject (reports) receives the action."
+            },
+            {
+                id: 11,
+                category: "Indirect Speech",
+                question: "The investigator asked the key witness where ____ his vehicle during the night of the incident.",
+                options: ["had he parked", "he had parked", "did he park", "he has parked"],
+                correctIndex: 1,
+                explanation: "Reported questions revert to standard statement word order (subject + verb: 'he had parked')."
+            },
+            {
+                id: 12,
+                category: "Parallel Structure",
+                question: "To maintain top athletic conditioning, athletes must prioritize balanced nutrition, regular hydration, and ____ daily.",
+                options: ["to exercise", "exercising", "exercise", "they should exercise"],
+                correctIndex: 1,
+                explanation: "Items in a series require parallel structure ('balanced nutrition', 'regular hydration', 'exercising')."
+            },
+            {
+                id: 13,
+                category: "Gerunds vs Infinitives",
+                question: "After discussing the issue for two hours, the board of directors finally stopped ____ about budget cuts.",
+                options: ["to argue", "arguing", "argue", "from arguing"],
+                correctIndex: 1,
+                explanation: "'Stop' followed by a gerund ('arguing') means to cease an ongoing action."
+            },
+            {
+                id: 14,
+                category: "Conjunctions & Connectors",
+                question: "____ the severe winter storm that disrupted transportation across the region, all staff reported for duty.",
+                options: ["Despite", "Although", "Even though", "In spite"],
+                correctIndex: 0,
+                explanation: "'Despite' is a preposition used directly before a noun phrase without needing 'of'."
+            },
+            {
+                id: 15,
+                category: "Subject-Verb Agreement",
+                question: "A group of international researchers, along with several visiting professors, ____ currently conducting field surveys.",
+                options: ["is", "are", "were", "have been"],
+                correctIndex: 0,
+                explanation: "Parenthetical phrases introduced by 'along with' do not alter the singular agreement of the main subject ('A group... is')."
+            },
+            {
+                id: 16,
+                category: "Advanced Conditionals",
+                question: "Had we known about the sudden change in regulations, we ____ our compliance strategy much sooner.",
+                options: ["will adjust", "adjusted", "would have adjusted", "had adjusted"],
+                correctIndex: 2,
+                explanation: "Inverted past unreal conditional ('Had we known...') requires 'would have + past participle' in the main clause."
+            },
+            {
+                id: 17,
+                category: "Pronoun Agreement & Case",
+                question: "The regional manager requested that the confidential quarterly report be submitted directly to ____.",
+                options: ["she and I", "her and me", "her and I", "she and me"],
+                correctIndex: 1,
+                explanation: "The preposition 'to' governs objective pronouns ('her and me')."
+            },
+            {
+                id: 18,
+                category: "Articles & Determiners",
+                question: "Although the city council provided ____ assistance, it was not enough to save the failing community theater.",
+                options: ["a few", "few", "a little", "little"],
+                correctIndex: 2,
+                explanation: "'Assistance' is uncountable; 'a little' means a small positive amount."
+            },
+            {
+                id: 19,
+                category: "Causative Verbs",
+                question: "The project manager decided to have the technical documentation ____ by an external auditor before publication.",
+                options: ["review", "reviewing", "reviewed", "to review"],
+                correctIndex: 2,
+                explanation: "Passive causative structure ('have + object + past participle') requires 'reviewed'."
+            },
+            {
+                id: 20,
+                category: "Participial Phrases",
+                question: "____ all the experimental trials ahead of schedule, the research team began analyzing the statistical results.",
+                options: ["Completed", "Having completed", "Completing", "On completion of"],
+                correctIndex: 1,
+                explanation: "The perfect participle ('Having completed') emphasizes that one action finished before another began."
+            },
+            {
+                id: 21,
+                category: "Comparative Structures",
+                question: "The economic climate of the Eastern region is far more resilient than ____ of the Western territory.",
+                options: ["this", "those", "that", "these"],
+                correctIndex: 2,
+                explanation: "'That' correctly substitutes for the singular noun phrase 'the economic climate' to avoid faulty comparison."
+            },
+            {
+                id: 22,
+                category: "Phrasal Verbs",
+                question: "All senior personnel are expected to look forward to ____ the new operational guidelines next month.",
+                options: ["implement", "implementing", "implementation", "be implemented"],
+                correctIndex: 1,
+                explanation: "In 'look forward to', 'to' is a preposition and must be followed by a gerund ('implementing')."
+            },
+            {
+                id: 23,
+                category: "Tag Questions",
+                question: "None of the applicants had realized the submission deadline was moved to Tuesday, ____?",
+                options: ["had they", "hadn't they", "did they", "didn't they"],
+                correctIndex: 0,
+                explanation: "Negative subject words like 'None' make the statement negative, requiring a positive question tag ('had they')."
+            },
+            {
+                id: 24,
+                category: "Inverted Sentence Structure",
+                question: "Not only ____ the project under budget, but they also delivered the product three weeks early.",
+                options: ["the team completed", "completed the team", "did the team complete", "the team did complete"],
+                correctIndex: 2,
+                explanation: "Correlative negative expressions like 'Not only' at the start of a clause require auxiliary inversion ('did the team complete')."
+            },
+            {
+                id: 25,
+                category: "Subjunctive Mood",
+                question: "It is essential that every candidate ____ a valid identification document prior to entering the exam room.",
+                options: ["brings", "bring", "brought", "will bring"],
+                correctIndex: 1,
+                explanation: "Mandatory subjunctive structures ('It is essential that...') require the uninflected base verb ('bring')."
+            },
+            {
+                id: 26,
+                category: "Faulty Comparisons",
+                question: "The salary of a software engineer in Silicon Valley is considerably higher than ____ in European tech hubs.",
+                options: ["an engineer", "that of an engineer", "those of an engineer", "engineers"],
+                correctIndex: 1,
+                explanation: "Comparison must compare like items: 'salary' compared to 'that [the salary] of an engineer'."
+            },
+            {
+                id: 27,
+                category: "Modal Verbs & Deduction",
+                question: "She couldn't have sent the revised manuscript yesterday because her laptop ____ repaired at the IT desk.",
+                options: ["was being", "was", "had been", "is being"],
+                correctIndex: 0,
+                explanation: "Past continuous passive ('was being repaired') describes an ongoing passive event during a past time frame."
+            },
+            {
+                id: 28,
+                category: "Countable & Uncountable Nouns",
+                question: "The consultant offered several valuable ____ regarding how to optimize our logistics supply chain.",
+                options: ["advices", "pieces of advice", "piece of advices", "advising"],
+                correctIndex: 1,
+                explanation: "'Advice' is uncountable and made countable using partitive expressions like 'pieces of advice'."
+            },
+            {
+                id: 29,
+                category: "Relative Clauses",
+                question: "The historic building, ____ facade was damaged in the storm last month, is undergoing urgent restoration.",
+                options: ["which", "that", "whose", "where"],
+                correctIndex: 2,
+                explanation: "'Whose' indicates possession for both animate and inanimate antecedents ('the facade of which')."
+            },
+            {
+                id: 30,
+                category: "Mixed Conditionals",
+                question: "If he had taken his doctor's prescription last week, he ____ feeling so unwell today.",
+                options: ["wouldn't be", "wouldn't have been", "won't be", "isn't"],
+                correctIndex: 0,
+                explanation: "Mixed conditional: past unreal cause ('had taken') with present unreal result ('wouldn't be')."
+            }
+        ];
+
+        // Global State Management
+        let appState = {
+            studentName: '',
+            studentUrn: '',
+            studentLevel: 'Grade 11',
+            userAnswers: new Array(QUESTIONS_DATA.length).fill(null),
+            flagged: new Array(QUESTIONS_DATA.length).fill(false),
+            currentIndex: 0,
+            startTime: null,
+            timerInterval: null,
+            secondsElapsed: 0,
+            webhookUrl: 'https://script.google.com/macros/s/AKfycbwivn7DcP5jvzMJ5AAJPNspE_8ilqIJ_q74QYsAheyxf5NIyiUjc2G6QwPJotzOd5uh/exec'
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Initialization logic simplified
+        });
+
+        function handleStartQuiz(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('inputName').value.trim();
+            const urn = document.getElementById('inputUrn').value.trim();
+            const level = document.getElementById('inputLevel').value;
+
+            if (!name || !urn) {
+                showToast("Please enter student name and URN.", "warning");
+                return;
+            }
+
+            appState.studentName = name;
+            appState.studentUrn = urn;
+            appState.studentLevel = level;
+            appState.currentIndex = 0;
+            appState.secondsElapsed = 0;
+            appState.startTime = new Date();
+
+            // Switch Screen
+            document.getElementById('screenRegister').classList.add('hidden');
+            document.getElementById('screenQuiz').classList.remove('hidden');
+
+            // Start Timer
+            startTimer();
+
+            // Render Questions UI
+            renderQuestionGrid();
+            loadQuestion(0);
         }
-        Array.from(optionsContainer.children).forEach(btn => btn.disabled = true);
-        currentQuestionIndex++;
-        setTimeout(renderQuestion, 500);
-    }
-    
-    writingSubmitBtn.onclick = () => {
-        const sentence = writingInput.value.trim();
-        const requiredWord = questions[currentQuestionIndex].answer;
-        
-        // Basic check for writing score
-        if (sentence.length > 0 && sentence.toLowerCase().includes(requiredWord.toLowerCase())) {
-            writingScore++;
+
+        function startTimer() {
+            clearInterval(appState.timerInterval);
+            appState.timerInterval = setInterval(() => {
+                appState.secondsElapsed++;
+                const mins = String(Math.floor(appState.secondsElapsed / 60)).padStart(2, '0');
+                const secs = String(appState.secondsElapsed % 60).padStart(2, '0');
+                document.getElementById('timerDisplay').innerText = `${mins}:${secs}`;
+            }, 1000);
         }
-        
-        currentQuestionIndex++;
-        renderQuestion();
-    };
-    
-    function showResults() {
-        quizScreen.classList.add('hidden');
-        resultScreen.classList.remove('hidden');
 
-        const totalScore = grammarScore + writingScore;
-        finalScore.textContent = `${totalScore} / 20`;
-        grammarScoreDisplay.textContent = grammarScore;
-        writingScoreDisplay.textContent = writingScore;
+        function loadQuestion(index) {
+            appState.currentIndex = index;
+            const q = QUESTIONS_DATA[index];
 
-        let message = '';
-        if (totalScore >= 18) {
-            message = "Excellent! You have a strong grasp of grammar and writing skills.";
-        } else if (totalScore >= 15) {
-            message = "Good job! You have a solid understanding of grammar. A little more practice will make you even better.";
-        } else if (totalScore >= 10) {
-            message = "You're off to a good start! Reviewing some core concepts will help you improve.";
-        } else {
-            message = "Keep practicing! A consistent study of grammar rules will help you master these skills.";
+            // Update Headers
+            document.getElementById('questionCategoryBadge').innerText = q.category;
+            document.getElementById('currentQNumText').innerText = index + 1;
+            document.getElementById('totalQNumText').innerText = QUESTIONS_DATA.length;
+
+            // Update Progress Bar
+            const progress = ((index + 1) / QUESTIONS_DATA.length) * 100;
+            document.getElementById('quizProgressBar').style.width = `${progress}%`;
+
+            // Question Text
+            document.getElementById('questionText').innerText = `${index + 1}. ${q.question}`;
+
+            // Render 4 Options
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            const selectedOption = appState.userAnswers[index];
+
+            q.options.forEach((optText, optIdx) => {
+                const optionBtn = document.createElement('button');
+                optionBtn.type = 'button';
+                optionBtn.onclick = () => selectOption(optIdx);
+
+                const isSelected = selectedOption === optIdx;
+
+                optionBtn.className = `w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between group ${
+                    isSelected 
+                        ? 'border-brand-600 bg-brand-50/80 text-brand-900 shadow-sm' 
+                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-800'
+                }`;
+
+                const choiceLabels = ['A', 'B', 'C', 'D'];
+
+                optionBtn.innerHTML = `
+                    <div class="flex items-center space-x-3.5">
+                        <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all ${
+                            isSelected 
+                                ? 'bg-brand-600 text-white' 
+                                : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'
+                        }">
+                            ${choiceLabels[optIdx]}
+                        </span>
+                        <span class="text-sm font-medium leading-normal">${optText}</span>
+                    </div>
+                    <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
+                        isSelected ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300'
+                    }">
+                        ${isSelected ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                    </div>
+                `;
+
+                container.appendChild(optionBtn);
+            });
+
+            // Update Buttons State
+            document.getElementById('btnPrev').disabled = (index === 0);
+            
+            const nextBtnText = document.getElementById('nextBtnText');
+            if (index === QUESTIONS_DATA.length - 1) {
+                nextBtnText.innerText = "Finish & Submit";
+            } else {
+                nextBtnText.innerText = "Next Question";
+            }
+
+            // Flag state button update
+            updateFlagBtnUI();
+            updateQuestionGridUI();
         }
-        resultMessage.textContent = message;
 
-        if (grammarScore > writingScore) {
-            strengthsAnalysis.textContent = "Your multiple-choice grammar knowledge is a definite strength. You have a good foundation in core grammar rules.";
-            weaknessesAnalysis.textContent = "Your writing skills could use some focused practice. Work on using specific parts of speech correctly in your own sentences and ensuring your sentences are complete and punctuated properly.";
-        } else if (writingScore > grammarScore) {
-            strengthsAnalysis.textContent = "Your writing skills are a notable strength. You demonstrate the ability to apply grammatical rules in a creative context to form complete and correct sentences.";
-            weaknessesAnalysis.textContent = "You may benefit from a more detailed review of multiple-choice grammar concepts. Focus on identifying and correcting common errors in sentences and phrases.";
-        } else {
-            strengthsAnalysis.textContent = "Your grammar and writing skills are well-balanced. You have a solid foundation in both theoretical rules and practical application.";
-            weaknessesAnalysis.textContent = "To reach the next level, focus on mastering the more complex or tricky rules, such as pronoun usage and advanced punctuation.";
+        function selectOption(optionIndex) {
+            appState.userAnswers[appState.currentIndex] = optionIndex;
+            loadQuestion(appState.currentIndex);
         }
-    }
 
-    startBtn.onclick = () => {
-        currentQuestionIndex = 0;
-        grammarScore = 0;
-        writingScore = 0;
-        startScreen.classList.add('hidden');
-        quizScreen.classList.remove('hidden');
-        renderQuestion();
-    };
+        function toggleFlag() {
+            const currentIdx = appState.currentIndex;
+            appState.flagged[currentIdx] = !appState.flagged[currentIdx];
+            updateFlagBtnUI();
+            updateQuestionGridUI();
+        }
 
-    retryBtn.onclick = () => {
-        currentQuestionIndex = 0;
-        grammarScore = 0;
-        writingScore = 0;
-        resultScreen.classList.add('hidden');
-        startScreen.classList.remove('hidden');
-    };
-    
-    writingInput.addEventListener('cut', e => e.preventDefault());
-    writingInput.addEventListener('copy', e => e.preventDefault());
-    writingInput.addEventListener('paste', e => e.preventDefault());
-</script>
+        function updateFlagBtnUI() {
+            const isFlagged = appState.flagged[appState.currentIndex];
+            const btnFlag = document.getElementById('btnFlag');
+            const icon = document.getElementById('flagIcon');
 
+            if (isFlagged) {
+                btnFlag.className = "px-3.5 py-2 text-xs font-medium rounded-xl border border-amber-300 bg-amber-50 text-amber-800 transition-all flex items-center space-x-1";
+                icon.className = "fa-solid fa-bookmark text-amber-600";
+            } else {
+                btnFlag.className = "px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all flex items-center space-x-1";
+                icon.className = "fa-regular fa-bookmark text-amber-500";
+            }
+        }
+
+        function navigateNext() {
+            if (appState.currentIndex < QUESTIONS_DATA.length - 1) {
+                loadQuestion(appState.currentIndex + 1);
+            } else {
+                confirmFinishQuiz();
+            }
+        }
+
+        function navigatePrev() {
+            if (appState.currentIndex > 0) {
+                loadQuestion(appState.currentIndex - 1);
+            }
+        }
+
+        function renderQuestionGrid() {
+            const grid = document.getElementById('questionGrid');
+            grid.innerHTML = '';
+
+            QUESTIONS_DATA.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => loadQuestion(idx);
+                btn.id = `qGridBtn_${idx}`;
+                btn.className = 'w-9 h-9 rounded-lg font-bold text-xs transition-all border flex items-center justify-center relative';
+                grid.appendChild(btn);
+            });
+
+            updateQuestionGridUI();
+        }
+
+        function updateQuestionGridUI() {
+            QUESTIONS_DATA.forEach((_, idx) => {
+                const btn = document.getElementById(`qGridBtn_${idx}`);
+                if (!btn) return;
+
+                const isAnswered = appState.userAnswers[idx] !== null;
+                const isCurrent = appState.currentIndex === idx;
+                const isFlagged = appState.flagged[idx];
+
+                let classes = 'w-9 h-9 rounded-lg font-bold text-xs transition-all border flex items-center justify-center relative ';
+
+                if (isCurrent) {
+                    classes += 'ring-2 ring-brand-600 ring-offset-1 border-brand-600 bg-brand-600 text-white ';
+                } else if (isAnswered) {
+                    classes += 'bg-slate-800 text-white border-slate-800 ';
+                } else {
+                    classes += 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200 ';
+                }
+
+                btn.className = classes;
+                btn.innerText = idx + 1;
+
+                if (isFlagged) {
+                    const flagDot = document.createElement('span');
+                    flagDot.className = 'absolute -top-1 -right-1 w-3 h-3 bg-amber-500 rounded-full border-2 border-white';
+                    btn.appendChild(flagDot);
+                }
+            });
+        }
+
+        function confirmFinishQuiz() {
+            const unansweredCount = appState.userAnswers.filter(a => a === null).length;
+            if (unansweredCount > 0) {
+                document.getElementById('unansweredModalText').innerText = `You have ${unansweredCount} unanswered question(s). Are you sure you want to submit?`;
+                document.getElementById('unansweredModal').classList.remove('hidden');
+                return;
+            }
+            calculateAndDisplayResults();
+        }
+
+        function closeUnansweredModal() {
+            document.getElementById('unansweredModal').classList.add('hidden');
+        }
+
+        function calculateAndDisplayResults() {
+            clearInterval(appState.timerInterval);
+
+            // Compute score
+            let score = 0;
+            const categoryStats = {};
+
+            QUESTIONS_DATA.forEach((q, idx) => {
+                const userChoice = appState.userAnswers[idx];
+                const isCorrect = (userChoice === q.correctIndex);
+
+                if (isCorrect) score++;
+
+                if (!categoryStats[q.category]) {
+                    categoryStats[q.category] = { total: 0, correct: 0 };
+                }
+                categoryStats[q.category].total++;
+                if (isCorrect) categoryStats[q.category].correct++;
+            });
+
+            const total = QUESTIONS_DATA.length;
+            const percentage = Math.round((score / total) * 100);
+
+            // Hide quiz, show results
+            document.getElementById('screenQuiz').classList.add('hidden');
+            document.getElementById('screenResults').classList.remove('hidden');
+
+            // Render Summary Information
+            document.getElementById('resultStudentTag').innerText = `${appState.studentName} | URN: ${appState.studentUrn} | ${appState.studentLevel}`;
+            document.getElementById('scorePercentageText').innerText = `${percentage}%`;
+            document.getElementById('scoreFractionText').innerText = `${score} / ${total} Correct`;
+
+            // Proficiency Level Determination
+            let levelText = "Advanced (C1-C2)";
+            let badgeBg = "bg-emerald-600 text-white";
+            let advice = "Outstanding mastery of complex grammatical structures, subjunctive mood, inversion, and conditional forms.";
+
+            if (percentage < 50) {
+                levelText = "Emerging (A1-A2)";
+                badgeBg = "bg-rose-600 text-white";
+                advice = "Focus on foundational grammar concepts such as subject-verb agreement, basic tenses, and preposition usage.";
+            } else if (percentage < 70) {
+                levelText = "Developing (B1)";
+                badgeBg = "bg-amber-500 text-white";
+                advice = "Good understanding of core mechanics. Practice advanced conditionals, relative clauses, and indirect speech.";
+            } else if (percentage < 85) {
+                levelText = "Proficient (B2)";
+                badgeBg = "bg-indigo-600 text-white";
+                advice = "Solid functional mastery. Work on subtle syntactic nuances, inverted sentence structures, and modifier placement.";
+            }
+
+            const badgeEl = document.getElementById('proficiencyBadge');
+            if (badgeEl) {
+                badgeEl.innerText = levelText;
+                badgeEl.className = `inline-block px-4 py-1.5 rounded-xl text-sm font-extrabold shadow-lg ${badgeBg}`;
+            }
+
+            const adviceEl = document.getElementById('summaryAdvice');
+            if (adviceEl) {
+                adviceEl.innerText = advice;
+            }
+
+            // Render Detailed Category Breakdown and Review Accordion
+            renderCategoryBreakdown(categoryStats);
+            renderReviewAccordion();
+
+            // Auto-trigger Google Sheets Webhook payload submission
+            sendDataToGoogleSheet(false, {
+                timestamp: new Date().toLocaleString(),
+                studentName: appState.studentName,
+                studentUrn: appState.studentUrn,
+                studentLevel: appState.studentLevel,
+                score: score,
+                total: total,
+                percentage: percentage,
+                level: levelText,
+                categoryBreakdown: categoryStats
+            });
+        }
+
+        function renderCategoryBreakdown(stats) {
+            const grid = document.getElementById('categoryAnalysisGrid');
+            grid.innerHTML = '';
+
+            Object.keys(stats).forEach(cat => {
+                const data = stats[cat];
+                const catPct = Math.round((data.correct / data.total) * 100);
+
+                let colorClass = "bg-emerald-500";
+                if (catPct < 50) colorClass = "bg-rose-500";
+                else if (catPct < 75) colorClass = "bg-amber-500";
+
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-800">
+                        <span>${cat}</span>
+                        <span>${data.correct}/${data.total} (${catPct}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                        <div class="${colorClass} h-full" style="width: ${catPct}%"></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderReviewAccordion() {
+            const container = document.getElementById('reviewContainer');
+            container.innerHTML = '';
+
+            const choiceLabels = ['A', 'B', 'C', 'D'];
+
+            QUESTIONS_DATA.forEach((q, idx) => {
+                const userChoice = appState.userAnswers[idx];
+                const isCorrect = (userChoice === q.correctIndex);
+
+                const item = document.createElement('div');
+                item.className = `border rounded-xl p-4 transition-all ${
+                    isCorrect ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30'
+                }`;
+
+                const userText = (userChoice !== null) ? `${choiceLabels[userChoice]}. ${q.options[userChoice]}` : "Not Answered";
+                const correctText = `${choiceLabels[q.correctIndex]}. ${q.options[q.correctIndex]}`;
+
+                item.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                    Q${idx + 1}
+                                </span>
+                                <span class="text-xs text-slate-500 font-medium">${q.category}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900">${q.question}</h4>
+                        </div>
+                        <div class="text-lg">
+                            ${isCorrect ? '<i class="fa-solid fa-circle-check text-emerald-600"></i>' : '<i class="fa-solid fa-circle-xmark text-rose-600"></i>'}
+                        </div>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-t border-slate-200/60 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <span class="text-slate-500 font-semibold">Your Choice:</span>
+                            <span class="font-bold ml-1 ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${userText}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 font-semibold">Correct Answer:</span>
+                            <span class="font-bold ml-1 text-emerald-800">${correctText}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 text-xs bg-white/80 p-3 rounded-lg text-slate-600 border border-slate-100 leading-relaxed">
+                        <strong class="text-slate-800">Explanation:</strong> ${q.explanation}
+                    </div>
+                `;
+
+                container.appendChild(item);
+            });
+        }
+
+        let currentPayload = null;
+
+        async function sendDataToGoogleSheet(isRetry = false, payloadData = null) {
+            if (payloadData) currentPayload = payloadData;
+            if (!currentPayload) return;
+
+            const syncIcon = document.getElementById('syncIconBox');
+            const syncTitle = document.getElementById('syncStatusTitle');
+            const syncSub = document.getElementById('syncStatusSub');
+
+            syncIcon.className = "w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-lg animate-spin";
+            syncIcon.innerHTML = `<i class="fa-solid fa-spinner"></i>`;
+            syncTitle.innerText = "Synchronizing with Google Sheet...";
+            syncSub.innerText = "Transmitting diagnostic score & category payload.";
+
+            const webhookUrl = appState.webhookUrl.trim();
+
+            if (!webhookUrl) {
+                // Simulated Sync Mode when no custom Apps Script Webhook URL is supplied
+                setTimeout(() => {
+                    syncIcon.className = "w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg";
+                    syncIcon.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+                    syncTitle.innerText = "Logged to Sheet (Simulation Mode)";
+                    syncSub.innerText = "Setup your Google Webhook URL in settings to auto-append rows to live Google Sheets.";
+                    showToast("Results logged locally! Connect Apps Script Webhook for live Sheet sync.", "info");
+                }, 1000);
+                return;
+            }
+
+            try {
+                // Sending POST request to Google Apps Script Webapp endpoint
+                // Note: mode 'no-cors' is used due to Google Apps Script redirects cross-origin behavior
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(currentPayload)
+                });
+
+                syncIcon.className = "w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg";
+                syncIcon.innerHTML = `<i class="fa-solid fa-cloud-check"></i>`;
+                syncTitle.innerText = "Successfully Transmitted to Google Sheet!";
+                syncSub.innerText = `Data appended to spreadsheet for student ${currentPayload.studentName}.`;
+                showToast("Data sent to Google Sheet successfully!", "success");
+
+            } catch (error) {
+                console.error("Webhook Error:", error);
+                syncIcon.className = "w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg";
+                syncIcon.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+                syncTitle.innerText = "Transmission Interrupted";
+                syncSub.innerText = "Could not reach endpoint. Click 'Re-send Data' or export CSV.";
+                showToast("Failed to send data. Check Webhook URL.", "error");
+            }
+        }
+
+        // CSV Export Utility
+        function downloadCSV() {
+            if (!currentPayload) return;
+
+            const headers = ["Timestamp", "Student Name", "URN", "Grade Level", "Score", "Total", "Percentage", "Proficiency Level"];
+            const row = [
+                `"${currentPayload.timestamp}"`,
+                `"${currentPayload.studentName}"`,
+                `"${currentPayload.studentUrn}"`,
+                `"${currentPayload.studentLevel}"`,
+                currentPayload.score,
+                currentPayload.total,
+                `"${currentPayload.percentage}%"`,
+                `"${currentPayload.level}"`
+            ];
+
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), row.join(",")].join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Grammar_Diagnostic_${currentPayload.studentUrn.replace(/\s+/g, '_')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("CSV file downloaded!", "success");
+        }
+
+        // Configuration Modal Handlers
+        function openConfigModal() {
+            document.getElementById('inputWebhookUrl').value = appState.webhookUrl;
+            document.getElementById('configModal').classList.remove('hidden');
+        }
+
+        function closeConfigModal() {
+            document.getElementById('configModal').classList.add('hidden');
+        }
+
+        function saveConfigModal() {
+            const url = document.getElementById('inputWebhookUrl').value.trim();
+            appState.webhookUrl = url;
+            localStorage.setItem('grammar_test_webhook_url', url);
+            initWebhookStatus();
+            closeConfigModal();
+            showToast("Google Webhook settings saved!", "success");
+        }
+
+        function copyAppsScriptCode() {
+            const code = document.getElementById('codeBlock').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                const btnText = document.getElementById('copyBtnText');
+                btnText.innerText = "Copied!";
+                setTimeout(() => btnText.innerText = "Copy Code", 2000);
+                showToast("Google Apps Script copied to clipboard!", "success");
+            }).catch(() => {
+                // Fallback copying
+                const textarea = document.createElement('textarea');
+                textarea.value = code;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast("Code copied to clipboard!", "success");
+            });
+        }
+
+        function resetApp() {
+            appState.userAnswers = new Array(QUESTIONS_DATA.length).fill(null);
+            appState.flagged = new Array(QUESTIONS_DATA.length).fill(false);
+            appState.currentIndex = 0;
+            currentPayload = null;
+
+            document.getElementById('screenResults').classList.add('hidden');
+            document.getElementById('screenRegister').classList.remove('hidden');
+        }
+
+        // Toast Notification System
+        function showToast(msg, type = "info") {
+            const toast = document.getElementById('toast');
+            const toastInner = document.getElementById('toastInner');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMessage.innerText = msg;
+
+            if (type === "success") {
+                toastIcon.className = "fa-solid fa-circle-check text-emerald-400 text-base";
+            } else if (type === "error") {
+                toastIcon.className = "fa-solid fa-circle-exclamation text-rose-400 text-base";
+            } else if (type === "warning") {
+                toastIcon.className = "fa-solid fa-triangle-exclamation text-amber-400 text-base";
+            } else {
+                toastIcon.className = "fa-solid fa-circle-info text-brand-400 text-base";
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+    </script>
 </body>
 </html>
