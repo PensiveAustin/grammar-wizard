@@ -57,82 +57,33 @@
                     <p class="text-xs text-slate-500 hidden sm:block">Diagnostic Evaluation</p>
                 </div>
             </div>
-
-            <!-- Header Actions -->
-            <div class="flex items-center space-x-2">
-                <!-- Google Sheet Settings button removed -->
-            </div>
         </div>
     </header>
 
     <!-- Main Container -->
     <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
 
-        <!-- SCREEN 1: Registration Form -->
-        <section id="screenRegister" class="max-w-xl mx-auto">
-            <div class="glass-card bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
-                <div class="bg-gradient-to-r from-brand-600 to-indigo-700 p-6 text-white">
-                    <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold mb-2">Diagnostic Mode</span>
-                    <h2 class="text-2xl font-bold">English Grammar Diagnostic</h2>
-                    <p class="text-brand-100 text-sm mt-1">Evaluates tenses, clauses, subject-verb agreement, prepositions, modals, and sentence structure.</p>
-                </div>
+        <!-- SCREEN 1: Interactive Test Canvas -->
+<section id="screenStart" class="max-w-xl mx-auto">
+    <div class="bg-white rounded-2xl shadow-lg p-8 text-center">
 
-                <form id="studentForm" onsubmit="handleStartQuiz(event)" class="p-6 sm:p-8 space-y-5">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Student / User Name *</label>
-                        <div class="relative">
-                            <i class="fa-regular fa-user absolute left-3.5 top-3.5 text-slate-400"></i>
-                            <input type="text" id="inputName" required placeholder="e.g. Alex Morgan" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm outline-none transition-all">
-                        </div>
-                    </div>
+        <h2 class="text-3xl font-bold mb-3">
+            Grammar Diagnostic Test
+        </h2>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">URN (Unique Reference Number) *</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-id-card absolute left-3.5 top-3.5 text-slate-400"></i>
-                            <input type="text" id="inputUrn" required placeholder="e.g. URN-2026-8901" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm outline-none transition-all">
-                        </div>
-                    </div>
+        <p class="text-slate-600 mb-6">
+            Click below to begin the assessment.
+        </p>
 
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Grade / Level *</label>
-                            <select id="inputLevel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm outline-none transition-all bg-white">
-                                <option value="Grade 11">Grade 11</option>
-                                <option value="Grade 12">Grade 12</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Time Target</label>
-                            <div class="px-3.5 py-2.5 bg-slate-100 rounded-xl text-sm font-semibold text-slate-700 flex items-center justify-between">
-                                <span><i class="fa-regular fa-clock text-brand-600 mr-2"></i>15 Mins</span>
-                                <span class="text-xs text-slate-400">Untimed</span>
-                            </div>
-                        </div>
-                    </div>
+        <button
+            onclick="handleStartQuiz()"
+            class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold">
+            Start Test
+        </button>
 
-                    <!-- Test Info Box -->
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 space-y-2">
-                        <div class="flex items-center font-bold text-slate-800">
-                            <i class="fa-solid fa-circle-info text-brand-600 mr-2 text-sm"></i> Test Parameters:
-                        </div>
-                        <ul class="list-disc list-inside space-y-1 text-slate-600">
-                            <li>30 Diagnostic Multiple Choice Questions (30 Points Total)</li>
-                            <li>4 Choices per question (Only 1 correct option)</li>
-                            <li>Instant skill mastery analysis by core grammar domain</li>
-                        </ul>
-                    </div>
-
-                    <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-500/25 transition-all transform active:scale-[0.99] flex items-center justify-center space-x-2">
-                        <span>Begin Diagnostic Test</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </form>
-            </div>
-        </section>
-
-        <!-- SCREEN 2: Interactive Test Canvas -->
-        <section id="screenQuiz" class="hidden max-w-3xl mx-auto space-y-6">
+    </div>
+</section>
+       <section id="screenQuiz" class="hidden"
             
             <!-- Top Quiz Bar -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
@@ -202,7 +153,7 @@
             </div>
         </section>
 
-        <!-- SCREEN 3: Diagnostic Results Screen -->
+        <!-- SCREEN 2: Diagnostic Results Screen -->
         <section id="screenResults" class="hidden space-y-8 max-w-4xl mx-auto">
             
             <!-- Result Summary Banner -->
@@ -214,7 +165,7 @@
                         </span>
                         
                         <h2 class="text-3xl font-extrabold tracking-tight">Diagnostic Grammar Report</h2>
-                        <p id="resultStudentTag" class="text-slate-300 text-sm">Prepared for Student Name</p>
+                        <p id="resultStudentTag" class="text-slate-300 text-sm">Completed Assessment Summary</p>
 
                         <!-- Score Circle & Level Badge -->
                         <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-6">
@@ -236,24 +187,12 @@
                     </div>
                 </div>
 
-                <!-- Export Options Banner -->
-                <div id="syncStatusCard" class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div class="flex items-center space-x-3">
-                        <div id="syncIconBox" class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg">
-                            <i class="fa-solid fa-circle-check"></i>
-                        </div>
-                        <div>
-                            <h4 id="syncStatusTitle" class="text-xs font-bold text-slate-800">Assessment Successfully Completed</h4>
-                            <p id="syncStatusSub" class="text-[11px] text-slate-500">You can export your results using the button below.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center space-x-2">
-                        <button onclick="downloadCSV()" class="px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg transition-all flex items-center space-x-1.5">
-                            <i class="fa-solid fa-file-csv text-xs"></i>
-                            <span>Export CSV</span>
-                        </button>
-                    </div>
+                <!-- Export Bar -->
+                <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+                    <button onclick="downloadCSV()" class="px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg transition-all flex items-center space-x-1.5">
+                        <i class="fa-solid fa-file-csv text-xs"></i>
+                        <span>Export CSV</span>
+                    </button>
                 </div>
             </div>
 
@@ -319,10 +258,6 @@
     </div>
 
     <script>
-        /**
-         * Diagnostic Grammar Dataset (30 Standardized Diagnostic Questions - 30 Points Total)
-         * Each question features 4 choices, category tag, and complete pedagogical explanation.
-         */
         const QUESTIONS_DATA = [
             {
                 id: 1,
@@ -571,11 +506,7 @@
             }
         ];
 
-        // Global State Management
         let appState = {
-            studentName: '',
-            studentUrn: '',
-            studentLevel: 'Grade 11',
             userAnswers: new Array(QUESTIONS_DATA.length).fill(null),
             flagged: new Array(QUESTIONS_DATA.length).fill(false),
             currentIndex: 0,
@@ -584,40 +515,23 @@
             secondsElapsed: 0
         };
 
-        window.addEventListener('DOMContentLoaded', () => {
-            // Initialization logic simplified
-        });
+        let currentPayload = null;
 
-        function handleStartQuiz(e) {
-            e.preventDefault();
-            
-            const name = document.getElementById('inputName').value.trim();
-            const urn = document.getElementById('inputUrn').value.trim();
-            const level = document.getElementById('inputLevel').value;
+       window.addEventListener('DOMContentLoaded', () => {
+    renderQuestionGrid();
+});
+async function handleStartQuiz() {
 
-            if (!name || !urn) {
-                showToast("Please enter student name and URN.", "warning");
-                return;
-            }
+    document.getElementById("screenStart").classList.add("hidden");
+    document.getElementById("screenQuiz").classList.remove("hidden");
 
-            appState.studentName = name;
-            appState.studentUrn = urn;
-            appState.studentLevel = level;
-            appState.currentIndex = 0;
-            appState.secondsElapsed = 0;
-            appState.startTime = new Date();
+    appState.currentIndex = 0;
+    appState.secondsElapsed = 0;
+    appState.startTime = new Date();
 
-            // Switch Screen
-            document.getElementById('screenRegister').classList.add('hidden');
-            document.getElementById('screenQuiz').classList.remove('hidden');
-
-            // Start Timer
-            startTimer();
-
-            // Render Questions UI
-            renderQuestionGrid();
-            loadQuestion(0);
-        }
+    startTimer();
+    loadQuestion(0);
+}
 
         function startTimer() {
             clearInterval(appState.timerInterval);
@@ -633,19 +547,15 @@
             appState.currentIndex = index;
             const q = QUESTIONS_DATA[index];
 
-            // Update Headers
             document.getElementById('questionCategoryBadge').innerText = q.category;
             document.getElementById('currentQNumText').innerText = index + 1;
             document.getElementById('totalQNumText').innerText = QUESTIONS_DATA.length;
 
-            // Update Progress Bar
             const progress = ((index + 1) / QUESTIONS_DATA.length) * 100;
             document.getElementById('quizProgressBar').style.width = `${progress}%`;
 
-            // Question Text
             document.getElementById('questionText').innerText = `${index + 1}. ${q.question}`;
 
-            // Render 4 Options
             const container = document.getElementById('optionsContainer');
             container.innerHTML = '';
 
@@ -687,7 +597,6 @@
                 container.appendChild(optionBtn);
             });
 
-            // Update Buttons State
             document.getElementById('btnPrev').disabled = (index === 0);
             
             const nextBtnText = document.getElementById('nextBtnText');
@@ -697,7 +606,6 @@
                 nextBtnText.innerText = "Next Question";
             }
 
-            // Flag state button update
             updateFlagBtnUI();
             updateQuestionGridUI();
         }
@@ -805,7 +713,6 @@
         function calculateAndDisplayResults() {
             clearInterval(appState.timerInterval);
 
-            // Compute score
             let score = 0;
             const categoryStats = {};
 
@@ -825,16 +732,12 @@
             const total = QUESTIONS_DATA.length;
             const percentage = Math.round((score / total) * 100);
 
-            // Hide quiz, show results
             document.getElementById('screenQuiz').classList.add('hidden');
             document.getElementById('screenResults').classList.remove('hidden');
 
-            // Render Summary Information
-            document.getElementById('resultStudentTag').innerText = `${appState.studentName} | URN: ${appState.studentUrn} | ${appState.studentLevel}`;
             document.getElementById('scorePercentageText').innerText = `${percentage}%`;
             document.getElementById('scoreFractionText').innerText = `${score} / ${total} Correct`;
 
-            // Proficiency Level Determination
             let levelText = "Advanced (C1-C2)";
             let badgeBg = "bg-emerald-600 text-white";
             let advice = "Outstanding mastery of complex grammatical structures, subjunctive mood, inversion, and conditional forms.";
@@ -864,21 +767,17 @@
                 adviceEl.innerText = advice;
             }
 
-            // Render Detailed Category Breakdown and Review Accordion
-            renderCategoryBreakdown(categoryStats);
-            renderReviewAccordion();
-
             currentPayload = {
                 timestamp: new Date().toLocaleString(),
-                studentName: appState.studentName,
-                studentUrn: appState.studentUrn,
-                studentLevel: appState.studentLevel,
                 score: score,
                 total: total,
                 percentage: percentage,
                 level: levelText,
                 categoryBreakdown: categoryStats
             };
+
+            renderCategoryBreakdown(categoryStats);
+            renderReviewAccordion();
         }
 
         function renderCategoryBreakdown(stats) {
@@ -962,18 +861,12 @@
             });
         }
 
-        let currentPayload = null;
-
-        // CSV Export Utility
         function downloadCSV() {
             if (!currentPayload) return;
 
-            const headers = ["Timestamp", "Student Name", "URN", "Grade Level", "Score", "Total", "Percentage", "Proficiency Level"];
+            const headers = ["Timestamp", "Score", "Total", "Percentage", "Proficiency Level"];
             const row = [
                 `"${currentPayload.timestamp}"`,
-                `"${currentPayload.studentName}"`,
-                `"${currentPayload.studentUrn}"`,
-                `"${currentPayload.studentLevel}"`,
                 currentPayload.score,
                 currentPayload.total,
                 `"${currentPayload.percentage}%"`,
@@ -984,7 +877,7 @@
             const encodedUri = encodeURI(csvContent);
             const link = document.createElement("a");
             link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `Grammar_Diagnostic_${currentPayload.studentUrn.replace(/\s+/g, '_')}.csv`);
+            link.setAttribute("download", `Grammar_Diagnostic_Report.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -995,13 +888,18 @@
             appState.userAnswers = new Array(QUESTIONS_DATA.length).fill(null);
             appState.flagged = new Array(QUESTIONS_DATA.length).fill(false);
             appState.currentIndex = 0;
+            appState.secondsElapsed = 0;
+            appState.startTime = new Date();
             currentPayload = null;
 
             document.getElementById('screenResults').classList.add('hidden');
-            document.getElementById('screenRegister').classList.remove('hidden');
+            document.getElementById('screenQuiz').classList.remove('hidden');
+
+            startTimer();
+            renderQuestionGrid();
+            loadQuestion(0);
         }
 
-        // Toast Notification System
         function showToast(msg, type = "info") {
             const toast = document.getElementById('toast');
             const toastInner = document.getElementById('toastInner');
