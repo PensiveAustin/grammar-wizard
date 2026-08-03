@@ -36,31 +36,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
             console.log("Full response:", result);
 
-            if (result.success) {
+if (result.success) {
 
-                console.log("User object:", result.user);
+    console.log("Saving user...");
 
-                // Save logged in user
-                localStorage.setItem("user", JSON.stringify(result.user));
+    localStorage.setItem(
+        "user",
+        JSON.stringify(result.user)
+    );
 
-                console.log(
-                    "Saved to localStorage:",
-                    localStorage.getItem("user")
-                );
+    console.log("Saved:", localStorage.getItem("user"));
 
-                alert("Login successful!");
+    alert("Login successful!");
 
-                console.log("Redirecting to home.html...");
+    window.location.href = "home.html";
 
-                window.location.href = "home.html";
+} else {
 
-            } else {
+    alert(result.message);
 
-                alert(result.message);
-
-            }
-
-        } catch (err) {
+}
+     } catch (err) {
 
             console.error(err);
             alert("Unable to connect to the server.");
