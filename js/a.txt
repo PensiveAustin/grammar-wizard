@@ -1,0 +1,7 @@
+grammar-wizard.com
+
+PROJECT URL
+https://zpzmfyfitgfapcjyiozq.supabase.co/
+
+anon public
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpwem1meWZpdGdmYXBjanlpb3pxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NDgxNjQsImV4cCI6MjEwMTIyNDE2NH0.eY15KwDWSv9IOVRRGg-p2kpdaaue_x5otR77QYQP0tg

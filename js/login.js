@@ -38,6 +38,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 if (result.success) {
 
+    // Save logged in user
+    localStorage.setItem("user", JSON.stringify(result.user));
+
     alert("Login successful!");
 
     console.log("Redirecting to home.html...");
