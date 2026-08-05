@@ -595,6 +595,24 @@
     </div>
 
     <script>
+const user = JSON.parse(localStorage.getItem("user"));
+
+async function saveLessonScore(score) {
+    if (!user) return;
+
+    await fetch("https://grammarwizard-api.official-austin1228.workers.dev/save-lesson-score", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            user_id: user.id,
+    account_name: user.account_name,
+            lesson_name: "noun",
+            score: score
+        })
+    });
+}
         // Global variables
         let dragScore = 0;
         let dragTotal = 12;
@@ -909,7 +927,7 @@
             showQuestion();
         }
 
-        function finishQuiz() {
+        async function finishQuiz() {
             const container = document.getElementById('quizContainer');
             const percentage = Math.round((quizScore / quizQuestions.length) * 100);
             
@@ -939,8 +957,11 @@
                 unlockAchievement('achievement3');
             }
             
-            saveProgress();
-            clearFeedback();
+saveProgress();
+
+await saveLessonScore(quizScore);
+
+clearFeedback();
         }
 
         function updateQuizProgress() {
