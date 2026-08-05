@@ -130,7 +130,7 @@
         <!-- Dashboard Cards -->
         <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-12">
             <!-- Pretest Card -->
-            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('pretest.html')">
+<div id="pretestCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('pretest.html')">
                 <div class="text-center">
                     <div class="text-4xl mb-4">📋</div>
                     <h3 class="text-lg font-bold text-white mb-2">Pretest</h3>
@@ -140,7 +140,7 @@
             </div>
 
             <!-- Grammar Card -->
-            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="toggleGrammarSection()">
+          <div id="grammarCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="toggleGrammarSection()">
                 <div class="text-center">
                     <div class="text-4xl mb-4">📚</div>
                     <h3 class="text-lg font-bold text-white mb-2">Grammar Basics</h3>
@@ -150,7 +150,7 @@
             </div>
 
             <!-- Sentences Card -->
-            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('sentence.html')">
+            <div id="sentenceCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('sentence.html')">
                 <div class="text-center">
                     <div class="text-4xl mb-4">📝</div>
                     <h3 class="text-lg font-bold text-white mb-2">Sentences</h3>
@@ -160,7 +160,7 @@
             </div>
 
             <!-- Games Card -->
-            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('hangman.html')">
+            <div id="gamesCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('hangman.html')">
                 <div class="text-center">
                     <div class="text-4xl mb-4">🎮</div>
                     <h3 class="text-lg font-bold text-white mb-2">Grammar Games</h3>
@@ -170,7 +170,7 @@
             </div>
 
             <!-- Posttest Card -->
-            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('posttest.html')">
+            <div id="posttestCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('posttest.html')">
                 <div class="text-center">
                     <div class="text-4xl mb-4">📊</div>
                     <h3 class="text-lg font-bold text-white mb-2">Posttest</h3>
@@ -180,7 +180,7 @@
             </div>
 
             <!-- Final Activity Card -->
-            <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('final activity.html')">
+            <div id="finalCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('final activity.html')">
                 <div class="text-center">
                     <div class="text-4xl mb-4">🏆</div>
                     <h3 class="text-lg font-bold text-white mb-2">Final Activity</h3>
@@ -294,6 +294,58 @@
                 menu.classList.toggle('hidden');
             });
         });
+const user = JSON.parse(localStorage.getItem("user"));
+
+async function checkPretest() {
+
+    if (!user) return;
+
+    const res = await fetch(
+        "https://grammarwizard-api.official-austin1228.workers.dev/check-pretest?user_id=" + user.id
+    );
+
+    const data = await res.json();
+
+    if (!data.completed) {
+
+        lockCard("grammarCard");
+        lockCard("sentenceCard");
+        lockCard("gamesCard");
+        lockCard("posttestCard");
+        lockCard("finalCard");
+
+    }
+
+}
+
+function lockCard(id) {
+
+    const card = document.getElementById(id);
+
+    card.style.pointerEvents = "none";
+    card.style.opacity = "0.5";
+    card.style.position = "relative";
+
+    const lock = document.createElement("div");
+    lock.innerHTML = `
+        <div style="
+            position:absolute;
+            inset:0;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:rgba(0,0,0,.35);
+            border-radius:12px;
+            font-size:48px;">
+            🔒
+        </div>
+    `;
+
+    card.appendChild(lock.firstElementChild);
+
+}
+
+checkPretest();
     </script>
 <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'977a17ea51c2289f',t:'MTc1NjYxNzc4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
