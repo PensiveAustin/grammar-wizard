@@ -386,11 +386,10 @@
         </div>
 
         <div class="nav-tabs">
-            <button class="tab-btn active" onclick="showTab('learn')">📚 Learn</button>
-            <button class="tab-btn" onclick="showTab('practice')">🎮 Practice</button>
-            <button class="tab-btn" onclick="showTab('quiz')">🧠 Quiz</button>
-            <button class="tab-btn" onclick="showTab('progress')">📊 Progress</button>
-            <button class="tab-btn" onclick="goToHomeDashboard()" style="margin-left: auto; background: #28a745; color: white; border-radius: 25px;">🏠 Home</button>
+<button class="tab-btn active" onclick="showTab('learn', this)">📚 Learn</button>
+<button class="tab-btn" onclick="showTab('practice', this)">🎮 Practice</button>
+<button class="tab-btn" onclick="showTab('quiz', this)">🧠 Quiz</button>
+<button class="tab-btn" onclick="showTab('progress', this)">📊 Progress</button>
         </div>
 
         <div id="learn" class="tab-content active">
@@ -722,7 +721,7 @@ async function saveLessonScore(score) {
         let quizStarted = false;
 
         // Tab switching
-        function showTab(tabName) {
+function showTab(tabName, button) {
             // Hide all tabs
             document.querySelectorAll('.tab-content').forEach(tab => {
                 tab.classList.remove('active');
@@ -733,7 +732,7 @@ async function saveLessonScore(score) {
             
             // Show selected tab
             document.getElementById(tabName).classList.add('active');
-            event.target.classList.add('active');
+button.classList.add('active');
             
             // Update progress when viewing progress tab
             if (tabName === 'progress') {
@@ -999,7 +998,7 @@ async function finishQuiz() {
             
 saveProgress();
 
-await saveLessonScore(quizScore);
+
 
 clearFeedback();
         }
@@ -1106,8 +1105,9 @@ clearFeedback();
         document.addEventListener('DOMContentLoaded', function() {
             initializeDragDrop();
             updateProgressDisplay();
+	await checkLessonCompleted();
         });
-checkLessonCompleted();
+
     </script>
 <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'977239c684066014',t:'MTc1NjUzNTI4Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
