@@ -534,9 +534,13 @@
                 </div>
                 <div id="quizContainer"></div>
                 <div style="text-align: center; margin-top: 20px;">
-                    <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next Question ➡️</button>
-                    <button class="btn" id="startBtn" onclick="startQuiz()">🚀 Start Quiz</button>
-                    <button class="btn" id="restartBtn" onclick="startQuiz()" style="display: none;">🔄 Restart Quiz</button>
+<button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none;">
+    Next Question ➡️
+</button>
+
+<button class="btn" id="startBtn" onclick="startQuiz()">
+    🚀 Start Quiz
+</button>s
                 </div>
             </div>
         </div>
@@ -861,7 +865,7 @@ async function saveLessonScore(score) {
             quizStarted = true;
             
             document.getElementById('startBtn').style.display = 'none';
-            document.getElementById('restartBtn').style.display = 'none';
+
             document.getElementById('nextBtn').style.display = 'none';
             
             showQuestion();
@@ -950,7 +954,6 @@ async function saveLessonScore(score) {
                 </div>
             `;
             
-            document.getElementById('restartBtn').style.display = 'inline-block';
             
             // Check for achievements
             if (percentage >= 80) {
