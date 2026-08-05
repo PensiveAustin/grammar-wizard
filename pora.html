@@ -723,12 +723,15 @@ You MUST respond with a valid JSON object matching this schema:
             return unusedFallback || fallbackReplies[Math.floor(Math.random() * fallbackReplies.length)];
         }
 
-        function getGeminiEndpoint() {
-            return "/api/chat";
+function getGeminiEndpoint() {
+            // Points directly to your Cloudflare serverless backend endpoint
+            // (Adjust the path if your worker is hosted at a specific route like /api/chat)
+            return "/api/chat"; 
         }
 
         async function analyzeGrammarWithGemini(userText, scenario, chatHistory = []) {
             const apiUrl = getGeminiEndpoint();
+            
             const formattedHistory = chatHistory.slice(-6).map(m => ({
                 role: m.sender === 'user' ? 'user' : 'model',
                 parts: [{ text: m.text }]
@@ -736,6 +739,7 @@ You MUST respond with a valid JSON object matching this schema:
 
             const systemPromptWithScenario = `${SYSTEM_PROMPT}\n\nCURRENT CONVERSATION SCENARIO: ${scenario.title} (${scenario.persona})\nScenario description: ${scenario.desc}`;
 
+            // This matches the exact payload structure your Cloudflare worker expects via request.json()
             const payload = {
                 contents: [
                     ...formattedHistory,
@@ -788,6 +792,7 @@ You MUST respond with a valid JSON object matching this schema:
             let delays = [1000, 2000, 4000];
             for (let attempt = 0; attempt <= delays.length; attempt++) {
                 try {
+                    // Calls your backend worker instead of Google directly
                     const response = await fetch(apiUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -795,7 +800,8 @@ You MUST respond with a valid JSON object matching this schema:
                     });
 
                     if (!response.ok) {
-                        throw new Error(`API HTTP Error ${response.status}`);
+                        const errDetails = await response.text();
+                        throw new Error(`API HTTP Error ${response.status}: ${errDetails}`);
                     }
 
                     const data = await response.json();
@@ -814,7 +820,6 @@ You MUST respond with a valid JSON object matching this schema:
 
             return analyzeGrammarLocally(userText, scenario, chatHistory);
         }
-
         function initApp() {
             updateEngineUIState();
             loadSessionsFromStorage();
