@@ -4,11 +4,8 @@ export async function onRequestPost(context) {
 
     const body = await request.json();
 
-    // yeah Use environment variable if set, otherwise fallback to your provided key[cite: 4]
-    const apiKey = env.GEMINI_API_KEY || "AQ.Ab8RN6K8e8sBKhEeW94ErdpkqGM52eNuqEVJu5Esj7TAbP4Kdg";[cite: 4]
-
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_API_KEY}`,
       {
         method: "POST",
         headers: {
