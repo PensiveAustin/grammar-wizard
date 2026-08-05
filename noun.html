@@ -600,7 +600,41 @@
 
     <script>
 const user = JSON.parse(localStorage.getItem("user"));
+async function checkLessonCompleted() {
 
+    if (!user) return;
+
+    const res = await fetch(
+        "https://grammarwizard-api.official-austin1228.workers.dev/check-lesson-score?user_id="
+        + user.id +
+        "&lesson_name=noun"
+    );
+
+    const data = await res.json();
+
+    if (data.completed) {
+
+        document.getElementById("startBtn").style.display = "none";
+        document.getElementById("nextBtn").style.display = "none";
+
+        document.getElementById("quizContainer").innerHTML = `
+            <div class="quiz-question">
+                <div class="question-text" style="text-align:center;font-size:1.5rem;">
+                    🎉 Quiz Complete!
+                </div>
+
+                <div class="score-display">
+                    Your Score: ${data.score} / 10
+                </div>
+
+                <p style="text-align:center;margin-top:20px;">
+                    You have already completed this quiz.
+                </p>
+            </div>
+        `;
+    }
+
+}
 async function saveLessonScore(score) {
     if (!user) return;
 
@@ -931,29 +965,32 @@ async function saveLessonScore(score) {
             showQuestion();
         }
 
-        async function finishQuiz() {
-            const container = document.getElementById('quizContainer');
-            const percentage = Math.round((quizScore / quizQuestions.length) * 100);
-            
-            container.innerHTML = `
-                <div class="quiz-question">
-                    <div class="question-text" style="text-align: center; font-size: 1.5rem;">
-                        🎉 Quiz Complete!
-                    </div>
-                    <div class="score-display">
-                        Your Score: ${quizScore} / ${quizQuestions.length} (${percentage}%)
-                    </div>
-                    <div style="text-align: center; margin-top: 20px;">
-                        ${percentage >= 80 ? 
-                            '<p style="color: #28a745; font-size: 1.2rem;">🏆 Excellent work! You\'ve mastered nouns!</p>' :
-                            percentage >= 60 ?
-                            '<p style="color: #ffc107; font-size: 1.2rem;">👍 Good job! Keep practicing to improve!</p>' :
-                            '<p style="color: #dc3545; font-size: 1.2rem;">📚 Keep studying! Review the lesson and try again!</p>'
-                        }
-                    </div>
-                </div>
-            `;
-            
+async function finishQuiz() {
+
+    // Save score to Supabase
+    await saveLessonScore(quizScore);
+
+    const container = document.getElementById('quizContainer');
+    const percentage = Math.round((quizScore / quizQuestions.length) * 100);
+
+    container.innerHTML = `
+        <div class="quiz-question">
+            <div class="question-text" style="text-align: center; font-size: 1.5rem;">
+                🎉 Quiz Complete!
+            </div>
+            <div class="score-display">
+                Your Score: ${quizScore} / ${quizQuestions.length} (${percentage}%)
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                ${percentage >= 80 ?
+                    '<p style="color: #28a745; font-size: 1.2rem;">🏆 Excellent work! You\\'ve mastered nouns!</p>' :
+                    percentage >= 60 ?
+                    '<p style="color: #ffc107; font-size: 1.2rem;">👍 Good job! Keep practicing to improve!</p>' :
+                    '<p style="color: #dc3545; font-size: 1.2rem;">📚 Keep studying! Review the lesson and try again!</p>'
+                }
+            </div>
+        </div>
+    `;
             
             // Check for achievements
             if (percentage >= 80) {
@@ -1070,6 +1107,7 @@ clearFeedback();
             initializeDragDrop();
             updateProgressDisplay();
         });
+checkLessonCompleted();
     </script>
 <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'977239c684066014',t:'MTc1NjUzNTI4Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
