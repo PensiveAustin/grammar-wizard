@@ -912,10 +912,11 @@
 
             updateScore();
             
+            // 3 seconds delay before moving to the next question
             setTimeout(() => {
                 currentQuestionIndex++;
                 loadQuizQuestion();
-            }, 1000);
+            }, 3000);
         }
 
         function updateScore() {
