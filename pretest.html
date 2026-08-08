@@ -64,27 +64,24 @@
     <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
 
         <!-- SCREEN 1: Interactive Test Canvas -->
-<section id="screenStart" class="max-w-xl mx-auto">
-    <div class="bg-white rounded-2xl shadow-lg p-8 text-center">
+        <section id="screenStart" class="max-w-xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-lg p-8 text-center">
+                <h2 class="text-3xl font-bold mb-3">
+                    Grammar Diagnostic Test
+                </h2>
+                <p class="text-slate-600 mb-6">
+                    Click below to begin the assessment.
+                </p>
+                <button
+                    onclick="handleStartQuiz()"
+                    class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold">
+                    Start Test
+                </button>
+            </div>
+        </section>
 
-        <h2 class="text-3xl font-bold mb-3">
-            Grammar Diagnostic Test
-        </h2>
-
-        <p class="text-slate-600 mb-6">
-            Click below to begin the assessment.
-        </p>
-
-        <button
-            onclick="handleStartQuiz()"
-            class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold">
-            Start Test
-        </button>
-
-    </div>
-</section>
-       <section id="screenQuiz" class="hidden"
-            
+        <!-- QUIZ SCREEN -->
+        <section id="screenQuiz" class="hidden space-y-6">
             <!-- Top Quiz Bar -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center space-x-3">
@@ -113,7 +110,6 @@
 
             <!-- Question Card -->
             <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 relative">
-                
                 <h3 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6">
                     Question prompt will appear here...
                 </h3>
@@ -155,7 +151,6 @@
 
         <!-- SCREEN 2: Diagnostic Results Screen -->
         <section id="screenResults" class="hidden space-y-8 max-w-4xl mx-auto">
-            
             <!-- Result Summary Banner -->
             <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
                 <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-brand-900 p-8 text-white text-center relative overflow-hidden">
@@ -224,13 +219,13 @@
             </div>
 
             <!-- Bottom Actions -->
-<div class="flex justify-center pt-4">
-    <a href="home.html"
-       class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-lg transition-all flex items-center space-x-2">
-        <i class="fa-solid fa-house"></i>
-        <span>Go Back to Home</span>
-    </a>
-</div>
+            <div class="flex justify-center pt-4">
+                <a href="home.html"
+                   class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-lg transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Go Back to Home</span>
+                </a>
+            </div>
         </section>
 
     </main>
@@ -518,21 +513,98 @@
 
         let currentPayload = null;
 
-       window.addEventListener('DOMContentLoaded', () => {
-    renderQuestionGrid();
-});
-async function handleStartQuiz() {
+        // Check Supabase on page load to see if pretest is already completed
+        window.addEventListener('DOMContentLoaded', async () => {
+            renderQuestionGrid();
 
-    document.getElementById("screenStart").classList.add("hidden");
-    document.getElementById("screenQuiz").classList.remove("hidden");
+            const user = JSON.parse(localStorage.getItem("user"));
+            if (user && user.id) {
+                try {
+                    const response = await fetch(`https://grammarwizard-api.official-austin1228.workers.dev/check-pretest?user_id=${user.id}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.completed) {
+                            // Already completed, lock/skip start screen and render evaluation report directly using saved score
+                            showExistingEvaluation(data);
+                        }
+                    }
+                } catch (err) {
+                    console.error("Error checking pretest status:", err);
+                }
+            }
+        });
 
-    appState.currentIndex = 0;
-    appState.secondsElapsed = 0;
-    appState.startTime = new Date();
+        function showExistingEvaluation(data) {
+            document.getElementById('screenStart').classList.add('hidden');
+            document.getElementById('screenQuiz').classList.add('hidden');
+            document.getElementById('screenResults').classList.remove('hidden');
 
-    startTimer();
-    loadQuestion(0);
-}
+            const score = data.score !== undefined ? data.score : 0;
+            const total = data.total !== undefined ? data.total : QUESTIONS_DATA.length;
+            const percentage = Math.round((score / total) * 100);
+
+            document.getElementById('scorePercentageText').innerText = `${percentage}%`;
+            document.getElementById('scoreFractionText').innerText = `${score} / ${total} Correct`;
+
+            let levelText = "Advanced (C1-C2)";
+            let badgeBg = "bg-emerald-600 text-white";
+            let advice = "Outstanding mastery of complex grammatical structures, subjunctive mood, inversion, and conditional forms.";
+
+            if (percentage < 50) {
+                levelText = "Emerging (A1-A2)";
+                badgeBg = "bg-rose-600 text-white";
+                advice = "Focus on foundational grammar concepts such as subject-verb agreement, basic tenses, and preposition usage.";
+            } else if (percentage < 70) {
+                levelText = "Developing (B1)";
+                badgeBg = "bg-amber-500 text-white";
+                advice = "Good understanding of core mechanics. Practice advanced conditionals, relative clauses, and indirect speech.";
+            } else if (percentage < 85) {
+                levelText = "Proficient (B2)";
+                badgeBg = "bg-indigo-600 text-white";
+                advice = "Solid functional mastery. Work on subtle syntactic nuances, inverted sentence structures, and modifier placement.";
+            }
+
+            const badgeEl = document.getElementById('proficiencyBadge');
+            if (badgeEl) {
+                badgeEl.innerText = levelText;
+                badgeEl.className = `inline-block px-4 py-1.5 rounded-xl text-sm font-extrabold shadow-lg ${badgeBg}`;
+            }
+
+            const adviceEl = document.getElementById('summaryAdvice');
+            if (adviceEl) {
+                adviceEl.innerText = advice;
+            }
+
+            currentPayload = {
+                timestamp: new Date().toLocaleString(),
+                score: score,
+                total: total,
+                percentage: percentage,
+                level: levelText
+            };
+
+            // Generate placeholders for category breakdown and review based on historical or default state
+            const categoryStats = {};
+            QUESTIONS_DATA.forEach(q => {
+                if (!categoryStats[q.category]) categoryStats[q.category] = { total: 1, correct: percentage >= 70 ? 1 : 0 };
+                else categoryStats[q.category].total++;
+            });
+
+            renderCategoryBreakdown(categoryStats);
+            renderReviewAccordion();
+        }
+
+        async function handleStartQuiz() {
+            document.getElementById("screenStart").classList.add("hidden");
+            document.getElementById("screenQuiz").classList.remove("hidden");
+
+            appState.currentIndex = 0;
+            appState.secondsElapsed = 0;
+            appState.startTime = new Date();
+
+            startTimer();
+            loadQuestion(0);
+        }
 
         function startTimer() {
             clearInterval(appState.timerInterval);
@@ -711,7 +783,7 @@ async function handleStartQuiz() {
             document.getElementById('unansweredModal').classList.add('hidden');
         }
 
-async function calculateAndDisplayResults() {
+        async function calculateAndDisplayResults() {
             clearInterval(appState.timerInterval);
 
             let score = 0;
@@ -732,31 +804,31 @@ async function calculateAndDisplayResults() {
 
             const total = QUESTIONS_DATA.length;
             const percentage = Math.round((score / total) * 100);
-const user = JSON.parse(localStorage.getItem("user"));
+            const user = JSON.parse(localStorage.getItem("user"));
 
-if (user) {
-    try {
-        const response = await fetch(
-            "https://grammarwizard-api.official-austin1228.workers.dev/save-pretest",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    user_id: user.id,
-                    account_name: user.account_name,
-                    score: score,
-                    total: total
-                })
+            if (user) {
+                try {
+                    const response = await fetch(
+                        "https://grammarwizard-api.official-austin1228.workers.dev/save-pretest",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                user_id: user.id,
+                                account_name: user.account_name,
+                                score: score,
+                                total: total
+                            })
+                        }
+                    );
+
+                    console.log(await response.json());
+                } catch (err) {
+                    console.error(err);
+                }
             }
-        );
-
-        console.log(await response.json());
-    } catch (err) {
-        console.error(err);
-    }
-}
 
             document.getElementById('screenQuiz').classList.add('hidden');
             document.getElementById('screenResults').classList.remove('hidden');
@@ -908,22 +980,6 @@ if (user) {
             link.click();
             document.body.removeChild(link);
             showToast("CSV file downloaded!", "success");
-        }
-
-        function resetApp() {
-            appState.userAnswers = new Array(QUESTIONS_DATA.length).fill(null);
-            appState.flagged = new Array(QUESTIONS_DATA.length).fill(false);
-            appState.currentIndex = 0;
-            appState.secondsElapsed = 0;
-            appState.startTime = new Date();
-            currentPayload = null;
-
-            document.getElementById('screenResults').classList.add('hidden');
-            document.getElementById('screenQuiz').classList.remove('hidden');
-
-            startTimer();
-            renderQuestionGrid();
-            loadQuestion(0);
         }
 
         function showToast(msg, type = "info") {
