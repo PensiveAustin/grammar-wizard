@@ -523,8 +523,9 @@
                     const response = await fetch(`https://grammarwizard-api.official-austin1228.workers.dev/check-pretest?user_id=${user.id}`);
                     if (response.ok) {
                         const data = await response.json();
+                        console.log("Supabase Pretest Response:", data);
+
                         if (data.completed) {
-                            // Already completed, lock/skip start screen and render evaluation report directly using saved score
                             showExistingEvaluation(data);
                         }
                     }
@@ -583,7 +584,6 @@
                 level: levelText
             };
 
-            // Generate placeholders for category breakdown and review based on historical or default state
             const categoryStats = {};
             QUESTIONS_DATA.forEach(q => {
                 if (!categoryStats[q.category]) categoryStats[q.category] = { total: 1, correct: percentage >= 70 ? 1 : 0 };
