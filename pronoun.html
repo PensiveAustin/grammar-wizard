@@ -723,13 +723,10 @@
 async function saveLessonScore(score) {
     const user = JSON.parse(localStorage.getItem("user"));
 
-    if (!user || !user.id) {
-        console.error("No logged-in user found.");
-        return;
-    }
+    if (!user || !user.id) return;
 
     try {
-        const response = await fetch(
+        const res = await fetch(
             "https://grammarwizard-api.official-austin1228.workers.dev/save-lesson-score",
             {
                 method: "POST",
@@ -738,23 +735,17 @@ async function saveLessonScore(score) {
                 },
                 body: JSON.stringify({
                     user_id: user.id,
-                    account_name: user.account_name,
                     lesson_name: "pronoun",
                     score: score
                 })
             }
         );
 
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.error || "Failed to save lesson score");
-        }
-
-        console.log("Pronoun lesson score saved:", result);
+        const data = await res.json();
+        console.log("Pronoun score saved:", data);
 
     } catch (error) {
-        console.error("Error saving pronoun lesson score:", error);
+        console.error("Error saving pronoun score:", error);
     }
 }
         // Tab switching
@@ -848,47 +839,45 @@ async function saveLessonScore(score) {
                 dropZone.querySelector('.dropped-words').appendChild(newElement);
                 
                 // Check if correct
-                if (wordType === zoneCategory) {
-                    dragScore++;
-                    newElement.style.background = '#28a745';
-                    showFeedback('Correct! Great job! 🎉', 'correct');
-                } else {
-                    newElement.style.background = '#dc3545';
-                    showFeedback('Not quite right. Try again! 🤔', 'incorrect');
-                }
+if (wordType === zoneCategory) {
+    dragScore++;
+    newElement.style.background = '#28a745';
+    newElement.dataset.correct = "true";
+    showFeedback('Correct! Great job! 🎉', 'correct');
+} else {
+    newElement.style.background = '#dc3545';
+    newElement.dataset.correct = "false";
+    showFeedback('Not quite right. Try again! 🤔', 'incorrect');
+}
                 
                updateDragScore();
 
-if (dragScore === dragTotal) {
-    saveLessonScore(dragScore);
-}
             }
         }
 
-        function returnToBank(element, wordType) {
-            const wordText = element.textContent;
-            element.remove();
-            
-            // Create new draggable element
-            const newDraggable = document.createElement('div');
-            newDraggable.className = 'draggable-word';
-            newDraggable.draggable = true;
-            newDraggable.dataset.type = wordType;
-            newDraggable.textContent = wordText;
-            
-            // Add event listeners
-            newDraggable.addEventListener('dragstart', handleDragStart);
-            newDraggable.addEventListener('dragend', handleDragEnd);
-            
-            document.getElementById('wordBank').appendChild(newDraggable);
-            
-            // Decrease score if it was correct
-            if (element.style.background === 'rgb(40, 167, 69)') {
-                dragScore--;
-            }
-            updateDragScore();
-            saveProgress();
-        }
+function returnToBank(element, wordType) {
+    const wordText = element.textContent;
+    const wasCorrect = element.dataset.correct === "true";
+
+    element.remove();
+
+    const newDraggable = document.createElement('div');
+    newDraggable.className = 'draggable-word';
+    newDraggable.draggable = true;
+    newDraggable.dataset.type = wordType;
+    newDraggable.textContent = wordText;
+
+    newDraggable.addEventListener('dragstart', handleDragStart);
+    newDraggable.addEventListener('dragend', handleDragEnd);
+
+    document.getElementById('wordBank').appendChild(newDraggable);
+
+    if (wasCorrect) {
+        dragScore--;
+    }
+
+    updateDragScore();
+}
 
 function updateDragScore() {
     document.getElementById('dragScore').textContent = dragScore;
@@ -906,7 +895,7 @@ function updateDragScore() {
     saveProgress();
 
     // Save score to Supabase
-    saveLessonScore(dragScore);
+
 }
 
         function resetDragDrop() {
