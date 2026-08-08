@@ -609,7 +609,6 @@
                 <div style="text-align: center; margin-top: 20px;">
                     <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next Question ➡️</button>
                     <button class="btn" id="startBtn" onclick="startQuiz()">🚀 Start Quiz</button>
-                    <button class="btn" id="restartBtn" onclick="startQuiz()" style="display: none;">🔄 Restart Quiz</button>
                 </div>
             </div>
         </div>
@@ -738,9 +737,49 @@
         let quizScore = 0;
         let quizStarted = false;
 
-async function saveLessonScore(score) {
-    const user = JSON.parse(localStorage.getItem("user"));
+const user = JSON.parse(localStorage.getItem("user"));
 
+async function checkLessonCompleted() {
+
+    if (!user || !user.id) return;
+
+    try {
+        const res = await fetch(
+            "https://grammarwizard-api.official-austin1228.workers.dev/check-lesson-score?user_id="
+            + user.id +
+            "&lesson_name=pronoun"
+        );
+
+        const data = await res.json();
+
+        if (data.completed) {
+
+            document.getElementById("startBtn").style.display = "none";
+            document.getElementById("nextBtn").style.display = "none";
+
+            document.getElementById("quizContainer").innerHTML = `
+                <div class="quiz-question">
+                    <div class="question-text" style="text-align:center;font-size:1.5rem;">
+                        🎉 Quiz Complete!
+                    </div>
+
+                    <div class="score-display">
+                        Your Score: ${data.score} / ${quizQuestions.length}
+                    </div>
+
+                    <p style="text-align:center;margin-top:20px;">
+                        You have already completed this quiz.
+                    </p>
+                </div>
+            `;
+        }
+
+    } catch (error) {
+        console.error("Error checking pronoun lesson completion:", error);
+    }
+}
+
+async function saveLessonScore(score) {
     if (!user || !user.id) {
         console.log("No logged-in user. Score will only be saved locally.");
         return;
@@ -1009,7 +1048,6 @@ function updateDragScore() {
             quizStarted = true;
             
             document.getElementById('startBtn').style.display = 'none';
-            document.getElementById('restartBtn').style.display = 'none';
             document.getElementById('nextBtn').style.display = 'none';
             
             showQuestion();
@@ -1097,8 +1135,6 @@ function updateDragScore() {
                     </div>
                 </div>
             `;
-            
-            document.getElementById('restartBtn').style.display = 'inline-block';
             
             // Check for achievements
             if (percentage >= 80) {
@@ -1217,6 +1253,7 @@ clearFeedback();
         document.addEventListener('DOMContentLoaded', function() {
             initializeDragDrop();
             updateProgressDisplay();
+            checkLessonCompleted();
         });
     </script>
 <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97727d8e22e33e3d',t:'MTc1NjUzODA1OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
