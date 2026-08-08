@@ -374,7 +374,6 @@
                 // Mark Pretest card as completed with checkmark
                 const pretest = document.getElementById("pretestCard");
                 if (pretest) {
-                    pretest.style.pointerEvents = "none";
                     pretest.style.opacity = "0.8";
                     pretest.style.position = "relative";
 
@@ -390,7 +389,7 @@
                     }
                 }
 
-                // Unlock Grammar Basics once pretest is done[cite: 1]
+                // Unlock Grammar Basics once pretest is done
                 unlockCard(grammarCard);
 
                 // 2. Check Lesson Scores from Supabase via Worker API
@@ -444,14 +443,30 @@
                         progressText.textContent = `${matchedLessons.length}/8 Completed`;
                     }
 
-                    // Check if ALL 8 quizzes are finished[cite: 1]
+                    // Check if ALL 8 quizzes are finished
                     const allLessonsDone = requiredLessons.every(lesson => 
                         completedLessons.includes(lesson)
                     );
 
                     if (allLessonsDone) {
-                        console.log("All 8 lessons completed! Unlocking Sentences.");
+                        console.log("All 8 lessons completed! Unlocking Sentences and marking Grammar Basics done.");
                         unlockCard(sentenceCard);
+
+                        // Mark Grammar Basics card as completed with checkmark
+                        const grammarEl = document.getElementById("grammarCard");
+                        if (grammarEl) {
+                            grammarEl.style.position = "relative";
+                            if (!grammarEl.querySelector(".completedBadge")) {
+                                const check = document.createElement("div");
+                                check.className = "completedBadge";
+                                check.style.position = "absolute";
+                                check.style.top = "10px";
+                                check.style.right = "10px";
+                                check.style.fontSize = "32px";
+                                check.textContent = "✅";
+                                grammarEl.appendChild(check);
+                            }
+                        }
                     } else {
                         console.log("Not all 8 lessons completed yet. Keeping Sentences locked.");
                         lockCard(sentenceCard);
