@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pora The Grammar Wizard - Interactive Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS Client CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         .dropdown:hover .dropdown-menu {
             display: block;
@@ -397,11 +399,12 @@
                         "https://grammarwizard-api.official-austin1228.workers.dev/check-lessons?user_id=" + user.id
                     );
 
+                    let completedLessons = [];
+
                     if (lessonsRes.ok) {
                         const lessonsData = await lessonsRes.json();
-                        console.log("Lesson scores status:", lessonsData);
+                        console.log("Lesson scores raw data:", lessonsData);
 
-                        // Extract completed lesson names (handling array formats or wrapped objects)
                         let rawList = [];
                         if (Array.isArray(lessonsData)) {
                             rawList = lessonsData;
@@ -411,47 +414,49 @@
                             rawList = lessonsData.completedLessons;
                         }
 
-                        // Map records to lower-case lesson_name strings if objects are returned
-                        const completedLessons = rawList.map(item => {
-                            if (typeof item === 'string') return item.toLowerCase();
-                            if (item && item.lesson_name) return item.lesson_name.toLowerCase();
+                        completedLessons = rawList.map(item => {
+                            if (typeof item === 'string') return item.toLowerCase().trim();
+                            if (item && item.lesson_name) return item.lesson_name.toLowerCase().trim();
                             return '';
                         });
-
-                        const requiredLessons = [
-                            "noun",
-                            "pronoun",
-                            "verb",
-                            "adjective",
-                            "adverb",
-                            "conjunction",
-                            "preposition",
-                            "interjection"
-                        ];
-
-                        // Count how many unique required lessons have been completed
-                        const matchedLessons = requiredLessons.filter(lesson => 
-                            completedLessons.includes(lesson)
-                        );
-
-                        // Update progress text UI
-                        const progressText = document.getElementById("grammarProgressText");
-                        if (progressText) {
-                            progressText.textContent = `${matchedLessons.length}/8 Completed`;
-                        }
-
-                        // Check if ALL 8 quizzes are finished[cite: 1]
-                        const allLessonsDone = requiredLessons.every(lesson => 
-                            completedLessons.includes(lesson)
-                        );
-
-                        if (allLessonsDone) {
-                            // Unlock Sentences card[cite: 1]
-                            unlockCard(sentenceCard);
-                        } else {
-                            lockCard(sentenceCard);
-                        }
                     }
+
+                    const requiredLessons = [
+                        "noun",
+                        "pronoun",
+                        "verb",
+                        "adjective",
+                        "adverb",
+                        "conjunction",
+                        "preposition",
+                        "interjection"
+                    ];
+
+                    const matchedLessons = requiredLessons.filter(lesson => 
+                        completedLessons.includes(lesson)
+                    );
+
+                    console.log("Matched completed lessons count:", matchedLessons.length, "/ 8");
+
+                    // Update progress text UI
+                    const progressText = document.getElementById("grammarProgressText");
+                    if (progressText) {
+                        progressText.textContent = `${matchedLessons.length}/8 Completed`;
+                    }
+
+                    // Check if ALL 8 quizzes are finished[cite: 1]
+                    const allLessonsDone = requiredLessons.every(lesson => 
+                        completedLessons.includes(lesson)
+                    );
+
+                    if (allLessonsDone) {
+                        console.log("All 8 lessons completed! Unlocking Sentences.");
+                        unlockCard(sentenceCard);
+                    } else {
+                        console.log("Not all 8 lessons completed yet. Keeping Sentences locked.");
+                        lockCard(sentenceCard);
+                    }
+
                 } catch (lessonErr) {
                     console.error("Error checking lesson scores:", lessonErr);
                     lockCard(sentenceCard);
@@ -463,7 +468,7 @@
                 lockCard(sentenceCard);
             }
 
-            // Games, Posttest, and Final Activity remain locked as requested
+            // Games, Posttest, and Final Activity remain locked
             lockCard(gamesCard);
             lockCard(posttestCard);
             lockCard(finalCard);
