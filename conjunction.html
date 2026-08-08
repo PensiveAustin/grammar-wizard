@@ -338,9 +338,9 @@
         </div>
     </div>
 
-    <script>
+ <script>
         // Navigation functionality
-        function showSection(sectionId) {
+        async function showSection(sectionId) {
             // Hide all sections
             const sections = document.querySelectorAll('.content-section');
             sections.forEach(section => section.classList.add('hidden'));
@@ -353,7 +353,14 @@
             // Update navigation buttons
             const navButtons = document.querySelectorAll('.nav-btn');
             navButtons.forEach(btn => btn.classList.remove('ring-2', 'ring-purple-400'));
-            event.target.classList.add('ring-2', 'ring-purple-400');
+            if (event && event.target) {
+                event.target.classList.add('ring-2', 'ring-purple-400');
+            }
+
+            // If switching to the activity section, load/initialize the quiz properly
+            if (sectionId === 'activity') {
+                await initQuiz();
+            }
         }
 
         // Quiz functionality
@@ -422,81 +429,77 @@
 
         let currentQuestion = 0;
         let score = 0;
-        let quizStarted = false;
+        let quizInitialized = false;
         let lessonCompleted = false;
         let lessonSavedScore = 0;
 
-const user = JSON.parse(localStorage.getItem("user"));
+        const user = JSON.parse(localStorage.getItem("user"));
 
-async function checkLessonCompleted() {
+        async function initQuiz() {
+            if (quizInitialized) return;
 
-    if (!user || !user.id) return;
+            // Check completion status from server if user is logged in
+            if (user && user.id) {
+                try {
+                    const res = await fetch(
+                        "https://grammarwizard-api.official-austin1228.workers.dev/check-lesson-score?user_id="
+                        + user.id +
+                        "&lesson_name=conjunction"
+                    );
 
-    try {
-        const res = await fetch(
-            "https://grammarwizard-api.official-austin1228.workers.dev/check-lesson-score?user_id="
-            + user.id +
-            "&lesson_name=conjunction"
-        );
+                    const data = await res.json();
 
-        const data = await res.json();
+                    if (data.completed) {
+                        lessonCompleted = true;
+                        lessonSavedScore = data.score;
+                    }
 
-        if (data.completed) {
-            lessonCompleted = true;
-            lessonSavedScore = data.score;
-        }
-
-    } catch (error) {
-        console.error("Error checking conjunction lesson completion:", error);
-    }
-}
-
-async function saveLessonScore(finalScore, lessonName = "conjunction") {
-    if (!user || !user.id) {
-        console.log("No logged-in user. Score will only be saved locally.");
-        return;
-    }
-
-    try {
-        const res = await fetch(
-            "https://grammarwizard-api.official-austin1228.workers.dev/save-lesson-score",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    user_id: user.id,
-                    account_name: user.account_name,
-                    lesson_name: lessonName,
-                    score: Number(finalScore)
-                })
+                } catch (error) {
+                    console.error("Error checking conjunction lesson completion:", error);
+                }
             }
-        );
 
-        if (!res.ok) {
-            throw new Error(`Server returned ${res.status}`);
+            quizInitialized = true;
+
+            if (lessonCompleted) {
+                showAlreadyCompleted();
+            } else {
+                showQuestion();
+            }
         }
 
-        const data = await res.json();
+        async function saveLessonScore(finalScore, lessonName = "conjunction") {
+            if (!user || !user.id) {
+                console.log("No logged-in user. Score will only be saved locally.");
+                return;
+            }
 
-        console.log("Conjunction score saved:", data);
+            try {
+                const res = await fetch(
+                    "https://grammarwizard-api.official-austin1228.workers.dev/save-lesson-score",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            user_id: user.id,
+                            account_name: user.account_name,
+                            lesson_name: lessonName,
+                            score: Number(finalScore)
+                        })
+                    }
+                );
 
-    } catch (error) {
-        console.error("Error saving conjunction score:", error);
-    }
-}
-
-        function startQuiz() {
-            if (!quizStarted) {
-                quizStarted = true;
-
-                if (lessonCompleted) {
-                    showAlreadyCompleted();
-                    return;
+                if (!res.ok) {
+                    throw new Error(`Server returned ${res.status}`);
                 }
 
-                showQuestion();
+                const data = await res.json();
+                console.log("Conjunction score saved:", data);
+
+            } catch (error) {
+                console.error("Error saving conjunction score:", error);
             }
         }
 
@@ -599,20 +602,6 @@ async function saveLessonScore(finalScore, lessonName = "conjunction") {
         // Initialize the page
         document.addEventListener('DOMContentLoaded', function() {
             showSection('intro');
-            checkLessonCompleted();
-            
-            // Auto-start quiz when activity section is shown
-            const activitySection = document.getElementById('activity');
-            const observer = new MutationObserver(function(mutations) {
-                mutations.forEach(function(mutation) {
-                    if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-                        if (!activitySection.classList.contains('hidden') && !quizStarted) {
-                            startQuiz();
-                        }
-                    }
-                });
-            });
-            observer.observe(activitySection, { attributes: true });
         });
     </script>
 <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9778cc0192de9fda',t:'MTc1NjYwNDE4Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
