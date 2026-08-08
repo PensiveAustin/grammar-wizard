@@ -326,119 +326,125 @@
 
 
     // ==========================================
-    // CHECK PRETEST
+    // CHECK PRETEST AND LESSON SCORES
     // ==========================================
 
-    async function checkPretest() {
+    async function checkProgress() {
 
         if (!user) {
             console.log("No user logged in.");
+            lockCard("grammarCard");
+            lockCard("sentenceCard");
+            lockCard("gamesCard");
+            lockCard("posttestCard");
+            lockCard("finalCard");
             return;
         }
 
         try {
-
-            const res = await fetch(
+            // 1. Check Pretest Status
+            const pretestRes = await fetch(
                 "https://grammarwizard-api.official-austin1228.workers.dev/check-pretest?user_id=" + user.id
             );
 
-            if (!res.ok) {
+            if (!pretestRes.ok) {
                 throw new Error("Failed to check pretest status.");
             }
 
-            const data = await res.json();
+            const pretestData = await pretestRes.json();
+            console.log("Pretest status:", pretestData);
 
-            console.log("Pretest status:", data);
+            const grammarCard = "grammarCard";
+            const sentenceCard = "sentenceCard";
+            const gamesCard = "gamesCard";
+            const posttestCard = "posttestCard";
+            const finalCard = "finalCard";
 
+            // Default all dependent cards to locked initially
+            lockCard(grammarCard);
+            lockCard(sentenceCard);
+            lockCard(gamesCard);
+            lockCard(posttestCard);
+            lockCard(finalCard);
 
-            // ==========================================
-            // CARDS THAT REQUIRE PRETEST
-            // ==========================================
+            if (pretestData.completed) {
 
-            const cardsAfterPretest = [
-                "grammarCard",
-                "sentenceCard",
-                "gamesCard"
-            ];
-
-
-            // ==========================================
-            // POSTTEST AND FINAL ACTIVITY
-            // STAY LOCKED
-            // ==========================================
-
-            const cardsStillLocked = [
-                "posttestCard",
-                "finalCard"
-            ];
-
-
-            // ==========================================
-            // PRETEST COMPLETED
-            // ==========================================
-
-            if (data.completed) {
-
-                // Unlock Grammar, Sentences and Games
-                cardsAfterPretest.forEach(unlockCard);
-
-
-                // Keep Posttest and Final Activity locked
-                cardsStillLocked.forEach(lockCard);
-
-
-                // Mark Pretest as completed
+                // Mark Pretest card as completed with checkmark
                 const pretest = document.getElementById("pretestCard");
-
                 if (pretest) {
-
                     pretest.style.pointerEvents = "none";
                     pretest.style.opacity = "0.8";
                     pretest.style.position = "relative";
 
-
-                    // Add completed checkmark
                     if (!pretest.querySelector(".completedBadge")) {
-
                         const check = document.createElement("div");
-
                         check.className = "completedBadge";
-
                         check.style.position = "absolute";
                         check.style.top = "10px";
                         check.style.right = "10px";
                         check.style.fontSize = "32px";
-
                         check.textContent = "✅";
-
                         pretest.appendChild(check);
                     }
                 }
 
+                // Unlock Grammar Basics only when pretest is done
+                unlockCard(grammarCard);
+
+                // 2. Check Lesson Scores to see if all 8 grammar quizzes are finished
+                try {
+                    const lessonsRes = await fetch(
+                        "https://grammarwizard-api.official-austin1228.workers.dev/check-lessons?user_id=" + user.id
+                    );
+
+                    if (lessonsRes.ok) {
+                        const lessonsData = await lessonsRes.json();
+                        console.log("Lesson scores status:", lessonsData);
+
+                        const completedLessons = Array.isArray(lessonsData) 
+                            ? lessonsData 
+                            : (lessonsData.lessons || lessonsData.completedLessons || []);
+
+                        const requiredLessons = [
+                            "noun",
+                            "pronoun",
+                            "verb",
+                            "adjective",
+                            "adverb",
+                            "conjunction",
+                            "preposition",
+                            "interjection"
+                        ];
+
+                        // Check if all 8 parts of speech quizzes are completed in lesson_scores
+                        const allLessonsDone = requiredLessons.every(lesson => 
+                            completedLessons.includes(lesson.toLowerCase())
+                        );
+
+                        if (allLessonsDone) {
+                            unlockCard(sentenceCard);
+                        } else {
+                            lockCard(sentenceCard);
+                        }
+                    }
+                } catch (lessonErr) {
+                    console.error("Error checking lesson scores:", lessonErr);
+                    lockCard(sentenceCard);
+                }
+
+            } else {
+                // Pretest not completed -> Grammar and Sentences remain locked
+                lockCard(grammarCard);
+                lockCard(sentenceCard);
             }
 
-
-            // ==========================================
-            // PRETEST NOT COMPLETED
-            // ==========================================
-
-            else {
-
-                // Grammar, Sentences and Games stay locked
-                cardsAfterPretest.forEach(lockCard);
-
-                // Posttest and Final Activity also stay locked
-                cardsStillLocked.forEach(lockCard);
-            }
-
+            // Games, Posttest, and Final Activity remain locked
+            lockCard(gamesCard);
+            lockCard(posttestCard);
+            lockCard(finalCard);
 
         } catch (error) {
-
-            console.error(
-                "Error checking pretest status:",
-                error
-            );
-
+            console.error("Error checking progress:", error);
         }
     }
 
@@ -448,21 +454,14 @@
     // ==========================================
 
     function unlockCard(id) {
-
         const card = document.getElementById(id);
-
-        if (!card) {
-            return;
-        }
+        if (!card) return;
 
         card.style.pointerEvents = "auto";
         card.style.opacity = "1";
         card.style.position = "relative";
 
-
-        // Remove lock overlay
         const lock = card.querySelector(".lockOverlay");
-
         if (lock) {
             lock.remove();
         }
@@ -474,29 +473,17 @@
     // ==========================================
 
     function lockCard(id) {
-
         const card = document.getElementById(id);
-
-        if (!card) {
-            return;
-        }
+        if (!card) return;
 
         card.style.pointerEvents = "none";
         card.style.opacity = "0.5";
         card.style.position = "relative";
 
+        if (card.querySelector(".lockOverlay")) return;
 
-        // Don't create duplicate locks
-        if (card.querySelector(".lockOverlay")) {
-            return;
-        }
-
-
-        // Create lock overlay
         const lock = document.createElement("div");
-
         lock.className = "lockOverlay";
-
         lock.style.position = "absolute";
         lock.style.inset = "0";
         lock.style.display = "flex";
@@ -505,7 +492,6 @@
         lock.style.background = "rgba(0,0,0,.35)";
         lock.style.borderRadius = "12px";
         lock.style.fontSize = "48px";
-
         lock.textContent = "🔒";
 
         card.appendChild(lock);
@@ -516,7 +502,7 @@
     // INITIALIZE
     // ==========================================
 
-    checkPretest();
+    checkProgress();
 
 </script>
 </body>
