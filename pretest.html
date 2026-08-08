@@ -155,7 +155,7 @@
             <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
                 <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-brand-900 p-8 text-white text-center relative overflow-hidden">
                     <div class="relative z-10 space-y-4">
-                        <span class="px-3.5 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-semibold uppercase tracking-wider text-brand-200 border border-white/10">
+                        <span class="px-3.5 py-1 bg-white/15 backdrop-blur-md rounded-full text-xs font-semibold uppercase tracking-wider text-brand-200 border border-white/10">
                             Assessment Complete
                         </span>
                         
@@ -544,6 +544,11 @@
             const total = data.total !== undefined ? data.total : QUESTIONS_DATA.length;
             const percentage = Math.round((score / total) * 100);
 
+            // Restore saved answers if available
+            if (data.user_answers && Array.isArray(data.user_answers)) {
+                appState.userAnswers = data.user_answers;
+            }
+
             document.getElementById('scorePercentageText').innerText = `${percentage}%`;
             document.getElementById('scoreFractionText').innerText = `${score} / ${total} Correct`;
 
@@ -585,9 +590,15 @@
             };
 
             const categoryStats = {};
-            QUESTIONS_DATA.forEach(q => {
-                if (!categoryStats[q.category]) categoryStats[q.category] = { total: 1, correct: percentage >= 70 ? 1 : 0 };
-                else categoryStats[q.category].total++;
+            QUESTIONS_DATA.forEach((q, idx) => {
+                const userChoice = appState.userAnswers[idx];
+                const isCorrect = (userChoice === q.correctIndex);
+
+                if (!categoryStats[q.category]) {
+                    categoryStats[q.category] = { total: 0, correct: 0 };
+                }
+                categoryStats[q.category].total++;
+                if (isCorrect) categoryStats[q.category].correct++;
             });
 
             renderCategoryBreakdown(categoryStats);
@@ -819,7 +830,8 @@
                                 user_id: user.id,
                                 account_name: user.account_name,
                                 score: score,
-                                total: total
+                                total: total,
+                                user_answers: appState.userAnswers
                             })
                         }
                     );
@@ -920,7 +932,7 @@
                     isCorrect ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30'
                 }`;
 
-                const userText = (userChoice !== null) ? `${choiceLabels[userChoice]}. ${q.options[userChoice]}` : "Not Answered";
+                const userText = (userChoice !== null && userChoice !== undefined) ? `${choiceLabels[userChoice]}. ${q.options[userChoice]}` : "Not Answered";
                 const correctText = `${choiceLabels[q.correctIndex]}. ${q.options[q.correctIndex]}`;
 
                 item.innerHTML = `
