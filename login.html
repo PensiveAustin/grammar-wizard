@@ -191,6 +191,34 @@
     box-shadow:0 0 0 3px rgba(47,148,99,0.15);
   }
 
+  /* Password Container & Toggle Button */
+  .password-container {
+    position: relative;
+  }
+
+  .password-container input {
+    padding-right: 48px;
+  }
+
+  .toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .toggle-password:hover {
+    color: var(--forest);
+  }
+
   .field-row{
     display:flex;
     align-items:center;
@@ -264,7 +292,7 @@
 <header>
   <nav class="nav wrap">
     <a href="index.html" class="brand">
-      <img class="seal" src="logo.png" alt="Porais National High School official seal">
+      <img class="seal" src="logo.png" alt="Porais National High School official seal[cite: 2]">
       <div class="brand-text">
         <span class="brand-eyebrow">Porais National High School</span>
         <span class="brand-name">Grammar Wizard</span>
@@ -286,7 +314,7 @@
   <section class="auth-section">
     <div class="wrap">
       <div class="auth-inner">
-        <img class="auth-seal" src="logo.png" alt="Porais National High School official seal">
+        <img class="auth-seal" src="logo.png" alt="Porais National High School official seal[cite: 2]">
         <span class="eyebrow-tag">✦ Official learning platform of PNHS</span>
         <h1>Welcome back, wizard</h1>
         <p class="lead">Log in to continue your grammar journey.</p>
@@ -297,9 +325,18 @@
               <label for="account-name">Account Name</label>
               <input type="text" id="account-name" placeholder="Juan Dela Cruz" required>
             </div>
+            
             <div class="field">
               <label for="password">Password</label>
-              <input type="password" id="password" placeholder="••••••••" required>
+              <div class="password-container">
+                <input type="password" id="password" placeholder="••••••••" required>
+                <button type="button" id="togglePasswordBtn" class="toggle-password" aria-label="Show password">
+                  <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <div class="field-row">
@@ -323,14 +360,37 @@
 <footer>
   <div class="wrap footer-bottom">
     <div class="footer-brand">
-      <img src="logo.png" alt="Porais National High School official seal" style="width:26px;height:26px;border-radius:50%;object-fit:cover;">
+      <img src="logo.png" alt="Porais National High School official seal[cite: 2]" style="width:26px;height:26px;border-radius:50%;object-fit:cover;">
       <span>Grammar Wizard</span>
     </div>
     <span>© 2026 Porais National High School</span>
   </div>
 </footer>
 
+<script>
+  const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+  const passwordInput = document.getElementById('password');
+  const eyeIcon = document.getElementById('eyeIcon');
 
+  if (togglePasswordBtn && passwordInput) {
+    togglePasswordBtn.addEventListener('click', function () {
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      
+      if (type === 'password') {
+        eyeIcon.innerHTML = `
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        `;
+      } else {
+        eyeIcon.innerHTML = `
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+        `;
+      }
+    });
+  }
+</script>
 <script src="js/login.js"></script>
 </body>
 </html>
