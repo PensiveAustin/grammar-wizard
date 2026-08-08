@@ -72,12 +72,13 @@
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
                 
-                <!-- Logo Link to home.html -->
-                <a href="home.html" class="relative group cursor-pointer block" title="Go to Home">
+                <div class="relative group cursor-pointer block" title="Pora English Companion">
                     <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-tr from-teal-700 via-pora-600 to-emerald-500 p-0.5 shadow-md shadow-pora-600/30 ring-2 ring-teal-300/50 flex items-center justify-center overflow-hidden transition-transform group-hover:scale-105">
-                        <img src="logo.png" alt="Pora Logo" class="w-full h-full object-cover rounded-full">
+                        <div class="w-full h-full bg-pora-700 rounded-full flex items-center justify-center text-white font-extrabold text-base">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
                     </div>
-                </a>
+                </div>
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-extrabold text-slate-900 text-lg leading-tight tracking-tight">PORA</h1>
@@ -85,7 +86,7 @@
                             <i class="fa-solid fa-bolt text-purple-600"></i> Gemini AI
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 hidden sm:block">Strict Grammar Mentor & Conversation Companion</p>
+                    <p class="text-xs text-slate-500 hidden sm:block">Casual AI Chat & Sentence Coach</p>
                 </div>
             </div>
 
@@ -136,7 +137,7 @@
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Practice Topics</h2>
-                    <span class="text-[10px] bg-pora-100 text-pora-800 font-bold px-2 py-0.5 rounded-full">Chat & Practice</span>
+                    <span class="text-[10px] bg-pora-100 text-pora-800 font-bold px-2 py-0.5 rounded-full">Topic Focus</span>
                 </div>
                 <div id="scenario-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1">
                     <!-- Scenario buttons rendered dynamically -->
@@ -172,12 +173,23 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span id="current-scenario-pill" class="hidden sm:inline-block bg-pora-100 text-pora-900 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-pora-200">
-                        Conversation Practice
+                        Topic Focus Active
                     </span>
                     <span id="engine-status-indicator" class="text-[11px] text-slate-500 font-medium hidden md:inline">
                         <i class="fa-solid fa-circle text-[8px] text-purple-500"></i> Gemini API Connected
                     </span>
                 </div>
+            </div>
+
+            <!-- API Key Setup Alert Banner -->
+            <div id="api-key-alert-banner" class="bg-purple-50 border-b border-purple-200 px-4 py-2 flex items-center justify-between text-xs text-purple-900 shrink-0">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-sparkles text-purple-600 animate-bounce"></i>
+                    <span>Connect your free <strong>Gemini API Key</strong> for live AI generation!</span>
+                </div>
+                <button onclick="openApiKeyModal()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3 py-1 rounded-lg text-[11px] transition-colors shadow-xs">
+                    Connect Gemini
+                </button>
             </div>
 
             <!-- Chat Messages Log Window -->
@@ -221,7 +233,7 @@
 
                 <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
                     <span id="typing-indicator" class="hidden text-pora-600 font-medium flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-notch animate-spin text-xs"></i> Pora is evaluating grammar & sentence structure...
+                        <i class="fa-solid fa-circle-notch animate-spin text-xs"></i> Pora is reading your message...
                     </span>
                     <span id="char-count" class="ml-auto">0 chars</span>
                 </div>
@@ -299,12 +311,12 @@
             </div>
 
             <p class="text-xs text-slate-600 leading-relaxed">
-                Pora automatically connects using standard Gemini API integration. You can also paste your custom Google Gemini API key below to use your own quota with <strong class="text-purple-700">gemini-1.5-flash</strong>.
+                Pora automatically connects using Google Gemini API. Enter your custom API key below to unlock full conversational AI performance.
             </p>
 
             <div class="space-y-1.5">
                 <label for="input-api-key" class="text-xs font-bold text-slate-700">Gemini API Key</label>
-                <input type="password" id="input-api-key" placeholder="AIzaSy... (leave blank for automatic runtime key)" class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 font-mono">
+                <input type="password" id="input-api-key" placeholder="AIzaSy... (leave blank for default engine)" class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 font-mono">
             </div>
 
             <div class="flex items-center justify-between pt-2">
@@ -336,34 +348,40 @@
 
     <script>
         // System Config & Global State
-        const API_KEY = ""; 
+        const API_KEY = "AQ.Ab8RN6K8e8sBKhEeW94ErdpkqGM52eNuqEVJu5Esj7TAbP4Kdg"; 
         let storedApiKey = localStorage.getItem('pora_gemini_api_key') || '';
 
         function updateEngineUIState() {
             const badge = document.getElementById('engine-badge');
             const btnText = document.getElementById('btn-api-text');
             const statusIndicator = document.getElementById('engine-status-indicator');
+            const alertBanner = document.getElementById('api-key-alert-banner');
 
             if (badge) {
                 badge.className = "bg-purple-100 text-purple-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-purple-200 uppercase tracking-wider flex items-center gap-1";
                 badge.innerHTML = `<i class="fa-solid fa-bolt text-purple-600"></i> Gemini AI Active`;
             }
-            if (btnText) btnText.innerText = storedApiKey ? "Custom Key Active" : "Gemini API Active";
-            if (statusIndicator) statusIndicator.innerHTML = `<i class="fa-solid fa-circle text-[8px] text-purple-500"></i> Gemini API Connected`;
+            if (btnText) btnText.innerText = storedApiKey.trim() ? "Custom Key Active" : "Gemini API Active";
+            if (statusIndicator) {
+                statusIndicator.innerHTML = `<i class="fa-solid fa-circle text-[8px] text-emerald-500"></i> Gemini API Connected`;
+            }
+            if (alertBanner) {
+                alertBanner.classList.add('hidden');
+            }
         }
 
-        // Casual Practice Topics
+        // Practice Topics with explicit topic focus and starters
         const SCENARIOS = [
             {
                 id: 'casual',
                 icon: 'fa-comments',
                 title: 'Everyday Chit-Chat',
-                persona: 'Friendly English Mentor',
-                desc: 'Practice daily conversation. If your sentence has grammar mistakes, Pora will point out corrections first before continuing.',
+                persona: 'Friendly English Companion',
+                desc: 'Chat about daily routines, weather, and life. Pora will keep the conversation flowing smoothly.',
                 starters: [
-                    "Yesterday I go to the park with my family.",
-                    "I am very excited about my new project at work.",
-                    "How was your day going today?"
+                    "Yesterday I went to the park with my family.",
+                    "I'm having a pretty busy day today, how about you?",
+                    "What do you usually like to do on weekend mornings?"
                 ]
             },
             {
@@ -371,47 +389,47 @@
                 icon: 'fa-utensils',
                 title: 'Food & Dining',
                 persona: 'Foodie Conversation Mentor',
-                desc: 'Practice ordering food and talking about meals with strict grammar feedback.',
+                desc: 'Discuss recipes, favorite meals, and restaurant experiences.',
                 starters: [
-                    "I really like eat Italian food especially pizza.",
-                    "Can you suggest how to order coffee polite?",
-                    "Last night I made a new recipe for dinner."
+                    "I really love eating Italian food, especially pizza and pasta.",
+                    "What's a simple recipe you would recommend for dinner?",
+                    "Could you give me a polite way to order coffee at a café?"
                 ]
             },
             {
                 id: 'hobbies',
                 icon: 'fa-gamepad',
                 title: 'Hobbies & Leisure',
-                persona: 'Enthusiastic Buddy',
-                desc: 'Talk about hobbies, music, and movies while perfecting your phrasing.',
+                persona: 'Enthusiastic Hobby Buddy',
+                desc: 'Talk about movies, gaming, music, sports, and creative passions.',
                 starters: [
-                    "In the weekend I love watching movies with friends.",
-                    "I enjoy listen music when I study.",
-                    "I am wanting to learn playing guitar."
+                    "On weekends, I love watching movies and playing video games.",
+                    "I enjoy listening to music while I study or work out.",
+                    "I've been thinking about picking up a new hobby like photography."
                 ]
             },
             {
                 id: 'work',
                 icon: 'fa-briefcase',
-                title: 'Work & Professional',
-                persona: 'Career English Coach',
-                desc: 'Practice professional phrasing. Misused grammar will be caught immediately.',
+                title: 'Work & Career',
+                persona: 'Career & Workplace Coach',
+                desc: 'Practice workplace dialogue, career plans, and professional expressions.',
                 starters: [
-                    "I am looking forward to hear from you soon.",
-                    "I have worked in this company since 3 years.",
-                    "I need to discuss about my project tomorrow."
+                    "I'm really excited about a new project I started at work.",
+                    "I have an important team meeting coming up tomorrow.",
+                    "Could you help me write a polite email to follow up with a recruiter?"
                 ]
             },
             {
                 id: 'study',
                 icon: 'fa-book-open-reader',
                 title: 'Learning & Study',
-                persona: 'Grammar Coach',
-                desc: 'Ask about grammar rules or practice daily expressions.',
+                persona: 'Patient English Teacher',
+                desc: 'Ask about English grammar, vocabulary, or share your study goals.',
                 starters: [
-                    "I find difficult to speak English without making mistake.",
-                    "What is the difference between 'make' and 'do'?",
-                    "I am practice my English everyday."
+                    "What is the difference between 'make' and 'do' in English?",
+                    "I find prepositions like 'in', 'on', and 'at' a bit confusing.",
+                    "How can I improve my English speaking confidence?"
                 ]
             }
         ];
@@ -428,555 +446,46 @@
             '💡 **Verb Patterns:** Remember: "listen TO music", "look forward TO hearing".',
             '💡 **Duration vs. Start Point:** Use "FOR 3 years" (duration) and "SINCE 2021" (starting point).',
             '💡 **Discuss vs. Discuss About:** Say "discuss the plan" without "about"!',
-            '💡 **Enjoy + V-ing:** Always use an -ing verb after enjoy: "I enjoy listening to music".'
+            '💡 **Enjoy + V-ing:** Always use an -ing verb after enjoy: "I enjoy listening to music".',
+            '💡 **Common Verb Errors:** Say "I agree" (not "I am agree") and "I go home" (not "I go to home").'
         ];
 
-       const SYSTEM_PROMPT = `You are Pora, a strict English grammar mentor and conversational companion.
+        const SYSTEM_PROMPT = `You are Pora, a warm, intelligent, and highly supportive English conversation mentor.
 
-CRITICAL MANDATE:
-1. IF USER INPUT HAS ANY GRAMMAR / PREPOSITION / SPELLING / SLANG / TENSE / CAPITALIZATION / PUNCTUATION / STRUCTURAL ERROR (hasErrors = true):
-   - YOU MUST NOT ANSWER THE USER'S QUESTION, STATEMENT, OR TOPIC!
-   - Carefully check for any informal slang, text abbreviations, or misspellings (e.g., "wawssup" -> "What's up", "wassup"). Treat them as spelling/slang errors.
-   - In "poraReply", generate ONLY a coaching message pointing out the specific error area and prompting them to fix their sentence first.
-   - DO NOT answer what they asked or talked about under any circumstances.
-
-2. IF USER INPUT IS GRAMMATICALLY PERFECT (hasErrors = false):
-   - Check chat history: if the user was previously asked to fix a grammar error and just corrected it, acknowledge their fix enthusiastically (e.g. "Great job fixing that!").
-   - Directly answer what the user said or asked in "poraReply" with a natural 2-3 sentence conversational response and a fresh follow-up question.
-
+CRITICAL DIRECT RESPONSIVENESS MANDATE:
+1. STRICT ADHERENCE TO USER INPUT: Your response ("poraReply") MUST directly answer, address, and refer back to the exact statement, question, idea, or situation mentioned in the user's latest input. 
+2. NEVER IGNORE OR DEVIATE FROM WHAT THE USER SAID: Start your response by explicitly echoing, validating, or directly answering their exact message. Do not give generic or boilerplate answers that could apply to anything else.
+3. CONVERSATIONAL CONTINUITY:
+   - Always reply to the meaning/content of their text in 2-3 natural sentences.
+   - End with 1 relevant follow-up question strictly related to what they just told you.
+4. GRAMMAR & FLUENCY CHECK:
+   - Analyze the user's latest input for grammar, prepositions, spelling, and phrasing.
+   - If there are any mistakes or room for better phrasing, set "hasErrors": true, and provide exact "corrections" and natural "suggestions".
 
 OUTPUT FORMAT REQUIREMENTS:
-You MUST respond with a valid JSON object matching this schema:
+You MUST respond with a valid JSON object matching this exact schema:
 {
   "hasErrors": boolean,
   "correctedText": "Grammatically polished version of the user's input",
-  "overallFeedback": "Short 1-sentence note on their sentence accuracy",
+  "overallFeedback": "Short 1-sentence note on sentence structure",
   "suggestions": [
     {
       "type": "Natural Phrasing" | "Polite Expression" | "Grammar Alignment" | "Vocabulary Upgrade",
-      "phrase": "Improved version of the user's sentence",
-      "explanation": "Why this sentence structure or word choice works better"
+      "phrase": "Improved alternative version of the sentence",
+      "explanation": "Why this phrasing or word choice works naturally"
     }
   ],
   "corrections": [
     {
-      "originalFragment": "incorrect phrase",
-      "correctedFragment": "corrected phrase",
-      "ruleExplanation": "clear, simple explanation of the grammar rule",
-      "category": "Grammar" | "Preposition" | "Spelling" | "Word Choice" | "Sentence Structure" | "Capitalization" | "Punctuation"
+      "originalFragment": "incorrect fragment",
+      "correctedFragment": "corrected fragment",
+      "ruleExplanation": "simple explanation of the rule",
+      "category": "Grammar" | "Preposition" | "Spelling" | "Word Choice" | "Sentence Structure"
     }
   ],
-  "poraReply": "Coaching warning mentioning error if hasErrors=true, OR conversational answer if hasErrors=false",
+  "poraReply": "Your response that directly addresses the specific user input first, answers or comments on their exact message, and ends with a related follow-up question.",
   "fluencyScore": number (0 to 100)
 }`;
-
-        function analyzeGrammarLocally(userText, scenario, chatHistory = []) {
-            let text = userText.trim();
-            let corrections = [];
-            let suggestions = [];
-            let scorePenalty = 0;
-
-            const patterns = [
-                {
-                    regex: /\b(u|r|ur|pls|plz|wanna|gonna|gotta|tbh|idk|btw|thx|cuz|cos|bcoz)\b/gi,
-                    replace: (m) => {
-                        const map = { u: 'you', r: 'are', ur: 'your', pls: 'please', plz: 'please', wanna: 'want to', gonna: 'going to', gotta: 'have to', tbh: 'to be honest', idk: 'I do not know', btw: 'by the way', thx: 'thanks', cuz: 'because', cos: 'because', bcoz: 'because' };
-                        return map[m.toLowerCase()] || m;
-                    },
-                    cat: "Informal Slang",
-                    exp: "Avoid texting abbreviations or slang in standard English (e.g. use 'you', 'are', 'want to', 'because')."
-                },
-                {
-                    regex: /\b(is|was|has|does)\s+(you|we|they)\b/gi,
-                    replace: (m, v, p) => {
-                        const vMap = { is: 'are', was: 'were', has: 'have', does: 'do' };
-                        return `${vMap[v.toLowerCase()] || v} ${p}`;
-                    },
-                    cat: "Subject-Verb Agreement",
-                    exp: "In questions or inverted phrases with 'you', 'we', or 'they', use plural verb forms (e.g., 'How are you?', 'Where were you?')."
-                },
-                {
-                    regex: /\b(are|were|have|do)\s+(he|she|it)\b/gi,
-                    replace: (m, v, p) => {
-                        const vMap = { are: 'is', were: 'was', have: 'has', do: 'does' };
-                        return `${vMap[v.toLowerCase()] || v} ${p}`;
-                    },
-                    cat: "Subject-Verb Agreement",
-                    exp: "In questions with singular subjects (he, she, it), use singular verb forms (e.g., 'Is he ready?', 'Does she know?')."
-                },
-                {
-                    regex: /\b(i)\s+(is|are|has|does|goes|likes|wants|needs)\b/gi,
-                    replace: (m, p1, p2) => {
-                        const vMap = { is: 'am', are: 'am', has: 'have', does: 'do', goes: 'go', likes: 'like', wants: 'want', needs: 'need' };
-                        return `I ${vMap[p2.toLowerCase()] || p2}`;
-                    },
-                    cat: "Subject-Verb Agreement",
-                    exp: "Use the correct verb form with 'I' (e.g. 'I am', 'I have', 'I do', 'I go')."
-                },
-                {
-                    regex: /\b(you|we|they)\s+(is|has|goes|likes|wants|needs|does)\b/gi,
-                    replace: (m, p1, p2) => {
-                        const vMap = { is: 'are', has: 'have', goes: 'go', likes: 'like', wants: 'want', needs: 'need', does: 'do' };
-                        return `${p1} ${vMap[p2.toLowerCase()] || p2}`;
-                    },
-                    cat: "Subject-Verb Agreement",
-                    exp: "Plural pronouns (you, we, they) require plural verb forms (e.g. 'they are', 'we have', 'you go')."
-                },
-                {
-                    regex: /\b(he|she|it|this|that|everyone|someone|nobody)\s+(don't|am|are|have|go|do|want|like|need|play|see|know|think|say|come|take|get|make|work|live)\b/gi,
-                    replace: (m, p1, p2) => {
-                        const vMap = { "don't": "doesn't", am: 'is', are: 'is', have: 'has', go: 'goes', do: 'does', want: 'wants', like: 'likes', need: 'needs', play: 'plays', see: 'sees', know: 'knows', think: 'thinks', say: 'says', come: 'comes', take: 'takes', get: 'gets', make: 'makes', work: 'works', live: 'lives' };
-                        return `${p1} ${vMap[p2.toLowerCase()] || p2 + 's'}`;
-                    },
-                    cat: "Subject-Verb Agreement",
-                    exp: "Third-person singular subjects (he, she, it, everyone) require singular verbs (e.g. 'she doesn't', 'he has', 'it goes')."
-                },
-                {
-                    regex: /\b(listen|listening)\s+(music|to the music|song)\b/gi,
-                    replace: (m, p1, p2) => `${p1} to ${p2}`,
-                    cat: "Preposition",
-                    exp: "The verb 'listen' requires the preposition 'to' (e.g. 'listen to music')."
-                },
-                {
-                    regex: /\bin the weekend\b/gi,
-                    replace: "on the weekend",
-                    cat: "Preposition",
-                    exp: "Say 'on the weekend' or 'on weekends' instead of 'in the weekend'."
-                },
-                {
-                    regex: /\bdiscuss about\b/gi,
-                    replace: "discuss",
-                    cat: "Word Choice",
-                    exp: "'Discuss' already means 'talk about', so 'about' is redundant."
-                },
-                {
-                    regex: /\bsince (\d+ years|\d+ days|\d+ months)\b/gi,
-                    replace: "for $1",
-                    cat: "Preposition",
-                    exp: "Use 'for' to describe a duration (for 3 years) and 'since' for a starting point."
-                }
-            ];
-
-            let correctedText = text;
-
-            patterns.forEach(item => {
-                const matches = correctedText.match(item.regex);
-                if (matches) {
-                    const origMatch = matches[0];
-                    correctedText = correctedText.replace(item.regex, item.replace);
-
-                    corrections.push({
-                        originalFragment: origMatch,
-                        correctedFragment: typeof item.replace === 'string' ? item.replace : "Corrected form",
-                        ruleExplanation: item.exp,
-                        category: item.cat
-                    });
-                    scorePenalty += 20;
-                }
-            });
-
-            if (/\bi\b/.test(correctedText)) {
-                correctedText = correctedText.replace(/\bi\b/g, 'I');
-                corrections.push({
-                    originalFragment: 'i',
-                    correctedFragment: 'I',
-                    ruleExplanation: "The pronoun 'I' must always be capitalized.",
-                    category: "Capitalization"
-                });
-                scorePenalty += 15;
-            }
-
-            if (correctedText.length > 0 && /^[a-z]/.test(correctedText)) {
-                const origFirstChar = text[0];
-                correctedText = correctedText[0].toUpperCase() + correctedText.slice(1);
-                corrections.push({
-                    originalFragment: origFirstChar,
-                    correctedFragment: origFirstChar.toUpperCase(),
-                    ruleExplanation: "Capitalize the first letter of your sentence.",
-                    category: "Capitalization"
-                });
-                scorePenalty += 15;
-            }
-
-            if (correctedText.length > 0 && !/[.!?]$/.test(text.trim())) {
-                correctedText += '.';
-                corrections.push({
-                    originalFragment: text.slice(-1) || "end of sentence",
-                    correctedFragment: (text.slice(-1) || "") + ".",
-                    ruleExplanation: "End your sentence with proper punctuation (. ! ?).",
-                    category: "Punctuation"
-                });
-                scorePenalty += 10;
-            }
-
-            const hasErrors = corrections.length > 0;
-            const fluencyScore = Math.max(30, 100 - scorePenalty);
-            let poraReply = "";
-
-            if (hasErrors) {
-                const mainErr = corrections[0];
-                const errCat = mainErr ? mainErr.category : "Grammar";
-                const errFrag = mainErr ? `"${mainErr.originalFragment}"` : "your sentence";
-
-                poraReply = `⚠️ I noticed a ${errCat.toLowerCase()} error with ${errFrag}. I cannot answer your message yet—please review the correction below, fix your sentence, and send it back to me!`;
-
-                suggestions.push({
-                    type: "Corrected Sentence",
-                    phrase: correctedText,
-                    explanation: "Here is the grammatically polished version of your sentence."
-                });
-            } else {
-                poraReply = generateDirectDetailedReply(userText, scenario ? scenario.id : 'casual', chatHistory);
-            }
-
-            return {
-                hasErrors: hasErrors,
-                correctedText: correctedText,
-                overallFeedback: hasErrors ? "Grammar mistakes detected! Fix your sentence before continuing." : "Great job! Your sentence is grammatically correct.",
-                suggestions: suggestions,
-                corrections: corrections,
-                poraReply: poraReply,
-                fluencyScore: fluencyScore
-            };
-        }
-
-        function generateDirectDetailedReply(text, scenarioId, chatHistory = []) {
-            const raw = text.trim();
-            const lower = raw.toLowerCase();
-
-            const previousPoraTexts = chatHistory
-                .filter(m => m.sender === 'pora')
-                .map(m => m.text.toLowerCase());
-
-            function isAlreadyUsed(str) {
-                return previousPoraTexts.some(prev => prev.includes(str.toLowerCase().slice(0, 20)));
-            }
-
-            let userWasCorrectedLastTurn = false;
-            if (chatHistory.length >= 2) {
-                const prevUserMsgs = chatHistory.filter(m => m.sender === 'user');
-                if (prevUserMsgs.length >= 2) {
-                    const lastMsg = prevUserMsgs[prevUserMsgs.length - 2];
-                    if (lastMsg && lastMsg.analysis && lastMsg.analysis.hasErrors) {
-                        userWasCorrectedLastTurn = true;
-                    }
-                }
-            }
-
-            const praisePrefix = userWasCorrectedLastTurn 
-                ? "Awesome job fixing that! Your sentence is spot-on now. 👏 " 
-                : "";
-
-            if (/\?/.test(raw) || /^(what|how|why|where|when|who|can you|do you|are you|is it)/i.test(lower)) {
-                if (/difference between|make and do|make or do/i.test(lower)) {
-                    return praisePrefix + `Great question! We usually use 'make' for creating or producing something (like "make a decision" or "make coffee"), and 'do' for actions or tasks (like "do homework" or "do the dishes"). Does that clear it up for you?`;
-                }
-                if (/how (are|was) (you|your day|it going)/i.test(lower)) {
-                    const options = [
-                        praisePrefix + `I'm doing great, thank you for asking! 😊 I always look forward to chatting with you. How has your day been treating you so far?`,
-                        praisePrefix + `Doing wonderful! Ready to help you practice English anytime. What kind of day are you having today?`,
-                        praisePrefix + `I'm doing well, thanks! How is everything going on your end today?`
-                    ];
-                    return options.find(o => !isAlreadyUsed(o)) || options[0];
-                }
-                if (/order coffee|coffee polite/i.test(lower)) {
-                    return praisePrefix + `A very natural way to order coffee is: "Could I please get an iced latte?" or "I'd like a cappuccino, please." What is your favorite coffee drink to order?`;
-                }
-                if (/favorite/i.test(lower)) {
-                    return praisePrefix + `I love talking about favorites! I really enjoy helping people practice English and build confidence. What about you—what's something you really enjoy?`;
-                }
-            }
-
-            if (/^(hi|hello|hey|hey there|good morning|good evening|whats up|sup)\b/i.test(lower)) {
-                const greetings = [
-                    praisePrefix + `Hey there! 👋 It's wonderful to talk with you. What are you up to today?`,
-                    praisePrefix + `Hello! Happy to chat. What's on your mind today?`,
-                    praisePrefix + `Hey! Great to see you. How is your day going so far?`
-                ];
-                return greetings.find(g => !isAlreadyUsed(g)) || greetings[0];
-            }
-
-            if (/park|walk|outside|tree|nature/i.test(lower)) {
-                const parkReplies = [
-                    praisePrefix + `Going to the park sounds like a really nice way to unwind! Did you go for a walk, or just sit back and relax?`,
-                    praisePrefix + `Parks are wonderful for clearing your mind! Do you go to the park often?`,
-                    praisePrefix + `That sounds pleasant! What is your favorite thing to do when you visit the park?`
-                ];
-                return parkReplies.find(r => !isAlreadyUsed(r)) || parkReplies[0];
-            }
-            if (/project|work|office|job|manager|company|boss/i.test(lower)) {
-                return praisePrefix + `That sounds like a significant topic at work! Working on projects or talking with teammates can be exciting. How are you feeling about your workload right now?`;
-            }
-            if (/pizza|italian|food|eat|dinner|lunch|breakfast|cook|recipe|restaurant/i.test(lower)) {
-                return praisePrefix + `Yum, talking about food always makes me hungry! 🍕 That sounds delicious. Do you prefer cooking meals at home or eating out at restaurants?`;
-            }
-            if (/movie|film|cinema|watch|show|series|music|song|listen|guitar|game/i.test(lower)) {
-                return praisePrefix + `That sounds super fun! Leisure time is the best way to recharge. What's your absolute favorite movie, song, or game recently?`;
-            }
-
-            const fallbackReplies = [
-                praisePrefix + `That's really interesting! Expressing your thoughts clearly is a great way to build confidence. Could you tell me a bit more about that?`,
-                praisePrefix + `I appreciate you sharing that! Sentence building becomes natural the more we talk about everyday life. What else is happening with you today?`,
-                praisePrefix + `That makes total sense! I like how clear your message is. What are your plans for the rest of the day?`,
-                praisePrefix + `Thanks for sharing! Conversing like this really helps hone your fluency. What made you think of this today?`
-            ];
-
-            const unusedFallback = fallbackReplies.find(r => !isAlreadyUsed(r));
-            return unusedFallback || fallbackReplies[Math.floor(Math.random() * fallbackReplies.length)];
-        }
-
-function getGeminiEndpoint() {
-            // Points directly to your Cloudflare serverless backend endpoint
-            // (Adjust the path if your worker is hosted at a specific route like /api/chat)
-            return "/api/chat"; 
-        }
-
-        async function analyzeGrammarWithGemini(userText, scenario, chatHistory = []) {
-            const apiUrl = getGeminiEndpoint();
-            
-            const formattedHistory = chatHistory.slice(-6).map(m => ({
-                role: m.sender === 'user' ? 'user' : 'model',
-                parts: [{ text: m.text }]
-            }));
-
-            const systemPromptWithScenario = `${SYSTEM_PROMPT}\n\nCURRENT CONVERSATION SCENARIO: ${scenario.title} (${scenario.persona})\nScenario description: ${scenario.desc}`;
-
-            // This matches the exact payload structure your Cloudflare worker expects via request.json()
-            const payload = {
-                contents: [
-                    ...formattedHistory,
-                    { role: 'user', parts: [{ text: userText }] }
-                ],
-                systemInstruction: {
-                    parts: [{ text: systemPromptWithScenario }]
-                },
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "OBJECT",
-                        properties: {
-                            hasErrors: { type: "BOOLEAN" },
-                            correctedText: { type: "STRING" },
-                            overallFeedback: { type: "STRING" },
-                            suggestions: {
-                                type: "ARRAY",
-                                items: {
-                                    type: "OBJECT",
-                                    properties: {
-                                        type: { type: "STRING" },
-                                        phrase: { type: "STRING" },
-                                        explanation: { type: "STRING" }
-                                    },
-                                    required: ["type", "phrase", "explanation"]
-                                }
-                            },
-                            corrections: {
-                                type: "ARRAY",
-                                items: {
-                                    type: "OBJECT",
-                                    properties: {
-                                        originalFragment: { type: "STRING" },
-                                        correctedFragment: { type: "STRING" },
-                                        ruleExplanation: { type: "STRING" },
-                                        category: { type: "STRING" }
-                                    },
-                                    required: ["originalFragment", "correctedFragment", "ruleExplanation", "category"]
-                                }
-                            },
-                            poraReply: { type: "STRING" },
-                            fluencyScore: { type: "NUMBER" }
-                        },
-                        required: ["hasErrors", "correctedText", "overallFeedback", "suggestions", "corrections", "poraReply", "fluencyScore"]
-                    }
-                }
-            };
-
-            let delays = [1000, 2000, 4000];
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    // Calls your backend worker instead of Google directly
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) {
-                        const errDetails = await response.text();
-                        throw new Error(`API HTTP Error ${response.status}: ${errDetails}`);
-                    }
-
-                    const data = await response.json();
-                    const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (jsonText) {
-                        return JSON.parse(jsonText);
-                    }
-                } catch (err) {
-                    if (attempt < delays.length) {
-                        await new Promise(res => setTimeout(res, delays[attempt]));
-                    } else {
-                        console.warn("API call failed, falling back to local grammar engine:", err);
-                    }
-                }
-            }
-
-            return analyzeGrammarLocally(userText, scenario, chatHistory);
-        }
-        function initApp() {
-            updateEngineUIState();
-            loadSessionsFromStorage();
-            
-            if (sessions.length === 0) {
-                createNewSession(SCENARIOS[0].id);
-            } else {
-                currentSessionId = sessions[0].id;
-            }
-
-            renderScenarioList();
-            renderSessionHistoryList();
-            renderActiveSession();
-            updateDailyTip();
-        }
-
-        function loadSessionsFromStorage() {
-            try {
-                const raw = localStorage.getItem('pora_chat_sessions');
-                if (raw) {
-                    sessions = JSON.parse(raw);
-                }
-            } catch (e) {
-                sessions = [];
-            }
-        }
-
-        function saveSessionsToStorage() {
-            try {
-                localStorage.setItem('pora_chat_sessions', JSON.stringify(sessions));
-            } catch (e) {
-                console.error("Failed to save sessions", e);
-            }
-        }
-
-        function getCurrentSession() {
-            return sessions.find(s => s.id === currentSessionId) || sessions[0];
-        }
-
-        function createNewSession(scenarioId = 'casual') {
-            const scenario = SCENARIOS.find(s => s.id === scenarioId) || SCENARIOS[0];
-            const newSession = {
-                id: 'sess_' + Date.now(),
-                scenarioId: scenario.id,
-                title: scenario.title,
-                createdAt: new Date().toISOString(),
-                messages: [
-                    {
-                        id: 'msg_init',
-                        sender: 'pora',
-                        text: `Hello! I'm Pora, your strict English mentor and conversation buddy. 😊\n\nWe are practicing under **${scenario.title}**. Send me any message in English! If there are any grammar or preposition errors, I will pause to point them out before answering. Let's practice!`,
-                        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                    }
-                ]
-            };
-            sessions.unshift(newSession);
-            currentSessionId = newSession.id;
-            saveSessionsToStorage();
-            return newSession;
-        }
-
-        function startNewSession() {
-            createNewSession(currentScenario.id);
-            renderSessionHistoryList();
-            renderActiveSession();
-        }
-
-        function switchScenario(scenarioId) {
-            const scenario = SCENARIOS.find(s => s.id === scenarioId);
-            if (!scenario) return;
-            currentScenario = scenario;
-            
-            const activeSession = getCurrentSession();
-            if (activeSession && activeSession.messages.length <= 1) {
-                activeSession.scenarioId = scenario.id;
-                activeSession.title = scenario.title;
-                activeSession.messages[0].text = `Hello! I'm Pora. 😊 We are practicing under **${scenario.title}**. Send me a message in English!`;
-            } else {
-                createNewSession(scenario.id);
-            }
-            
-            renderScenarioList();
-            renderSessionHistoryList();
-            renderActiveSession();
-        }
-
-        function renderScenarioList() {
-            const container = document.getElementById('scenario-list');
-            if (!container) return;
-
-            container.innerHTML = SCENARIOS.map(sc => {
-                const isActive = sc.id === currentScenario.id;
-                return `
-                    <button onclick="switchScenario('${sc.id}')" class="w-full text-left px-3 py-2.5 rounded-xl border transition-all flex items-center gap-2.5 ${isActive ? 'bg-pora-50 border-pora-300 text-pora-900 font-bold shadow-sm' : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700 font-medium'}">
-                        <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs ${isActive ? 'bg-pora-600 text-white' : 'bg-slate-100 text-slate-500'}">
-                            <i class="fa-solid ${sc.icon}"></i>
-                        </div>
-                        <span class="text-xs truncate flex-1">${sc.title}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function renderSessionHistoryList() {
-            const container = document.getElementById('recording-history-list');
-            if (!container) return;
-
-            if (sessions.length === 0) {
-                container.innerHTML = `<div class="text-xs text-slate-400 text-center py-6 italic">No chat history yet.</div>`;
-                return;
-            }
-
-            container.innerHTML = sessions.map(s => {
-                const isActive = s.id === currentSessionId;
-                const msgCount = s.messages.length;
-                const timeStr = new Date(s.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' });
-
-                return `
-                    <div onclick="selectSession('${s.id}')" class="group relative flex items-center justify-between p-2.5 rounded-xl border transition-all cursor-pointer ${isActive ? 'bg-pora-50/80 border-pora-200 text-pora-900 font-semibold' : 'bg-white hover:bg-slate-50 border-slate-200/80 text-slate-700'}">
-                        <div class="truncate flex-1 pr-2">
-                            <div class="text-xs truncate">${s.title}</div>
-                            <div class="text-[10px] text-slate-400 font-normal">${timeStr} • ${msgCount} msgs</div>
-                        </div>
-                        <button onclick="event.stopPropagation(); deleteSession('${s.id}')" class="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-red-500 transition-opacity" title="Delete session">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function selectSession(sessionId) {
-            currentSessionId = sessionId;
-            const sess = getCurrentSession();
-            if (sess) {
-                const foundSc = SCENARIOS.find(sc => sc.id === sess.scenarioId);
-                if (foundSc) currentScenario = foundSc;
-            }
-            renderScenarioList();
-            renderSessionHistoryList();
-            renderActiveSession();
-        }
-
-        function deleteSession(sessionId) {
-            sessions = sessions.filter(s => s.id !== sessionId);
-            if (currentSessionId === sessionId) {
-                currentSessionId = sessions.length > 0 ? sessions[0].id : null;
-            }
-            if (!currentSessionId) {
-                createNewSession(SCENARIOS[0].id);
-            }
-            saveSessionsToStorage();
-            renderSessionHistoryList();
-            renderActiveSession();
-        }
 
         function renderActiveSession() {
             const session = getCurrentSession();
@@ -990,7 +499,7 @@ function getGeminiEndpoint() {
             const quickContainer = document.getElementById('quick-prompts');
             if (quickContainer) {
                 quickContainer.innerHTML = currentScenario.starters.map(st => `
-                    <button onclick="useQuickStarter('${st.replace(/'/g, "\\'")}')" class="text-[11px] whitespace-nowrap bg-white hover:bg-pora-50 text-slate-600 hover:text-pora-900 px-3 py-1.5 rounded-full border border-slate-200 transition-all font-medium shrink-0">
+                    <button onclick="useQuickStarter('${st.replace(/'/g, "\\'")}')" class="text-[11px] whitespace-nowrap bg-white hover:bg-pora-50 text-slate-600 hover:text-pora-900 px-3 py-1.5 rounded-full border border-slate-200 transition-all font-medium shrink-0 shadow-2xs">
                         ✨ "${st}"
                     </button>
                 `).join('');
@@ -999,12 +508,16 @@ function getGeminiEndpoint() {
             const chatContainer = document.getElementById('chat-messages');
             chatContainer.innerHTML = '';
 
+            let lastAnalysis = null;
+
             session.messages.forEach(msg => {
                 const isUser = msg.sender === 'user';
                 const bubbleHtml = document.createElement('div');
                 bubbleHtml.className = `flex flex-col ${isUser ? 'items-end' : 'items-start'} space-y-1.5`;
 
                 if (isUser) {
+                    if (msg.analysis) lastAnalysis = msg.analysis;
+
                     bubbleHtml.innerHTML = `
                         <div class="max-w-[85%] sm:max-w-[75%] bg-slate-800 text-white px-4 py-3 rounded-2xl rounded-tr-xs shadow-sm text-xs sm:text-sm leading-relaxed">
                             <p>${escapeHtml(msg.text)}</p>
@@ -1014,59 +527,54 @@ function getGeminiEndpoint() {
                 } else {
                     let analysisContent = '';
                     if (msg.analysis && msg.analysis.corrections && msg.analysis.corrections.length > 0) {
+                        const correctedEscaped = escapeHtml(msg.analysis.correctedText || '').replace(/'/g, "\\'");
+
                         analysisContent = `
-                            <div class="mt-3 bg-red-50/80 border border-red-200 rounded-xl p-3 space-y-2 text-xs text-red-900">
-                                <div class="font-bold flex items-center gap-1.5 text-red-700">
-                                    <i class="fa-solid fa-triangle-exclamation"></i> Sentence Grammar Review
+                            <div class="mt-3 bg-amber-50/90 border border-amber-200 rounded-xl p-3 space-y-2 text-xs text-amber-950">
+                                <div class="font-bold flex items-center justify-between text-amber-800">
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i> Grammar & Phrasing Suggestions</span>
+                                    <span class="bg-amber-100 text-amber-900 text-[10px] px-2 py-0.5 rounded-full font-extrabold uppercase">Tips Below</span>
                                 </div>
                                 <div class="space-y-1.5">
                                     ${msg.analysis.corrections.map(c => `
-                                        <div class="bg-white/80 p-2 rounded-lg border border-red-100">
-                                            <div class="flex items-center justify-between text-[11px]">
-                                                <span class="font-bold text-red-700 line-through">${escapeHtml(c.originalFragment)}</span>
-                                                <span class="font-bold text-emerald-700"><i class="fa-solid fa-arrow-right text-[9px] mx-1"></i> ${escapeHtml(c.correctedFragment)}</span>
+                                        <div class="bg-white p-2.5 rounded-lg border border-amber-100 shadow-2xs space-y-1">
+                                            <div class="flex items-center justify-between text-[11px] flex-wrap gap-1">
+                                                <span class="font-bold text-red-600 line-through bg-red-50 px-1.5 py-0.5 rounded">${escapeHtml(c.originalFragment)}</span>
+                                                <span class="font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded flex items-center gap-1">
+                                                    <i class="fa-solid fa-arrow-right text-[9px]"></i> ${escapeHtml(c.correctedFragment)}
+                                                </span>
                                             </div>
-                                            <p class="text-[11px] text-slate-600 mt-1">${escapeHtml(c.ruleExplanation)}</p>
+                                            <p class="text-[11px] text-slate-600 mt-0.5 leading-snug"><strong class="text-slate-800">${escapeHtml(c.category || 'Rule')}:</strong> ${escapeHtml(c.ruleExplanation)}</p>
                                         </div>
                                     `).join('')}
                                 </div>
+
+                                <div class="pt-1 flex items-center justify-between">
+                                    <button onclick="useCorrectedSentence('${correctedEscaped}')" class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 px-3 rounded-xl shadow-xs transition-all">
+                                        <i class="fa-solid fa-pen-to-square"></i> Practice & Fill Input with Corrected Sentence
+                                    </button>
+                                </div>
                             </div>
                         `;
-                    }
-
-                    let suggestionContent = '';
-                    if (msg.analysis && msg.analysis.suggestions && msg.analysis.suggestions.length > 0) {
-                        suggestionContent = `
-                            <div class="mt-2.5 pt-2 border-t border-pora-100/60 space-y-1">
-                                <span class="text-[10px] font-extrabold uppercase text-pora-700 tracking-wider">Polished Phrasing:</span>
-                                ${msg.analysis.suggestions.map(s => `
-                                    <div class="text-xs bg-white/70 p-2 rounded-lg border border-pora-200/50 text-slate-800">
-                                        <span class="font-semibold text-pora-900">"${escapeHtml(s.phrase)}"</span>
-                                        <p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(s.explanation)}</p>
-                                    </div>
-                                `).join('')}
+                    } else if (msg.analysis && !msg.analysis.hasErrors && msg.analysis.correctedText) {
+                        analysisContent = `
+                            <div class="mt-2 bg-emerald-50/80 border border-emerald-200/60 rounded-xl px-3 py-1.5 text-[11px] text-emerald-800 flex items-center justify-between font-medium">
+                                <span><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Grammar verified — directly addressing your input!</span>
                             </div>
                         `;
                     }
 
                     bubbleHtml.innerHTML = `
-                        <div class="flex items-start gap-2.5 max-w-[90%] sm:max-w-[80%]">
-                            <div class="w-8 h-8 rounded-full bg-pora-600 text-white flex items-center justify-center shrink-0 text-xs font-bold shadow-sm">
-                                P
+                        <div class="flex items-start gap-2.5 max-w-[88%] sm:max-w-[80%]">
+                            <div class="w-7 h-7 rounded-full bg-pora-600 text-white flex items-center justify-center text-xs shrink-0 mt-1 shadow-sm">
+                                <i class="fa-solid fa-robot"></i>
                             </div>
-                            <div class="bg-pora-50/90 border border-pora-200/70 text-slate-800 p-4 rounded-2xl rounded-tl-xs bubble-pora text-xs sm:text-sm leading-relaxed space-y-2">
-                                <p>${formatPoraText(msg.text)}</p>
+                            <div class="bg-pora-50 border border-pora-100/80 text-slate-800 px-4 py-3 rounded-2xl rounded-tl-xs bubble-pora text-xs sm:text-sm leading-relaxed space-y-2">
+                                <p class="whitespace-pre-line">${escapeHtml(msg.text)}</p>
                                 ${analysisContent}
-                                ${suggestionContent}
-                                <div class="flex items-center justify-between pt-1 text-[10px] text-slate-400 border-t border-slate-200/50">
-                                    <span>Pora Mentor</span>
-                                    <button onclick="speakText('${escapeHtml(msg.text).replace(/'/g, "\\'")}')" class="text-pora-600 hover:text-pora-800 font-semibold flex items-center gap-1" title="Listen Out Loud">
-                                        <i class="fa-solid fa-volume-high"></i> Listen
-                                    </button>
-                                </div>
                             </div>
                         </div>
-                        <span class="text-[10px] text-slate-400 px-1 ml-10">${msg.timestamp}</span>
+                        <span class="text-[10px] text-slate-400 px-1 pl-9">${msg.timestamp}</span>
                     `;
                 }
 
@@ -1074,182 +582,95 @@ function getGeminiEndpoint() {
             });
 
             chatContainer.scrollTop = chatContainer.scrollHeight;
-            updateHeaderAndStats();
+            updateStatsAndSuggestions(session, lastAnalysis);
         }
 
-        async function handleUserSubmit(e) {
-            if (e) e.preventDefault();
-            if (isProcessing) return;
-
-            const textarea = document.getElementById('user-input');
-            const text = textarea.value.trim();
-            if (!text) return;
-
-            const session = getCurrentSession();
-            const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-            const userMsg = {
-                id: 'msg_' + Date.now(),
-                sender: 'user',
-                text: text,
-                timestamp: timeNow
-            };
-            session.messages.push(userMsg);
-            textarea.value = '';
-            handleInputChange(textarea);
-
-            renderActiveSession();
-            setTyping(true);
-
-            try {
-                const analysis = await analyzeGrammarWithGemini(text, currentScenario, session.messages);
-                
-                userMsg.analysis = analysis;
-
-                const poraMsg = {
-                    id: 'msg_' + (Date.now() + 1),
-                    sender: 'pora',
-                    text: analysis.poraReply,
-                    analysis: analysis,
-                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                };
-                session.messages.push(poraMsg);
-
-                saveSessionsToStorage();
-                renderActiveSession();
-
-                const ttsCheckbox = document.getElementById('toggle-tts');
-                if (ttsCheckbox && ttsCheckbox.checked) {
-                    speakText(analysis.poraReply);
-                }
-
-                updateSuggestionsPanel(analysis);
-
-            } catch (err) {
-                console.error("Error processing message:", err);
-            } finally {
-                setTyping(false);
+        function useCorrectedSentence(text) {
+            const inputEl = document.getElementById('user-input');
+            if (inputEl) {
+                inputEl.value = text;
+                handleInputChange(inputEl);
+                inputEl.focus();
             }
-        }
-
-        function setTyping(state) {
-            isProcessing = state;
-            const indicator = document.getElementById('typing-indicator');
-            const btnSend = document.getElementById('btn-send');
-            if (indicator) indicator.classList.toggle('hidden', !state);
-            if (btnSend) btnSend.disabled = state;
         }
 
         function useQuickStarter(text) {
-            const textarea = document.getElementById('user-input');
-            if (textarea) {
-                textarea.value = text;
-                handleInputChange(textarea);
-                textarea.focus();
+            const inputEl = document.getElementById('user-input');
+            if (inputEl) {
+                inputEl.value = text;
+                handleInputChange(inputEl);
+                inputEl.focus();
             }
         }
 
-        function updateHeaderAndStats() {
-            const session = getCurrentSession();
-            if (!session) return;
-
-            const userMsgs = session.messages.filter(m => m.sender === 'user');
-            const totalCount = userMsgs.length;
-
-            let totalScore = 100;
-            if (totalCount > 0) {
-                const scores = userMsgs.map(m => m.analysis ? m.analysis.fluencyScore : 100);
-                totalScore = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-            }
-
-            document.getElementById('header-accuracy').innerText = totalScore + '%';
-            document.getElementById('header-count').innerText = session.messages.length + ' msgs';
-            
-            const scoreBar = document.getElementById('stat-score-bar');
-            const scoreText = document.getElementById('stat-score');
-            const feedbackText = document.getElementById('stat-score-feedback');
-
-            if (scoreBar) scoreBar.style.width = totalScore + '%';
-            if (scoreText) scoreText.innerText = totalScore;
-            
-            if (feedbackText) {
-                if (totalScore >= 90) {
-                    feedbackText.className = "text-[11px] text-emerald-700 font-semibold mt-2";
-                    feedbackText.innerText = "Super natural & fluent phrasing!";
-                } else if (totalScore >= 70) {
-                    feedbackText.className = "text-[11px] text-amber-700 font-semibold mt-2";
-                    feedbackText.innerText = "Good progress! Keep refining small errors.";
-                } else {
-                    feedbackText.className = "text-[11px] text-red-700 font-semibold mt-2";
-                    feedbackText.innerText = "Focus on prepositions and sentence structure.";
-                }
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleUserSubmit(e);
             }
         }
 
-        function updateSuggestionsPanel(analysis) {
-            const container = document.getElementById('recent-suggestions-list');
-            if (!container || !analysis.suggestions || analysis.suggestions.length === 0) return;
-
-            container.innerHTML = analysis.suggestions.map(s => `
-                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
-                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-pora-100 text-pora-900 inline-block mb-1">${escapeHtml(s.type)}</span>
-                    <p class="font-bold text-slate-800 text-xs">"${escapeHtml(s.phrase)}"</p>
-                    <p class="text-[10px] text-slate-500 mt-1">${escapeHtml(s.explanation)}</p>
-                </div>
-            `).join('');
+        function handleInputChange(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+            const charCount = document.getElementById('char-count');
+            if (charCount) charCount.innerText = `${el.value.length} chars`;
         }
 
-        function updateDailyTip() {
-            const tipElem = document.getElementById('daily-tip');
-            if (tipElem) {
-                const randomTip = TIPS[Math.floor(Math.random() * TIPS.length)];
-                tipElem.innerHTML = randomTip;
+        function setLoadingState(loading) {
+            const indicator = document.getElementById('typing-indicator');
+            const sendBtn = document.getElementById('btn-send');
+            if (indicator) {
+                if (loading) indicator.classList.remove('hidden');
+                else indicator.classList.add('hidden');
             }
+            if (sendBtn) sendBtn.disabled = loading;
         }
 
         function toggleVoiceInput() {
+            const micBtn = document.getElementById('btn-mic');
+            
             if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-                alertModal("Speech-to-Text is not supported by your browser. Try Google Chrome.");
+                alert("Speech recognition is not supported in this browser.");
                 return;
             }
 
-            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const btnMic = document.getElementById('btn-mic');
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
             if (isRecordingVoice) {
                 if (recognition) recognition.stop();
                 isRecordingVoice = false;
-                if (btnMic) btnMic.className = "p-2 text-slate-400 hover:text-pora-600 rounded-xl hover:bg-slate-100 transition-colors";
+                if (micBtn) micBtn.classList.remove('text-red-500', 'animate-pulse');
                 return;
             }
 
-            recognition = new SpeechRec();
+            recognition = new SpeechRecognition();
             recognition.continuous = false;
             recognition.interimResults = false;
             recognition.lang = 'en-US';
 
             recognition.onstart = () => {
                 isRecordingVoice = true;
-                if (btnMic) btnMic.className = "p-2 text-red-600 animate-pulse bg-red-50 rounded-xl transition-colors";
+                if (micBtn) micBtn.classList.add('text-red-500', 'animate-pulse');
             };
 
-            recognition.onresult = (event) => {
-                const transcript = event.results[0][0].transcript;
-                const textarea = document.getElementById('user-input');
-                if (textarea) {
-                    textarea.value = (textarea.value + " " + transcript).trim();
-                    handleInputChange(textarea);
+            recognition.onresult = (e) => {
+                const transcript = e.results[0][0].transcript;
+                const inputEl = document.getElementById('user-input');
+                if (inputEl) {
+                    inputEl.value = transcript;
+                    handleInputChange(inputEl);
                 }
             };
 
             recognition.onerror = () => {
                 isRecordingVoice = false;
-                if (btnMic) btnMic.className = "p-2 text-slate-400 hover:text-pora-600 rounded-xl hover:bg-slate-100 transition-colors";
+                if (micBtn) micBtn.classList.remove('text-red-500', 'animate-pulse');
             };
 
             recognition.onend = () => {
                 isRecordingVoice = false;
-                if (btnMic) btnMic.className = "p-2 text-slate-400 hover:text-pora-600 rounded-xl hover:bg-slate-100 transition-colors";
+                if (micBtn) micBtn.classList.remove('text-red-500', 'animate-pulse');
             };
 
             recognition.start();
@@ -1258,47 +679,23 @@ function getGeminiEndpoint() {
         function speakText(text) {
             if (!('speechSynthesis' in window)) return;
             window.speechSynthesis.cancel();
-            const cleanText = text.replace(/[*_#~]/g, '');
-            const utterance = new SpeechSynthesisUtterance(cleanText);
+            const cleanedText = text.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
+            const utterance = new SpeechSynthesisUtterance(cleanedText);
             utterance.lang = 'en-US';
-            utterance.rate = 0.95;
             window.speechSynthesis.speak(utterance);
         }
 
-        function exportCurrentSession() {
-            const session = getCurrentSession();
-            if (!session || session.messages.length === 0) return;
-
-            let transcript = `PORA ENGLISH MENTOR - CHAT TRANSCRIPT\nTopic: ${session.title}\nDate: ${new Date(session.createdAt).toLocaleString()}\n==========================================\n\n`;
-
-            session.messages.forEach(m => {
-                const sender = m.sender === 'user' ? 'YOU' : 'PORA';
-                transcript += `[${m.timestamp}] ${sender}:\n${m.text}\n`;
-                if (m.analysis && m.analysis.corrections && m.analysis.corrections.length > 0) {
-                    transcript += `  Grammar Review:\n`;
-                    m.analysis.corrections.forEach(c => {
-                        transcript += `   - Error: "${c.originalFragment}" -> Fix: "${c.correctedFragment}" (${c.ruleExplanation})\n`;
-                    });
-                }
-                transcript += `------------------------------------------\n`;
-            });
-
-            const blob = new Blob([transcript], { type: 'text/plain' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Pora_Transcript_${session.scenarioId}_${Date.now()}.txt`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        function downloadTranscriptTXT() {
-            exportCurrentSession();
+        function updateDailyTip() {
+            const tipEl = document.getElementById('daily-tip');
+            if (tipEl) {
+                const randomTip = TIPS[Math.floor(Math.random() * TIPS.length)];
+                tipEl.innerText = randomTip;
+            }
         }
 
         function openApiKeyModal() {
-            const inputKey = document.getElementById('input-api-key');
-            if (inputKey) inputKey.value = storedApiKey;
+            const input = document.getElementById('input-api-key');
+            if (input) input.value = storedApiKey;
             document.getElementById('api-modal').classList.remove('hidden');
         }
 
@@ -1307,21 +704,20 @@ function getGeminiEndpoint() {
         }
 
         function saveApiKey() {
-            const inputKey = document.getElementById('input-api-key').value.trim();
-            storedApiKey = inputKey;
-            if (inputKey) {
-                localStorage.setItem('pora_gemini_api_key', inputKey);
-            } else {
-                localStorage.removeItem('pora_gemini_api_key');
+            const input = document.getElementById('input-api-key');
+            if (input) {
+                storedApiKey = input.value.trim();
+                localStorage.setItem('pora_gemini_api_key', storedApiKey);
+                updateEngineUIState();
             }
-            updateEngineUIState();
             closeApiKeyModal();
         }
 
         function clearSavedApiKey() {
             storedApiKey = '';
             localStorage.removeItem('pora_gemini_api_key');
-            document.getElementById('input-api-key').value = '';
+            const input = document.getElementById('input-api-key');
+            if (input) input.value = '';
             updateEngineUIState();
             closeApiKeyModal();
         }
@@ -1337,38 +733,36 @@ function getGeminiEndpoint() {
         function confirmClearLogs() {
             sessions = [];
             localStorage.removeItem('pora_chat_sessions');
-            createNewSession(currentScenario.id);
+            createNewSession(SCENARIOS[0].id);
+            renderScenarioList();
             renderSessionHistoryList();
             renderActiveSession();
             closeConfirmModal();
         }
 
+        function exportCurrentSession() {
+            const session = getCurrentSession();
+            if (!session) return;
+            let log = `PORA Chat Transcript - ${session.title}\nDate: ${new Date(session.createdAt).toLocaleString()}\n\n`;
+            session.messages.forEach(m => {
+                log += `[${m.timestamp}] ${m.sender.toUpperCase()}: ${m.text}\n`;
+            });
+            const blob = new Blob([log], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Pora_Chat_${session.id}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadTranscriptTXT() {
+            exportCurrentSession();
+        }
+
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
-            sidebar.classList.toggle('-translate-x-full');
-        }
-
-        function handleKeyDown(e) {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleUserSubmit();
-            }
-        }
-
-        function handleInputChange(textarea) {
-            textarea.style.height = 'auto';
-            textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px';
-            
-            const charCount = document.getElementById('char-count');
-            if (charCount) charCount.innerText = textarea.value.length + ' chars';
-        }
-
-        function formatPoraText(text) {
-            let formatted = escapeHtml(text);
-            formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
-            formatted = formatted.replace(/\n/g, '<br>');
-            return formatted;
+            if (sidebar) sidebar.classList.toggle('-translate-x-full');
         }
 
         function escapeHtml(str) {
@@ -1381,14 +775,346 @@ function getGeminiEndpoint() {
                 .replace(/'/g, "&#039;");
         }
 
-        function alertModal(msg) {
-            const div = document.createElement('div');
-            div.className = "fixed top-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 animate-bounce";
-            div.innerHTML = `<i class="fa-solid fa-circle-info text-amber-400"></i> ${escapeHtml(msg)}`;
-            document.body.appendChild(div);
-            setTimeout(() => div.remove(), 4000);
+        function updateStatsAndSuggestions(session, lastAnalysis) {
+            const headerAccuracy = document.getElementById('header-accuracy');
+            const headerCount = document.getElementById('header-count');
+            const statScore = document.getElementById('stat-score');
+            const statScoreBar = document.getElementById('stat-score-bar');
+            const statScoreFeedback = document.getElementById('stat-score-feedback');
+            const suggestionsList = document.getElementById('recent-suggestions-list');
+
+            if (headerCount) {
+                headerCount.innerText = `${session ? session.messages.length : 0} msgs`;
+            }
+
+            let score = 100;
+            if (lastAnalysis && typeof lastAnalysis.fluencyScore === 'number') {
+                score = lastAnalysis.fluencyScore;
+            } else if (session) {
+                const analyzedMsgs = session.messages.filter(m => m.analysis && typeof m.analysis.fluencyScore === 'number');
+                if (analyzedMsgs.length > 0) {
+                    const sum = analyzedMsgs.reduce((acc, m) => acc + m.analysis.fluencyScore, 0);
+                    score = Math.round(sum / analyzedMsgs.length);
+                }
+            }
+
+            if (statScore) statScore.innerText = score;
+            if (headerAccuracy) headerAccuracy.innerText = `${score}%`;
+            if (statScoreBar) statScoreBar.style.width = `${score}%`;
+
+            if (statScoreFeedback) {
+                if (score >= 90) {
+                    statScoreFeedback.innerText = "Super natural & fluent phrasing!";
+                    statScoreFeedback.className = "text-[11px] text-pora-700 font-semibold mt-2";
+                } else if (score >= 70) {
+                    statScoreFeedback.innerText = "Good effort! Minor corrections recommended.";
+                    statScoreFeedback.className = "text-[11px] text-amber-600 font-semibold mt-2";
+                } else {
+                    statScoreFeedback.innerText = "Keep practicing! Review suggestions below.";
+                    statScoreFeedback.className = "text-[11px] text-red-500 font-semibold mt-2";
+                }
+            }
+
+            if (suggestionsList) {
+                let suggestions = [];
+                if (lastAnalysis && lastAnalysis.suggestions && lastAnalysis.suggestions.length > 0) {
+                    suggestions = lastAnalysis.suggestions;
+                } else if (session) {
+                    const lastWithSuggs = [...session.messages].reverse().find(m => m.analysis && m.analysis.suggestions && m.analysis.suggestions.length > 0);
+                    if (lastWithSuggs) {
+                        suggestions = lastWithSuggs.analysis.suggestions;
+                    }
+                }
+
+                if (suggestions.length === 0) {
+                    suggestionsList.innerHTML = `<div class="text-slate-400 text-center py-6 italic">Chat with Pora to see sentence construction ideas here!</div>`;
+                } else {
+                    suggestionsList.innerHTML = suggestions.map(s => `
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 bg-pora-100 text-pora-800 rounded">${escapeHtml(s.type || 'Suggestion')}</span>
+                            </div>
+                            <p class="text-xs font-bold text-slate-800">"${escapeHtml(s.phrase)}"</p>
+                            <p class="text-[11px] text-slate-500 leading-snug">${escapeHtml(s.explanation)}</p>
+                        </div>
+                    `).join('');
+                }
+            }
         }
 
+        async function handleUserSubmit(e) {
+            if (e) e.preventDefault();
+            if (isProcessing) return;
+
+            const inputEl = document.getElementById('user-input');
+            if (!inputEl) return;
+
+            const text = inputEl.value.trim();
+            if (!text) return;
+
+            const session = getCurrentSession();
+            if (!session) return;
+
+            isProcessing = true;
+
+            const userTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const userMsg = {
+                id: 'msg_' + Date.now(),
+                sender: 'user',
+                text: text,
+                timestamp: userTimestamp
+            };
+
+            session.messages.push(userMsg);
+
+            inputEl.value = '';
+            handleInputChange(inputEl);
+            renderActiveSession();
+            setLoadingState(true);
+
+            try {
+                const analysis = await analyzeGrammarWithGemini(text, currentScenario, session.messages);
+                userMsg.analysis = analysis;
+
+                const poraTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const poraMsg = {
+                    id: 'msg_' + (Date.now() + 1),
+                    sender: 'pora',
+                    text: analysis.poraReply || `Thanks for saying: "${text}".`,
+                    analysis: analysis,
+                    timestamp: poraTimestamp
+                };
+
+                session.messages.push(poraMsg);
+                saveSessionsToStorage();
+
+                const ttsToggle = document.getElementById('toggle-tts');
+                if (ttsToggle && ttsToggle.checked && analysis.poraReply) {
+                    speakText(analysis.poraReply);
+                }
+            } catch (err) {
+                console.warn("API Error processing user message:", err.message);
+                const errorMsg = {
+                    id: 'msg_err_' + Date.now(),
+                    sender: 'pora',
+                    text: `⚠️ **Gemini API Error:** ${err.message || 'Unable to connect to Gemini API.'}\n\nPlease check your key in **Gemini API Settings** at the top.`,
+                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+                session.messages.push(errorMsg);
+                saveSessionsToStorage();
+            } finally {
+                isProcessing = false;
+                setLoadingState(false);
+                renderActiveSession();
+            }
+        }
+
+        // --- SESSION & STATE MANAGEMENT ---
+
+        function initApp() {
+            updateEngineUIState();
+            updateDailyTip();
+            
+            const saved = localStorage.getItem('pora_chat_sessions');
+            if (saved) {
+                try {
+                    sessions = JSON.parse(saved);
+                } catch (e) {
+                    sessions = [];
+                }
+            }
+
+            if (!sessions || sessions.length === 0) {
+                createNewSession(SCENARIOS[0].id);
+            } else {
+                currentSessionId = sessions[0].id;
+                const foundScenario = SCENARIOS.find(s => s.id === sessions[0].scenarioId);
+                if (foundScenario) currentScenario = foundScenario;
+            }
+
+            renderScenarioList();
+            renderSessionHistoryList();
+            renderActiveSession();
+        }
+
+        function getCurrentSession() {
+            if (!currentSessionId) return null;
+            return sessions.find(s => s.id === currentSessionId) || null;
+        }
+
+        function createNewSession(scenarioId) {
+            const sc = SCENARIOS.find(s => s.id === scenarioId) || SCENARIOS[0];
+            currentScenario = sc;
+            const newSession = {
+                id: 'sess_' + Date.now(),
+                scenarioId: sc.id,
+                title: sc.title,
+                createdAt: new Date().toISOString(),
+                messages: [
+                    {
+                        id: 'msg_init_' + Date.now(),
+                        sender: 'pora',
+                        text: `Hi there! 👋 Welcome to **${sc.title}**. I'm Pora, your AI English mentor and conversation buddy.\n\n${sc.desc}\n\nFeel free to say anything related to this topic in English! How can I help you today?`,
+                        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    }
+                ]
+            };
+            sessions.unshift(newSession);
+            currentSessionId = newSession.id;
+            saveSessionsToStorage();
+            renderScenarioList();
+            renderSessionHistoryList();
+            renderActiveSession();
+            return newSession;
+        }
+
+        function startNewSession() {
+            createNewSession(currentScenario ? currentScenario.id : SCENARIOS[0].id);
+        }
+
+        function switchScenario(scenarioId) {
+            createNewSession(scenarioId);
+        }
+
+        function loadSession(sessionId) {
+            const sess = sessions.find(s => s.id === sessionId);
+            if (sess) {
+                currentSessionId = sess.id;
+                const sc = SCENARIOS.find(s => s.id === sess.scenarioId);
+                if (sc) currentScenario = sc;
+                renderScenarioList();
+                renderSessionHistoryList();
+                renderActiveSession();
+            }
+        }
+
+        function deleteSession(sessionId, e) {
+            if (e) e.stopPropagation();
+            sessions = sessions.filter(s => s.id !== sessionId);
+            saveSessionsToStorage();
+            if (currentSessionId === sessionId) {
+                if (sessions.length > 0) {
+                    loadSession(sessions[0].id);
+                } else {
+                    createNewSession(SCENARIOS[0].id);
+                }
+            } else {
+                renderSessionHistoryList();
+            }
+        }
+
+        function renderScenarioList() {
+            const container = document.getElementById('scenario-list');
+            if (!container) return;
+            container.innerHTML = SCENARIOS.map(sc => {
+                const isActive = currentScenario && currentScenario.id === sc.id;
+                return `
+                    <button onclick="switchScenario('${sc.id}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${isActive ? 'bg-pora-50 text-pora-900 border border-pora-200' : 'text-slate-600 hover:bg-slate-100'}">
+                        <div class="flex items-center gap-2.5 truncate">
+                            <i class="fa-solid ${sc.icon} ${isActive ? 'text-pora-600' : 'text-slate-400'} text-xs"></i>
+                            <span class="truncate">${escapeHtml(sc.title)}</span>
+                        </div>
+                        ${isActive ? '<i class="fa-solid fa-chevron-right text-[10px] text-pora-600"></i>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderSessionHistoryList() {
+            const container = document.getElementById('recording-history-list');
+            if (!container) return;
+            if (!sessions || sessions.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 italic">No previous chats yet.</p>`;
+                return;
+            }
+            container.innerHTML = sessions.map(sess => {
+                const isActive = sess.id === currentSessionId;
+                const msgCount = sess.messages ? sess.messages.length : 0;
+                const dateStr = new Date(sess.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' });
+                return `
+                    <div onclick="loadSession('${sess.id}')" class="group relative flex items-center justify-between p-2 rounded-xl border text-xs cursor-pointer transition-all ${isActive ? 'bg-slate-800 text-white border-slate-800 shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}">
+                        <div class="flex flex-col min-w-0 pr-6">
+                            <span class="font-bold truncate">${escapeHtml(sess.title || 'Conversation')}</span>
+                            <span class="text-[10px] ${isActive ? 'text-slate-300' : 'text-slate-400'}">${dateStr} • ${msgCount} msgs</span>
+                        </div>
+                        <button onclick="deleteSession('${sess.id}', event)" class="absolute right-2 text-slate-400 hover:text-red-500 p-1 rounded transition-colors" title="Delete session">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveSessionsToStorage() {
+            try {
+                localStorage.setItem('pora_chat_sessions', JSON.stringify(sessions));
+            } catch (e) {
+                console.error("Failed to save sessions to localStorage", e);
+            }
+        }
+
+        // --- GRAMMAR ENGINE & GEMINI INTEGRATION ---
+
+        async function analyzeGrammarWithGemini(text, scenario, messages) {
+            const keyToUse = storedApiKey.trim() || API_KEY.trim();
+
+            // Models to attempt in sequence for maximum reliability
+            const models = [
+                'gemini-3-flash-preview',
+                'gemini-2.5-flash',
+                'gemini-2.0-flash'
+            ];
+
+            let lastErrorMsg = null;
+
+            for (const model of models) {
+                try {
+                    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${keyToUse}`;
+                    
+                    const formattedHistory = messages.slice(-6).map(m => `${m.sender.toUpperCase()}: ${m.text}`).join('\n');
+                    const fullPrompt = `${SYSTEM_PROMPT}
+
+ACTIVE TOPIC SCENARIO: ${scenario.title} (${scenario.persona})
+SCENARIO DESCRIPTION: ${scenario.desc}
+
+RECENT CONVERSATION HISTORY:
+${formattedHistory}
+
+USER'S LATEST MESSAGE: "${text}"
+
+Instructions: Read the user's latest message carefully: "${text}". Your response in "poraReply" MUST start by explicitly addressing and answering this exact input naturally and dynamically. Return ONLY valid JSON matching the schema.`;
+
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [{ text: fullPrompt }]
+                            }],
+                            generationConfig: { responseMimeType: "application/json" }
+                        })
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (rawJson) {
+                            return JSON.parse(rawJson);
+                        }
+                    } else {
+                        const errData = await response.json().catch(() => ({}));
+                        lastErrorMsg = errData.error?.message || `API HTTP status ${response.status}`;
+                    }
+                } catch (err) {
+                    console.warn(`Gemini API call with ${model} failed, trying next model...`, err);
+                    lastErrorMsg = err.message || "Network error";
+                }
+            }
+
+            throw new Error(lastErrorMsg || "Failed to fetch response from Gemini API.");
+        }
+
+        // Initialize App on Window Load
         window.onload = function() {
             initApp();
         };
