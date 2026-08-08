@@ -779,7 +779,7 @@ async function checkLessonCompleted() {
     }
 }
 
-async function saveLessonScore(score) {
+async function saveLessonScore(score, lessonName = "pronoun") {
     if (!user || !user.id) {
         console.log("No logged-in user. Score will only be saved locally.");
         return;
@@ -795,7 +795,8 @@ async function saveLessonScore(score) {
                 },
                 body: JSON.stringify({
                     user_id: user.id,
-                    lesson_name: "pronoun",
+                    account_name: user.account_name,
+                    lesson_name: lessonName,
                     score: Number(score)
                 })
             }
@@ -1005,7 +1006,7 @@ function updateDragScore() {
     saveProgress();
 
     // Save current score to the server
-    saveLessonScore(dragScore);
+    saveLessonScore(dragScore, "pronoun-drag");
 }
 
         function resetDragDrop() {
@@ -1113,7 +1114,7 @@ function updateDragScore() {
             showQuestion();
         }
 
-        function finishQuiz() {
+        async function finishQuiz() {
             const container = document.getElementById('quizContainer');
             const percentage = Math.round((quizScore / quizQuestions.length) * 100);
             
@@ -1144,7 +1145,7 @@ function updateDragScore() {
             saveProgress();
 
 // Save quiz score to Supabase
-saveLessonScore(quizScore);
+await saveLessonScore(quizScore);
 
 clearFeedback();
         }
