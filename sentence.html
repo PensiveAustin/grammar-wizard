@@ -3,596 +3,959 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pora The Grammar Wizard - Interactive Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Supabase JS Client CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <title>Complete Guide to Types of Sentences</title>
     <style>
-        .dropdown:hover .dropdown-menu {
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .home-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #ff6b6b;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .home-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,107,107,0.4);
+        }
+
+        h1 {
+            color: #4a5568;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1.2em;
+        }
+
+        .nav-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .nav-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .nav-item.active {
+            background: #4299e1;
+            color: white;
+        }
+
+        .nav-item h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .content-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
             display: block;
         }
-        .wizard-gradient {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+        .example-box {
+            background: #f7fafc;
+            border-left: 4px solid #4299e1;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
         }
-        .card-hover {
+
+        .activity-section {
+            background: #e6fffa;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            border: 2px solid #38b2ac;
+        }
+
+        .quiz-question {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .quiz-option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
             transition: all 0.3s ease;
         }
-        .card-hover:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+        .quiz-option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .quiz-option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .quiz-option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .btn {
+            background: #4299e1;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .score-display {
+            background: #4299e1;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .definition {
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .sentence-type {
+            display: inline-block;
+            background: #4299e1;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .nav-menu {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen wizard-gradient">
-    <!-- Header -->
-    <header class="bg-white/15 backdrop-blur-md border-b border-white/20">
-        <div class="container mx-auto px-6 py-4">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                    <div class="text-4xl">🧙‍♂️</div>
-                    <div>
-                        <h1 class="text-2xl font-bold text-white">Pora The Grammar Wizard</h1>
-                        <p class="text-white/80 text-sm">Master the Magic of Grammar</p>
+<body>
+    <a href="home.html" class="home-btn">🏠 Home</a>
+    
+    <div class="container">
+        <div class="header">
+            <h1>📚 Complete Guide to Types of Sentences</h1>
+            <p class="subtitle">Master all four types of sentences with interactive lessons and activities</p>
+        </div>
+
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="showSection('overview')">
+                <h3>📖 Overview</h3>
+                <p>Introduction to sentence types</p>
+            </div>
+            <div class="nav-item" onclick="showSection('declarative')">
+                <h3>📝 Declarative</h3>
+                <p>Statements and facts</p>
+            </div>
+            <div class="nav-item" onclick="showSection('interrogative')">
+                <h3>❓ Interrogative</h3>
+                <p>Questions and inquiries</p>
+            </div>
+            <div class="nav-item" onclick="showSection('imperative')">
+                <h3>⚡ Imperative</h3>
+                <p>Commands and requests</p>
+            </div>
+            <div class="nav-item" onclick="showSection('exclamatory')">
+                <h3>❗ Exclamatory</h3>
+                <p>Strong emotions</p>
+            </div>
+            <div class="nav-item" onclick="showSection('simple')">
+                <h3>🔗 Simple</h3>
+                <p>One independent clause</p>
+            </div>
+            <div class="nav-item" onclick="showSection('compound')">
+                <h3>🔗🔗 Compound</h3>
+                <p>Two independent clauses</p>
+            </div>
+            <div class="nav-item" onclick="showSection('complex')">
+                <h3>🔗➕ Complex</h3>
+                <p>Independent + dependent</p>
+            </div>
+            <div class="nav-item" onclick="showSection('compound-complex')">
+                <h3>🔗🔗➕ Compound-Complex</h3>
+                <p>Multiple clauses combined</p>
+            </div>
+            <div class="nav-item" onclick="showSection('activity')">
+                <h3>🎯 Interactive Quiz</h3>
+                <p>Test your knowledge</p>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <!-- Overview Section -->
+            <div id="overview" class="section active">
+                <h2>📖 Understanding Types of Sentences</h2>
+                <p>Sentences can be classified in TWO different ways: by their <strong>purpose</strong> (what they do) and by their <strong>structure</strong> (how they're built).</p>
+                
+                <div class="definition">
+                    <h3>📋 Classification by Purpose (What the sentence does):</h3>
+                    <div class="sentence-type">Declarative</div>
+                    <div class="sentence-type">Interrogative</div>
+                    <div class="sentence-type">Imperative</div>
+                    <div class="sentence-type">Exclamatory</div>
+                </div>
+
+                <div class="definition">
+                    <h3>🏗️ Classification by Structure (How the sentence is built):</h3>
+                    <div class="sentence-type">Simple</div>
+                    <div class="sentence-type">Compound</div>
+                    <div class="sentence-type">Complex</div>
+                    <div class="sentence-type">Compound-Complex</div>
+                </div>
+
+                <div class="example-box">
+                    <h4>Quick Examples by Purpose:</h4>
+                    <p><strong>Declarative:</strong> The sun rises in the east.</p>
+                    <p><strong>Interrogative:</strong> What time is it?</p>
+                    <p><strong>Imperative:</strong> Please close the door.</p>
+                    <p><strong>Exclamatory:</strong> What a beautiful day!</p>
+                </div>
+
+                <div class="example-box">
+                    <h4>Quick Examples by Structure:</h4>
+                    <p><strong>Simple:</strong> The dog barked.</p>
+                    <p><strong>Compound:</strong> The dog barked, and the cat ran away.</p>
+                    <p><strong>Complex:</strong> When the dog barked, the cat ran away.</p>
+                    <p><strong>Compound-Complex:</strong> When the dog barked, the cat ran away, but the bird stayed calm.</p>
+                </div>
+
+                <p>Click on any topic above to explore each type in detail with examples and practice exercises!</p>
+            </div>
+
+            <!-- Declarative Section -->
+            <div id="declarative" class="section">
+                <h2>📝 Declarative Sentences</h2>
+                
+                <div class="definition">
+                    <h3>Definition:</h3>
+                    <p>Declarative sentences make statements or express facts, opinions, or ideas. They end with a period (.).</p>
+                </div>
+
+                <h3>Characteristics:</h3>
+                <ul style="margin: 15px 0; padding-left: 30px;">
+                    <li>State facts or opinions</li>
+                    <li>End with a period</li>
+                    <li>Most common type of sentence</li>
+                    <li>Can be positive or negative</li>
+                </ul>
+
+                <div class="example-box">
+                    <h4>Examples:</h4>
+                    <p>✓ The Earth revolves around the Sun.</p>
+                    <p>✓ I enjoy reading mystery novels.</p>
+                    <p>✓ The meeting starts at 3 PM.</p>
+                    <p>✓ She doesn't like spicy food.</p>
+                    <p>✓ Technology has changed our lives significantly.</p>
+                </div>
+
+                <div class="activity-section">
+                    <h4>🎯 Quick Practice</h4>
+                    <p>Identify which of these are declarative sentences:</p>
+                    <div id="declarative-practice">
+                        <div class="quiz-question">
+                            <p><strong>1.</strong> "The library closes at 8 PM."</p>
+                            <button class="btn" onclick="checkDeclarative(1, true)">Declarative</button>
+                            <button class="btn" onclick="checkDeclarative(1, false)">Not Declarative</button>
+                            <div id="result1"></div>
+                        </div>
+                        <div class="quiz-question">
+                            <p><strong>2.</strong> "Are you coming to the party?"</p>
+                            <button class="btn" onclick="checkDeclarative(2, false)">Declarative</button>
+                            <button class="btn" onclick="checkDeclarative(2, true)">Not Declarative</button>
+                            <div id="result2"></div>
+                        </div>
                     </div>
                 </div>
-                <div class="flex items-center space-x-4">
-                    <a href="pora.html" class="flex items-center space-x-2 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white text-sm font-medium px-4 py-2 rounded-full transition-all duration-200 hover:shadow-lg hover:shadow-purple-900/20">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2L14.09 8.26L20.5 9.27L15.75 13.62L17.18 20L12 16.6L6.82 20L8.25 13.62L3.5 9.27L9.91 8.26L12 2Z" fill="currentColor"/>
-                        </svg>
-                        <span>Talk to Pora</span>
-                    </a>
-                    <div class="text-3xl">✨</div>
-                </div>
             </div>
-        </div>
-    </header>
 
-    <!-- Navigation Menu -->
-    <nav class="bg-white/5 backdrop-blur-sm border-b border-white/10 relative z-40">
-        <div class="container mx-auto px-6">
-            <div class="flex items-center justify-center space-x-6 py-4">
-                <!-- Grammar Dropdown -->
-                <div class="dropdown relative">
-                    <button class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                        <span class="font-medium">📚 Grammar</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
-                    </button>
-                    <div class="dropdown-menu absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 hidden z-50">
-                        <a href="noun.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-t-lg">
-                            <span class="mr-2">🏷️</span>Noun
-                        </a>
-                        <a href="pronoun.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">👤</span>Pronoun
-                        </a>
-                        <a href="verb.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">⚡</span>Verb
-                        </a>
-                        <a href="adjective.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">🌟</span>Adjective
-                        </a>
-                        <a href="adverb.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">🎯</span>Adverb
-                        </a>
-                        <a href="conjunction.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">🔗</span>Conjunction
-                        </a>
-                        <a href="preposition.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">📍</span>Preposition
-                        </a>
-                        <a href="interjection.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-b-lg">
-                            <span class="mr-2">❗</span>Interjection
-                        </a>
+            <!-- Interrogative Section -->
+            <div id="interrogative" class="section">
+                <h2>❓ Interrogative Sentences</h2>
+                
+                <div class="definition">
+                    <h3>Definition:</h3>
+                    <p>Interrogative sentences ask questions and seek information. They end with a question mark (?).</p>
+                </div>
+
+                <h3>Types of Questions:</h3>
+                <ul style="margin: 15px 0; padding-left: 30px;">
+                    <li><strong>Yes/No Questions:</strong> Can be answered with yes or no</li>
+                    <li><strong>Wh-Questions:</strong> Use question words (who, what, when, where, why, how)</li>
+                    <li><strong>Choice Questions:</strong> Offer alternatives</li>
+                    <li><strong>Tag Questions:</strong> Statement + question tag</li>
+                </ul>
+
+                <div class="example-box">
+                    <h4>Examples:</h4>
+                    <p>✓ <strong>Yes/No:</strong> Are you ready for the test?</p>
+                    <p>✓ <strong>Wh-Question:</strong> Where did you put my keys?</p>
+                    <p>✓ <strong>Choice:</strong> Would you like tea or coffee?</p>
+                    <p>✓ <strong>Tag:</strong> You're coming with us, aren't you?</p>
+                    <p>✓ <strong>How Questions:</strong> How do you solve this problem?</p>
+                </div>
+
+                <div class="activity-section">
+                    <h4>🎯 Question Formation Practice</h4>
+                    <p>Turn this statement into a question: "She lives in New York."</p>
+                    <button class="btn" onclick="showQuestionAnswer()">Show Answer</button>
+                    <div id="question-answer" style="display: none; margin-top: 15px; padding: 15px; background: #e8f5e8; border-radius: 8px;">
+                        <p><strong>Possible Questions:</strong></p>
+                        <p>• Does she live in New York?</p>
+                        <p>• Where does she live?</p>
+                        <p>• Who lives in New York?</p>
                     </div>
                 </div>
+            </div>
 
-                <!-- Sentences -->
-                <button onclick="navigateTo('sentence.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                    <span class="font-medium">📝 Sentences</span>
-                </button>
+            <!-- Imperative Section -->
+            <div id="imperative" class="section">
+                <h2>⚡ Imperative Sentences</h2>
+                
+                <div class="definition">
+                    <h3>Definition:</h3>
+                    <p>Imperative sentences give commands, make requests, or provide instructions. They can end with a period (.) or exclamation mark (!).</p>
+                </div>
 
-                <!-- Games Dropdown -->
-                <div class="dropdown relative">
-                    <button class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                        <span class="font-medium">🎮 Games</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
-                    </button>
-                    <div class="dropdown-menu absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 hidden z-50">
-                        <a href="hangman.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-t-lg">
-                            <span class="mr-2">🎯</span>Hangman
-                        </a>
-                        <a href="mastery.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-b-lg">
-                            <span class="mr-2">🏅</span>Mastery
-                        </a>
+                <h3>Characteristics:</h3>
+                <ul style="margin: 15px 0; padding-left: 30px;">
+                    <li>Usually start with a verb</li>
+                    <li>Subject "you" is implied (understood)</li>
+                    <li>Can be polite requests or strong commands</li>
+                    <li>Often used in instructions and directions</li>
+                </ul>
+
+                <div class="example-box">
+                    <h4>Examples:</h4>
+                    <p>✓ <strong>Commands:</strong> Stop talking immediately!</p>
+                    <p>✓ <strong>Requests:</strong> Please pass the salt.</p>
+                    <p>✓ <strong>Instructions:</strong> Turn left at the next corner.</p>
+                    <p>✓ <strong>Advice:</strong> Study hard for your exams.</p>
+                    <p>✓ <strong>Invitations:</strong> Come join us for dinner.</p>
+                </div>
+
+                <div class="activity-section">
+                    <h4>🎯 Command Practice</h4>
+                    <p>Which of these is the most polite way to ask someone to be quiet?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="selectImperative(this, false)">Shut up!</div>
+                        <div class="quiz-option" onclick="selectImperative(this, true)">Please keep your voice down.</div>
+                        <div class="quiz-option" onclick="selectImperative(this, false)">Be quiet now!</div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Pretest -->
-                <button onclick="navigateTo('pretest.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                    <span class="font-medium">📋 Pretest</span>
-                </button>
+            <!-- Exclamatory Section -->
+            <div id="exclamatory" class="section">
+                <h2>❗ Exclamatory Sentences</h2>
+                
+                <div class="definition">
+                    <h3>Definition:</h3>
+                    <p>Exclamatory sentences express strong emotions, feelings, or reactions. They always end with an exclamation mark (!).</p>
+                </div>
 
-                <!-- Posttest -->
-                <button onclick="navigateTo('posttest.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                    <span class="font-medium">📊 Posttest</span>
-                </button>
+                <h3>Common Emotions Expressed:</h3>
+                <ul style="margin: 15px 0; padding-left: 30px;">
+                    <li>Joy and excitement</li>
+                    <li>Surprise and amazement</li>
+                    <li>Anger and frustration</li>
+                    <li>Fear and alarm</li>
+                    <li>Admiration and praise</li>
+                </ul>
 
-                <!-- Final Activity -->
-                <button onclick="navigateTo('final activity.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                    <span class="font-medium">🏆 Final Activity</span>
-                </button>
+                <div class="example-box">
+                    <h4>Examples:</h4>
+                    <p>✓ <strong>Joy:</strong> What a wonderful surprise!</p>
+                    <p>✓ <strong>Surprise:</strong> I can't believe you're here!</p>
+                    <p>✓ <strong>Admiration:</strong> How beautiful this garden is!</p>
+                    <p>✓ <strong>Frustration:</strong> This is so annoying!</p>
+                    <p>✓ <strong>Excitement:</strong> We won the championship!</p>
+                </div>
+
+                <div class="activity-section">
+                    <h4>🎯 Emotion Matching</h4>
+                    <p>Match the exclamatory sentence with the emotion:</p>
+                    <div class="quiz-question">
+                        <p>"What an incredible performance!"</p>
+                        <button class="btn" onclick="matchEmotion(this, true)">Admiration</button>
+                        <button class="btn" onclick="matchEmotion(this, false)">Anger</button>
+                        <button class="btn" onclick="matchEmotion(this, false)">Fear</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simple Sentence Section -->
+            <div id="simple" class="section">
+                <h2>🔗 Simple Sentences</h2>
+                
+                <div class="definition">
+                    <h3>Definition:</h3>
+                    <p>A simple sentence contains ONE independent clause (a complete thought with a subject and predicate). It expresses a single idea.</p>
+                </div>
+
+                <h3>Key Features:</h3>
+                <ul style="margin: 15px 0; padding-left: 30px;">
+                    <li>Has one subject and one predicate</li>
+                    <li>Expresses one complete thought</li>
+                    <li>Can have compound subjects or compound predicates</li>
+                    <li>May include phrases and modifiers</li>
+                </ul>
+
+                <div class="example-box">
+                    <h4>Examples:</h4>
+                    <p>✓ <strong>Basic:</strong> Dogs bark.</p>
+                    <p>✓ <strong>With modifiers:</strong> The large brown dog barked loudly.</p>
+                    <p>✓ <strong>Compound subject:</strong> Tom and Jerry played outside.</p>
+                    <p>✓ <strong>Compound predicate:</strong> She ran quickly and jumped high.</p>
+                    <p>✓ <strong>With phrases:</strong> The student in the red shirt answered correctly.</p>
+                </div>
+
+                <div class="activity-section">
+                    <h4>🎯 Simple Sentence Practice</h4>
+                    <p>Create a simple sentence by adding details to: "Birds fly."</p>
+                    <button class="btn" onclick="showSimpleAnswer()">Show Examples</button>
+                    <div id="simple-answer" style="display: none; margin-top: 15px; padding: 15px; background: #e8f5e8; border-radius: 8px;">
+                        <p><strong>Expanded Simple Sentences:</strong></p>
+                        <p>• Colorful birds fly gracefully.</p>
+                        <p>• The small birds fly south every winter.</p>
+                        <p>• Birds and butterflies fly around the garden.</p>
+                        <p>• Birds fly high and sing beautifully.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compound Sentence Section -->
+            <div id="compound" class="section">
+                <h2>🔗🔗 Compound Sentences</h2>
+                
+                <div class="definition">
+                    <h3>Definition:</h3>
+                    <p>A compound sentence contains TWO or more independent clauses joined by coordinating conjunctions (FANBOYS) or semicolons.</p>
+                </div>
+
+                <h3>Coordinating Conjunctions (FANBOYS):</h3>
+                <ul style="margin: 15px 0; padding-left: 30px;">
+                    <li><strong>F</strong>or - shows reason</li>
+                    <li><strong>A</strong>nd - adds information</li>
+                    <li><strong>N</strong>or - negative addition</li>
+                    <li><strong>B</strong>ut - shows contrast</li>
+                    <li><strong>O</strong>r - shows choice</li>
+                    <li><strong>Y</strong>et - shows contrast</li>
+                    <li><strong>S</strong>o - shows result</li>
+                </ul>
+
+                <div class="example-box">
+                    <h4>Examples:</h4>
+                    <p>✓ <strong>With 'and':</strong> I studied hard, and I passed the test.</p>
+                    <p>✓ <strong>With 'but':</strong> The movie was long, but it was entertaining.</p>
+                    <p>✓ <strong>With 'so':</strong> It was raining, so we stayed inside.</p>
+                    <p>✓ <strong>With semicolon:</strong> She loves to read; her brother prefers video games.</p>
+                    <p>✓ <strong>With 'or':</strong> You can have pizza, or you can have pasta.</p>
+                </div>
+
+                <div class="activity-section">
+                    <h4>🎯 Compound Sentence Practice</h4>
+                    <p>Which conjunction best completes: "The test was difficult, _____ I studied well."</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="selectCompound(this, false)">and</div>
+                        <div class="quiz-option" onclick="selectCompound(this, true)">but</div>
+                        <div class="quiz-option" onclick="selectCompound(this, false)">so</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complex Sentence Section -->
+            <div id="complex" class="section">
+                <h2>🔗➕ Complex Sentences</h2>
+                
+                <div class="definition">
+                    <h3>Definition:</h3>
+                    <p>A complex sentence contains ONE independent clause and ONE or more dependent clauses joined by subordinating conjunctions.</p>
+                </div>
+
+                <h3>Common Subordinating Conjunctions:</h3>
+                <ul style="margin: 15px 0; padding-left: 30px;">
+                    <li><strong>Time:</strong> when, while, before, after, since, until</li>
+                    <li><strong>Cause:</strong> because, since, as</li>
+                    <li><strong>Condition:</strong> if, unless, provided that</li>
+                    <li><strong>Contrast:</strong> although, though, even though, whereas</li>
+                    <li><strong>Place:</strong> where, wherever</li>
+                </ul>
+
+                <div class="example-box">
+                    <h4>Examples:</h4>
+                    <p>✓ <strong>Time:</strong> When the bell rings, class will begin.</p>
+                    <p>✓ <strong>Cause:</strong> Because it was raining, we canceled the picnic.</p>
+                    <p>✓ <strong>Condition:</strong> If you study hard, you will succeed.</p>
+                    <p>✓ <strong>Contrast:</strong> Although she was tired, she finished her homework.</p>
+                    <p>✓ <strong>Place:</strong> I'll go wherever you want to go.</p>
+                </div>
+
+                <div class="activity-section">
+                    <h4>🎯 Complex Sentence Practice</h4>
+                    <p>Combine these into a complex sentence: "It was cold." + "We went swimming."</p>
+                    <button class="btn" onclick="showComplexAnswer()">Show Examples</button>
+                    <div id="complex-answer" style="display: none; margin-top: 15px; padding: 15px; background: #e8f5e8; border-radius: 8px;">
+                        <p><strong>Complex Sentence Options:</strong></p>
+                        <p>• Although it was cold, we went swimming.</p>
+                        <p>• Even though it was cold, we went swimming.</p>
+                        <p>• We went swimming even though it was cold.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compound-Complex Sentence Section -->
+            <div id="compound-complex" class="section">
+                <h2>🔗🔗➕ Compound-Complex Sentences</h2>
+                
+                <div class="definition">
+                    <h3>Definition:</h3>
+                    <p>A compound-complex sentence contains TWO or more independent clauses AND ONE or more dependent clauses. It combines features of both compound and complex sentences.</p>
+                </div>
+
+                <h3>Structure Pattern:</h3>
+                <ul style="margin: 15px 0; padding-left: 30px;">
+                    <li>Independent clause + dependent clause + independent clause</li>
+                    <li>Dependent clause + independent clause + independent clause</li>
+                    <li>Independent clause + independent clause + dependent clause</li>
+                </ul>
+
+                <div class="example-box">
+                    <h4>Examples:</h4>
+                    <p>✓ When the storm hit, the power went out, and we lit candles.</p>
+                    <p>✓ I wanted to go to the party, but I was sick, so I stayed home.</p>
+                    <p>✓ Although she studied hard, she was nervous, yet she passed the exam.</p>
+                    <p>✓ The movie was long, and it was boring, even though the reviews were good.</p>
+                    <p>✓ Because traffic was heavy, we were late, but the meeting hadn't started yet.</p>
+                </div>
+
+                <div class="activity-section">
+                    <h4>🎯 Compound-Complex Practice</h4>
+                    <p>Identify the clauses in: "When it started raining, we ran inside, but we were already soaked."</p>
+                    <button class="btn" onclick="showCompoundComplexAnswer()">Show Analysis</button>
+                    <div id="compound-complex-answer" style="display: none; margin-top: 15px; padding: 15px; background: #e8f5e8; border-radius: 8px;">
+                        <p><strong>Clause Analysis:</strong></p>
+                        <p>• <strong>Dependent clause:</strong> "When it started raining" (subordinate)</p>
+                        <p>• <strong>Independent clause 1:</strong> "we ran inside" (main idea)</p>
+                        <p>• <strong>Independent clause 2:</strong> "we were already soaked" (connected by "but")</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Activity Section -->
+            <div id="activity" class="section">
+                <h2>🎯 Interactive Quiz: Master All Sentence Types</h2>
+                <p>Test your understanding of all four sentence types!</p>
+                
+                <div class="score-display">
+                    Score: <span id="score">0</span> / <span id="total">10</span>
+                </div>
+
+                <div id="quiz-container">
+                    <!-- Quiz questions will be loaded here -->
+                </div>
+
+                <button id="start-btn" class="btn btn-success" onclick="startQuiz()">Start New Quiz</button>
             </div>
         </div>
-    </nav>
+    </div>
 
-    <!-- Main Dashboard Content -->
-    <main class="container mx-auto px-6 py-12">
-        <!-- Welcome Section -->
-        <div class="text-center mb-12">
-            <h2 class="text-4xl font-bold text-white mb-4">Welcome to Your Grammar Journey!</h2>
-            <p class="text-xl text-white/90 max-w-2xl mx-auto">Embark on a magical adventure to master the fundamentals of English grammar with Pora, your friendly Grammar Wizard.</p>
-        </div>
+    <script>
+        let currentScore = 0;
+        let currentQuestionIndex = 0;
 
-        <!-- Dashboard Cards -->
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-12">
-            <!-- Pretest Card -->
-            <div id="pretestCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('pretest.html')">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">📋</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Pretest</h3>
-                    <p class="text-white/80 text-xs">Check your current level</p>
-                    <div class="mt-4 text-orange-300 text-xs font-medium">Start Here</div>
-                </div>
-            </div>
-
-            <!-- Grammar Card -->
-            <div id="grammarCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="toggleGrammarSection()">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">📚</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Grammar Basics</h3>
-                    <p class="text-white/80 text-xs">Learn the 8 parts of speech</p>
-                    <div class="mt-4 text-yellow-300 text-xs font-medium">8 Topics Available</div>
-                </div>
-            </div>
-
-            <!-- Sentences Card -->
-            <div id="sentenceCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('sentence.html')">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">📝</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Sentences</h3>
-                    <p class="text-white/80 text-xs">Build perfect sentences</p>
-                    <div class="mt-4 text-green-300 text-xs font-medium">Interactive Lessons</div>
-                </div>
-            </div>
-
-            <!-- Games Card -->
-            <div id="gamesCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('hangman.html')">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">🎮</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Grammar Games</h3>
-                    <p class="text-white/80 text-xs">Learn through play</p>
-                    <div class="mt-4 text-blue-300 text-xs font-medium">2 Games Available</div>
-                </div>
-            </div>
-
-            <!-- Posttest Card -->
-            <div id="posttestCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('posttest.html')">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">📊</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Posttest</h3>
-                    <p class="text-white/80 text-xs">Measure your progress</p>
-                    <div class="mt-4 text-cyan-300 text-xs font-medium">Final Assessment</div>
-                </div>
-            </div>
-
-            <!-- Final Activity Card -->
-            <div id="finalCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('final activity.html')">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">🏆</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Final Activity</h3>
-                    <p class="text-white/80 text-xs">Test your knowledge</p>
-                    <div class="mt-4 text-purple-300 text-xs font-medium">Challenge Yourself</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Grammar Topics Grid (Initially Hidden) -->
-        <div id="grammarTopics" class="hidden">
-            <h3 class="text-2xl font-bold text-white mb-6 text-center">Choose a Grammar Topic</h3>
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                <button onclick="navigateTo('noun.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">🏷️</div>
-                    <div class="font-medium">Noun</div>
-                </button>
-                <button onclick="navigateTo('pronoun.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">👤</div>
-                    <div class="font-medium">Pronoun</div>
-                </button>
-                <button onclick="navigateTo('verb.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">⚡</div>
-                    <div class="font-medium">Verb</div>
-                </button>
-                <button onclick="navigateTo('adjective.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">🌟</div>
-                    <div class="font-medium">Adjective</div>
-                </button>
-                <button onclick="navigateTo('adverb.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">🎯</div>
-                    <div class="font-medium">Adverb</div>
-                </button>
-                <button onclick="navigateTo('conjunction.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">🔗</div>
-                    <div class="font-medium">Conjunction</div>
-                </button>
-                <button onclick="navigateTo('preposition.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">📍</div>
-                    <div class="font-medium">Preposition</div>
-                </button>
-                <button onclick="navigateTo('interjection.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">❗</div>
-                    <div class="font-medium">Interjection</div>
-                </button>
-            </div>
-        </div>
-
-        <!-- Progress Section -->
-        <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 mt-8">
-            <h3 class="text-xl font-bold text-white mb-4 text-center">Your Learning Progress</h3>
-            <div class="grid md:grid-cols-3 gap-4 text-center">
-                <div class="bg-white/5 rounded-lg p-4">
-                    <div class="text-2xl mb-2">📊</div>
-                    <div class="text-white font-medium">Grammar Topics</div>
-                    <div class="text-white/80 text-sm" id="grammarProgressText">0/8 Completed</div>
-                </div>
-                <div class="bg-white/5 rounded-lg p-4">
-                    <div class="text-2xl mb-2">🎯</div>
-                    <div class="text-white font-medium">Games Played</div>
-                    <div class="text-white/80 text-sm">0 Games</div>
-                </div>
-                <div class="bg-white/5 rounded-lg p-4">
-                    <div class="text-2xl mb-2">⭐</div>
-                    <div class="text-white font-medium">Overall Score</div>
-                    <div class="text-white/80 text-sm">Not Started</div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white/5 backdrop-blur-sm border-t border-white/10 mt-12">
-        <div class="container mx-auto px-6 py-6 text-center">
-            <p class="text-white/80">© 2025 PNHS Interactive Grammar Lesson by Joebert Omagap and Arlene D. Reyes ✨</p>
-        </div>
-    </footer>
-
-  <!-- Scripts -->
-<script>
-    function navigateTo(page) {
-        window.location.href = page;
-    }
-
-    function toggleGrammarSection() {
-        const grammarTopics = document.getElementById('grammarTopics');
-
-        if (grammarTopics.classList.contains('hidden')) {
-            grammarTopics.classList.remove('hidden');
-            grammarTopics.scrollIntoView({ behavior: 'smooth' });
-        } else {
-            grammarTopics.classList.add('hidden');
-        }
-    }
-
-    // Close dropdowns when clicking outside
-    document.addEventListener('click', function(event) {
-        const dropdowns = document.querySelectorAll('.dropdown');
-
-        dropdowns.forEach(dropdown => {
-            if (!dropdown.contains(event.target)) {
-                const menu = dropdown.querySelector('.dropdown-menu');
-
-                if (menu) {
-                    menu.classList.add('hidden');
-                }
+        const quizQuestions = [
+            {
+                question: "Identify the sentence type by PURPOSE: 'The concert starts at 7 PM.'",
+                options: ["Declarative", "Interrogative", "Imperative", "Exclamatory"],
+                correct: 0,
+                explanation: "This is a declarative sentence because it states a fact and ends with a period."
+            },
+            {
+                question: "What type of sentence is: 'How amazing this view is!'",
+                options: ["Declarative", "Interrogative", "Imperative", "Exclamatory"],
+                correct: 3,
+                explanation: "This is exclamatory because it expresses strong emotion (amazement) and ends with an exclamation mark."
+            },
+            {
+                question: "Identify the STRUCTURE: 'I studied hard, and I passed the test.'",
+                options: ["Simple", "Compound", "Complex", "Compound-Complex"],
+                correct: 1,
+                explanation: "This is compound because it has two independent clauses joined by 'and'."
+            },
+            {
+                question: "What STRUCTURE is: 'When the bell rings, class will begin.'",
+                options: ["Simple", "Compound", "Complex", "Compound-Complex"],
+                correct: 2,
+                explanation: "This is complex because it has one dependent clause ('When the bell rings') and one independent clause."
+            },
+            {
+                question: "Identify by PURPOSE: 'Please turn off the lights.'",
+                options: ["Declarative", "Interrogative", "Imperative", "Exclamatory"],
+                correct: 2,
+                explanation: "This is imperative because it gives a polite command/request."
+            },
+            {
+                question: "What STRUCTURE is: 'The dog barked loudly.'",
+                options: ["Simple", "Compound", "Complex", "Compound-Complex"],
+                correct: 0,
+                explanation: "This is simple because it has only one independent clause with one subject and one predicate."
+            },
+            {
+                question: "Identify: 'Are you coming to the meeting?'",
+                options: ["Declarative", "Interrogative", "Imperative", "Exclamatory"],
+                correct: 1,
+                explanation: "This is interrogative because it asks a question and ends with a question mark."
+            },
+            {
+                question: "What STRUCTURE is: 'Although it was raining, we went hiking, but we got soaked.'",
+                options: ["Simple", "Compound", "Complex", "Compound-Complex"],
+                correct: 3,
+                explanation: "This is compound-complex because it has one dependent clause ('Although it was raining') and two independent clauses joined by 'but'."
+            },
+            {
+                question: "Identify by PURPOSE: 'What a terrible mistake that was!'",
+                options: ["Declarative", "Interrogative", "Imperative", "Exclamatory"],
+                correct: 3,
+                explanation: "This is exclamatory because it expresses strong emotion and ends with an exclamation mark."
+            },
+            {
+                question: "What STRUCTURE is: 'Because she studied hard, she passed the exam.'",
+                options: ["Simple", "Compound", "Complex", "Compound-Complex"],
+                correct: 2,
+                explanation: "This is complex because it has one dependent clause ('Because she studied hard') and one independent clause."
             }
-        });
-    });
+        ];
 
-    // Show dropdown menus on click
-    document.querySelectorAll('.dropdown button').forEach(button => {
-        button.addEventListener('click', function(e) {
-            e.preventDefault();
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+        }
 
-            const menu = this.nextElementSibling;
+        function checkDeclarative(questionNum, isCorrect) {
+            const resultDiv = document.getElementById(`result${questionNum}`);
+            if (isCorrect) {
+                resultDiv.innerHTML = '<p style="color: green; margin-top: 10px;">✓ Correct! This is a declarative sentence.</p>';
+            } else {
+                resultDiv.innerHTML = '<p style="color: red; margin-top: 10px;">✗ Incorrect. Try again!</p>';
+            }
+        }
 
-            // Close other dropdowns first
-            document.querySelectorAll('.dropdown-menu').forEach(otherMenu => {
-                if (otherMenu !== menu) {
-                    otherMenu.classList.add('hidden');
+        function showQuestionAnswer() {
+            document.getElementById('question-answer').style.display = 'block';
+        }
+
+        function selectImperative(element, isCorrect) {
+            const options = element.parentNode.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.textContent.includes('Please keep your voice down')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+
+        function matchEmotion(element, isCorrect) {
+            const buttons = element.parentNode.querySelectorAll('.btn');
+            buttons.forEach(btn => {
+                btn.style.background = isCorrect && btn === element ? '#48bb78' : 
+                                     !isCorrect && btn === element ? '#e53e3e' : '#4299e1';
+            });
+        }
+
+        function selectCompound(element, isCorrect) {
+            const options = element.parentNode.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.textContent.includes('but it was entertaining') || opt.textContent.includes('however, it was entertaining')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+
+        function showSimpleAnswer() {
+            document.getElementById('simple-answer').style.display = 'block';
+        }
+
+        function showComplexAnswer() {
+            document.getElementById('complex-answer').style.display = 'block';
+        }
+
+        function showCompoundComplexAnswer() {
+            document.getElementById('compound-complex-answer').style.display = 'block';
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            currentScore = 0;
+            updateScore();
+            
+            const startBtn = document.getElementById('start-btn');
+            if (startBtn) {
+                startBtn.style.display = 'none';
+            }
+
+            loadQuizQuestion();
+        }
+
+        async function saveScoreToBackend(score, total) {
+            const user = JSON.parse(localStorage.getItem("user"));
+            if (!user) return;
+
+            try {
+                const response = await fetch(
+                    "https://grammarwizard-api.official-austin1228.workers.dev/save-sentence-score",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            user_id: user.id,
+                            account_name: user.account_name,
+                            score: score,
+                            total: total
+                        })
+                    }
+                );
+
+                const result = await response.json();
+                console.log("Score saved successfully to sentence_scores:", result);
+            } catch (err) {
+                console.error("Error saving score:", err);
+            }
+        }
+
+        function loadQuizQuestion() {
+            if (currentQuestionIndex >= quizQuestions.length) {
+                saveScoreToBackend(currentScore, quizQuestions.length);
+
+                document.getElementById('quiz-container').innerHTML = 
+                    `<div class="quiz-question"><h3>🎉 Quiz Complete!</h3><p>Your Final Score: ${currentScore} / ${quizQuestions.length}</p></div>`;
+                return;
+            }
+
+            const question = quizQuestions[currentQuestionIndex];
+            const quizHTML = `
+                <div class="quiz-question">
+                    <h4>Question ${currentQuestionIndex + 1}:</h4>
+                    <p>${question.question}</p>
+                    <div class="quiz-options">
+                        ${question.options.map((option, index) => 
+                            `<div class="quiz-option" onclick="answerQuestion(${index})">${option}</div>`
+                        ).join('')}
+                    </div>
+                    <div id="question-result"></div>
+                </div>
+            `;
+            document.getElementById('quiz-container').innerHTML = quizHTML;
+        }
+
+        function answerQuestion(selectedIndex) {
+            const question = quizQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.quiz-option');
+            const resultDiv = document.getElementById('question-result');
+            
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && index !== question.correct) {
+                    option.classList.add('incorrect');
                 }
+                option.style.pointerEvents = 'none';
             });
 
-            menu.classList.toggle('hidden');
-        });
-    });
-
-
-    // ==========================================
-    // USER
-    // ==========================================
-
-    const user = JSON.parse(localStorage.getItem("user"));
-
-
-    // ==========================================
-    // CHECK PRETEST, LESSON, AND SENTENCE SCORES
-    // ==========================================
-
-    async function checkProgress() {
-
-        if (!user) {
-            console.log("No user logged in.");
-            lockCard("grammarCard");
-            lockCard("sentenceCard");
-            lockCard("gamesCard");
-            lockCard("posttestCard");
-            lockCard("finalCard");
-            return;
-        }
-
-        const grammarCard = "grammarCard";
-        const sentenceCard = "sentenceCard";
-        const gamesCard = "gamesCard";
-        const posttestCard = "posttestCard";
-        const finalCard = "finalCard";
-
-        // Default all dependent cards to locked initially
-        lockCard(grammarCard);
-        lockCard(sentenceCard);
-        lockCard(gamesCard);
-        lockCard(posttestCard);
-        lockCard(finalCard);
-
-        try {
-            // 1. Check Pretest Status
-            const pretestRes = await fetch(
-                "https://grammarwizard-api.official-austin1228.workers.dev/check-pretest?user_id=" + user.id
-            );
-
-            if (!pretestRes.ok) {
-                throw new Error("Failed to check pretest status.");
-            }
-
-            const pretestData = await pretestRes.json();
-            console.log("Pretest status:", pretestData);
-
-            if (pretestData.completed) {
-
-                // Mark Pretest card as completed with checkmark
-                const pretest = document.getElementById("pretestCard");
-                if (pretest) {
-                    pretest.style.opacity = "0.8";
-                    pretest.style.position = "relative";
-
-                    if (!pretest.querySelector(".completedBadge")) {
-                        const check = document.createElement("div");
-                        check.className = "completedBadge";
-                        check.style.position = "absolute";
-                        check.style.top = "10px";
-                        check.style.right = "10px";
-                        check.style.fontSize = "32px";
-                        check.textContent = "✅";
-                        pretest.appendChild(check);
-                    }
-                }
-
-                // Unlock Grammar Basics once pretest is done
-                unlockCard(grammarCard);
-
-                // 2. Check Lesson Scores from Supabase via Worker API
-                try {
-                    const lessonsRes = await fetch(
-                        "https://grammarwizard-api.official-austin1228.workers.dev/check-lessons?user_id=" + user.id
-                    );
-
-                    let completedLessons = [];
-
-                    if (lessonsRes.ok) {
-                        const lessonsData = await lessonsRes.json();
-                        console.log("Lesson scores raw data:", lessonsData);
-
-                        let rawList = [];
-                        if (Array.isArray(lessonsData)) {
-                            rawList = lessonsData;
-                        } else if (lessonsData.lessons) {
-                            rawList = lessonsData.lessons;
-                        } else if (lessonsData.completedLessons) {
-                            rawList = lessonsData.completedLessons;
-                        }
-
-                        completedLessons = rawList.map(item => {
-                            if (typeof item === 'string') return item.toLowerCase().trim();
-                            if (item && item.lesson_name) return item.lesson_name.toLowerCase().trim();
-                            return '';
-                        });
-                    }
-
-                    const requiredLessons = [
-                        "noun",
-                        "pronoun",
-                        "verb",
-                        "adjective",
-                        "adverb",
-                        "conjunction",
-                        "preposition",
-                        "interjection"
-                    ];
-
-                    const matchedLessons = requiredLessons.filter(lesson => 
-                        completedLessons.includes(lesson)
-                    );
-
-                    console.log("Matched completed lessons count:", matchedLessons.length, "/ 8");
-
-                    // Update progress text UI
-                    const progressText = document.getElementById("grammarProgressText");
-                    if (progressText) {
-                        progressText.textContent = `${matchedLessons.length}/8 Completed`;
-                    }
-
-                    // Check if ALL 8 quizzes are finished
-                    const allLessonsDone = requiredLessons.every(lesson => 
-                        completedLessons.includes(lesson)
-                    );
-
-                    if (allLessonsDone) {
-                        console.log("All 8 lessons completed! Unlocking Sentences and marking Grammar Basics done.");
-                        unlockCard(sentenceCard);
-
-                        // Mark Grammar Basics card as completed with checkmark
-                        const grammarEl = document.getElementById("grammarCard");
-                        if (grammarEl) {
-                            grammarEl.style.position = "relative";
-                            if (!grammarEl.querySelector(".completedBadge")) {
-                                const check = document.createElement("div");
-                                check.className = "completedBadge";
-                                check.style.position = "absolute";
-                                check.style.top = "10px";
-                                check.style.right = "10px";
-                                check.style.fontSize = "32px";
-                                check.textContent = "✅";
-                                grammarEl.appendChild(check);
-                            }
-                        }
-
-                        // 3. Check Sentence Quiz Status to Unlock Games Card
-                        try {
-                            const sentenceRes = await fetch(
-                                "https://grammarwizard-api.official-austin1228.workers.dev/check-sentence-score?user_id=" + user.id
-                            );
-
-                            if (sentenceRes.ok) {
-                                const sentenceData = await sentenceRes.json();
-                                console.log("Sentence quiz status:", sentenceData);
-
-                                if (sentenceData.completed) {
-                                    console.log("Sentence quiz completed! Marking Sentences done and unlocking Games.");
-                                    unlockCard(gamesCard);
-
-                                    // Mark Sentences card as completed with checkmark
-                                    const sentenceEl = document.getElementById("sentenceCard");
-                                    if (sentenceEl) {
-                                        sentenceEl.style.position = "relative";
-                                        if (!sentenceEl.querySelector(".completedBadge")) {
-                                            const check = document.createElement("div");
-                                            check.className = "completedBadge";
-                                            check.style.position = "absolute";
-                                            check.style.top = "10px";
-                                            check.style.right = "10px";
-                                            check.style.fontSize = "32px";
-                                            check.textContent = "✅";
-                                            sentenceEl.appendChild(check);
-                                        }
-                                    }
-                                } else {
-                                    console.log("Sentence quiz not completed yet. Keeping Games locked.");
-                                    lockCard(gamesCard);
-                                }
-                            } else {
-                                lockCard(gamesCard);
-                            }
-                        } catch (sentenceErr) {
-                            console.error("Error checking sentence score:", sentenceErr);
-                            lockCard(gamesCard);
-                        }
-
-                    } else {
-                        console.log("Not all 8 lessons completed yet. Keeping Sentences and Games locked.");
-                        lockCard(sentenceCard);
-                        lockCard(gamesCard);
-                    }
-
-                } catch (lessonErr) {
-                    console.error("Error checking lesson scores:", lessonErr);
-                    lockCard(sentenceCard);
-                    lockCard(gamesCard);
-                }
-
+            if (selectedIndex === question.correct) {
+                currentScore++;
+                resultDiv.innerHTML = `<p style="color: green; margin-top: 15px;">✓ Correct! ${question.explanation}</p>`;
             } else {
-                // Pretest not completed -> Grammar, Sentences, and Games remain locked
-                lockCard(grammarCard);
-                lockCard(sentenceCard);
-                lockCard(gamesCard);
+                resultDiv.innerHTML = `<p style="color: red; margin-top: 15px;">✗ Incorrect. ${question.explanation}</p>`;
             }
 
-            // Posttest and Final Activity remain locked
-            lockCard(posttestCard);
-            lockCard(finalCard);
-
-        } catch (error) {
-            console.error("Error checking progress:", error);
+            updateScore();
+            
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuizQuestion();
+            }, 3000);
         }
-    }
 
-
-    // ==========================================
-    // UNLOCK CARD
-    // ==========================================
-
-    function unlockCard(id) {
-        const card = document.getElementById(id);
-        if (!card) return;
-
-        card.style.pointerEvents = "auto";
-        card.style.opacity = "1";
-        card.style.position = "relative";
-
-        const lock = card.querySelector(".lockOverlay");
-        if (lock) {
-            lock.remove();
+        function updateScore() {
+            document.getElementById('score').textContent = currentScore;
+            document.getElementById('total').textContent = quizQuestions.length;
         }
-    }
 
+        // Check if user already finished quiz on page load
+        async function checkIfCompleted() {
+            const user = JSON.parse(localStorage.getItem("user"));
+            if (!user) {
+                document.getElementById('quiz-container').innerHTML = '<p>Please log in to take the quiz.</p>';
+                document.getElementById('start-btn').style.display = 'none';
+                return;
+            }
 
-    // ==========================================
-    // LOCK CARD
-    // ==========================================
+            try {
+                const response = await fetch(`https://grammarwizard-api.official-austin1228.workers.dev/check-sentence-score?user_id=${user.id}`);
+                const data = await response.json();
 
-    function lockCard(id) {
-        const card = document.getElementById(id);
-        if (!card) return;
+                if (data.completed) {
+                    currentScore = data.score;
+                    updateScore();
+                    // Hide the start button and permanently show the quiz complete state
+                    document.getElementById('start-btn').style.display = 'none';
+                    document.getElementById('quiz-container').innerHTML = 
+                        `<div class="quiz-question"><h3>🎉 Quiz Complete!</h3><p>Your Final Score: ${data.score} / ${data.total}</p></div>`;
+                } else {
+                    document.getElementById('quiz-container').innerHTML = '<p>Click "Start New Quiz" to begin!</p>';
+                }
+            } catch (err) {
+                console.error("Error checking score status:", err);
+                document.getElementById('quiz-container').innerHTML = '<p>Click "Start New Quiz" to begin!</p>';
+            }
+        }
 
-        card.style.pointerEvents = "none";
-        card.style.opacity = "0.5";
-        card.style.position = "relative";
-
-        if (card.querySelector(".lockOverlay")) return;
-
-        const lock = document.createElement("div");
-        lock.className = "lockOverlay";
-        lock.style.position = "absolute";
-        lock.style.inset = "0";
-        lock.style.display = "flex";
-        lock.style.alignItems = "center";
-        lock.style.justifyContent = "center";
-        lock.style.background = "rgba(0,0,0,.35)";
-        lock.style.borderRadius = "12px";
-        lock.style.fontSize = "48px";
-        lock.textContent = "🔒";
-
-        card.appendChild(lock);
-    }
-
-
-    // ==========================================
-    // INITIALIZE
-    // ==========================================
-
-    checkProgress();
-
-</script>
+        document.addEventListener('DOMContentLoaded', function() {
+            currentScore = 0;
+            currentQuestionIndex = 0;
+            updateScore();
+            checkIfCompleted();
+        });
+    </script>
 </body>
 </html>

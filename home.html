@@ -25,7 +25,7 @@
 </head>
 <body class="min-h-screen wizard-gradient">
     <!-- Header -->
-    <header class="bg-white/10 backdrop-blur-md border-b border-white/20">
+    <header class="bg-white/15 backdrop-blur-md border-b border-white/20">
         <div class="container mx-auto px-6 py-4">
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
@@ -328,7 +328,7 @@
 
 
     // ==========================================
-    // CHECK PRETEST AND LESSON SCORES
+    // CHECK PRETEST, LESSON, AND SENTENCE SCORES
     // ==========================================
 
     async function checkProgress() {
@@ -467,24 +467,68 @@
                                 grammarEl.appendChild(check);
                             }
                         }
+
+                        // 3. Check Sentence Quiz Status to Unlock Games Card
+                        try {
+                            const sentenceRes = await fetch(
+                                "https://grammarwizard-api.official-austin1228.workers.dev/check-sentence-score?user_id=" + user.id
+                            );
+
+                            if (sentenceRes.ok) {
+                                const sentenceData = await sentenceRes.json();
+                                console.log("Sentence quiz status:", sentenceData);
+
+                                if (sentenceData.completed) {
+                                    console.log("Sentence quiz completed! Marking Sentences done and unlocking Games.");
+                                    unlockCard(gamesCard);
+
+                                    // Mark Sentences card as completed with checkmark
+                                    const sentenceEl = document.getElementById("sentenceCard");
+                                    if (sentenceEl) {
+                                        sentenceEl.style.position = "relative";
+                                        if (!sentenceEl.querySelector(".completedBadge")) {
+                                            const check = document.createElement("div");
+                                            check.className = "completedBadge";
+                                            check.style.position = "absolute";
+                                            check.style.top = "10px";
+                                            check.style.right = "10px";
+                                            check.style.fontSize = "32px";
+                                            check.textContent = "✅";
+                                            sentenceEl.appendChild(check);
+                                        }
+                                    }
+                                } else {
+                                    console.log("Sentence quiz not completed yet. Keeping Games locked.");
+                                    lockCard(gamesCard);
+                                }
+                            } else {
+                                lockCard(gamesCard);
+                            }
+                        } catch (sentenceErr) {
+                            console.error("Error checking sentence score:", sentenceErr);
+                            lockCard(gamesCard);
+                        }
+
                     } else {
-                        console.log("Not all 8 lessons completed yet. Keeping Sentences locked.");
+                        console.log("Not all 8 lessons completed yet. Keeping Sentences and Games locked.");
                         lockCard(sentenceCard);
+                        lockCard(gamesCard);
                     }
 
                 } catch (lessonErr) {
                     console.error("Error checking lesson scores:", lessonErr);
                     lockCard(sentenceCard);
+                    lockCard(gamesCard);
                 }
 
             } else {
-                // Pretest not completed -> Grammar and Sentences remain locked
+                // Pretest not completed -> Grammar, Sentences, and Games remain locked
                 lockCard(grammarCard);
                 lockCard(sentenceCard);
+                lockCard(gamesCard);
             }
 
-            // Games, Posttest, and Final Activity remain locked
-            lockCard(gamesCard);
+            // Posttest and Final Activity remain locked
             lockCard(posttestCard);
             lockCard(finalCard);
 
