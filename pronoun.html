@@ -720,6 +720,43 @@
         let quizScore = 0;
         let quizStarted = false;
 
+async function saveLessonScore(score) {
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    if (!user || !user.id) {
+        console.error("No logged-in user found.");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "https://grammarwizard-api.official-austin1228.workers.dev/save-lesson-score",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    user_id: user.id,
+                    account_name: user.account_name,
+                    lesson_name: "pronoun",
+                    score: score
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Failed to save lesson score");
+        }
+
+        console.log("Pronoun lesson score saved:", result);
+
+    } catch (error) {
+        console.error("Error saving pronoun lesson score:", error);
+    }
+}
         // Tab switching
         function showTab(tabName) {
             // Hide all tabs
@@ -820,8 +857,11 @@
                     showFeedback('Not quite right. Try again! 🤔', 'incorrect');
                 }
                 
-                updateDragScore();
-                saveProgress();
+               updateDragScore();
+
+if (dragScore === dragTotal) {
+    saveLessonScore(dragScore);
+}
             }
         }
 
@@ -850,17 +890,24 @@
             saveProgress();
         }
 
-        function updateDragScore() {
-            document.getElementById('dragScore').textContent = dragScore;
-            
-            // Check for achievements
-            if (dragScore > 0) {
-                unlockAchievement('achievement1');
-            }
-            if (dragScore === dragTotal) {
-                unlockAchievement('achievement2');
-            }
-        }
+function updateDragScore() {
+    document.getElementById('dragScore').textContent = dragScore;
+
+    // Check for achievements
+    if (dragScore > 0) {
+        unlockAchievement('achievement1');
+    }
+
+    if (dragScore === dragTotal) {
+        unlockAchievement('achievement2');
+    }
+
+    // Save best score locally
+    saveProgress();
+
+    // Save score to Supabase
+    saveLessonScore(dragScore);
+}
 
         function resetDragDrop() {
             // Clear all drop zones
@@ -999,7 +1046,11 @@
             }
             
             saveProgress();
-            clearFeedback();
+
+// Save quiz score to Supabase
+saveLessonScore(quizScore);
+
+clearFeedback();
         }
 
         function updateQuizProgress() {
