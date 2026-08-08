@@ -826,7 +826,6 @@
             currentScore = 0;
             updateScore();
             
-            // Hide the start button after clicking once
             const startBtn = document.getElementById('start-btn');
             if (startBtn) {
                 startBtn.style.display = 'none';
@@ -865,7 +864,6 @@
 
         function loadQuizQuestion() {
             if (currentQuestionIndex >= quizQuestions.length) {
-                // Automatically save score to database via worker
                 saveScoreToBackend(currentScore, quizQuestions.length);
 
                 document.getElementById('quiz-container').innerHTML = 
@@ -912,7 +910,6 @@
 
             updateScore();
             
-            // 3 seconds delay before moving to the next question
             setTimeout(() => {
                 currentQuestionIndex++;
                 loadQuizQuestion();
@@ -924,11 +921,40 @@
             document.getElementById('total').textContent = quizQuestions.length;
         }
 
+        // Check if user already finished quiz on page load
+        async function checkIfCompleted() {
+            const user = JSON.parse(localStorage.getItem("user"));
+            if (!user) {
+                document.getElementById('quiz-container').innerHTML = '<p>Please log in to take the quiz.</p>';
+                document.getElementById('start-btn').style.display = 'none';
+                return;
+            }
+
+            try {
+                const response = await fetch(`https://grammarwizard-api.official-austin1228.workers.dev/check-sentence-score?user_id=${user.id}`);
+                const data = await response.json();
+
+                if (data.completed) {
+                    currentScore = data.score;
+                    updateScore();
+                    // Hide the start button and permanently show the quiz complete state
+                    document.getElementById('start-btn').style.display = 'none';
+                    document.getElementById('quiz-container').innerHTML = 
+                        `<div class="quiz-question"><h3>🎉 Quiz Complete!</h3><p>Your Final Score: ${data.score} / ${data.total}</p></div>`;
+                } else {
+                    document.getElementById('quiz-container').innerHTML = '<p>Click "Start New Quiz" to begin!</p>';
+                }
+            } catch (err) {
+                console.error("Error checking score status:", err);
+                document.getElementById('quiz-container').innerHTML = '<p>Click "Start New Quiz" to begin!</p>';
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
             currentScore = 0;
             currentQuestionIndex = 0;
             updateScore();
-            document.getElementById('quiz-container').innerHTML = '<p>Click "Start New Quiz" to begin!</p>';
+            checkIfCompleted();
         });
     </script>
 </body>
