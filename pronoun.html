@@ -385,13 +385,31 @@
             <p>Learn, Practice, and Master Different Types of Pronouns</p>
         </div>
 
-        <div class="nav-tabs">
-            <button class="tab-btn active" onclick="showTab('learn')">📚 Learn</button>
-            <button class="tab-btn" onclick="showTab('practice')">🎮 Practice</button>
-            <button class="tab-btn" onclick="showTab('quiz')">🧠 Quiz</button>
-            <button class="tab-btn" onclick="showTab('progress')">📊 Progress</button>
-            <button class="tab-btn" onclick="goToHomeDashboard()" style="margin-left: auto; background: #28a745; color: white; border-radius: 25px;">🏠 Home</button>
-        </div>
+<div class="nav-tabs">
+    <button class="tab-btn active" onclick="showTab('learn', this)">
+        📚 Learn
+    </button>
+
+    <button class="tab-btn" onclick="showTab('practice', this)">
+        🎮 Practice
+    </button>
+
+    <button class="tab-btn" onclick="showTab('quiz', this)">
+        🧠 Quiz
+    </button>
+
+    <button class="tab-btn" onclick="showTab('progress', this)">
+        📊 Progress
+    </button>
+
+    <button
+        class="tab-btn"
+        onclick="goToHomeDashboard()"
+        style="margin-left: auto; background: #28a745; color: white; border-radius: 25px;"
+    >
+        🏠 Home
+    </button>
+</div>
 
         <div id="learn" class="tab-content active">
             <div class="lesson-section">
@@ -723,7 +741,10 @@
 async function saveLessonScore(score) {
     const user = JSON.parse(localStorage.getItem("user"));
 
-    if (!user || !user.id) return;
+    if (!user || !user.id) {
+        console.log("No logged-in user. Score will only be saved locally.");
+        return;
+    }
 
     try {
         const res = await fetch(
@@ -736,12 +757,17 @@ async function saveLessonScore(score) {
                 body: JSON.stringify({
                     user_id: user.id,
                     lesson_name: "pronoun",
-                    score: score
+                    score: Number(score)
                 })
             }
         );
 
+        if (!res.ok) {
+            throw new Error(`Server returned ${res.status}`);
+        }
+
         const data = await res.json();
+
         console.log("Pronoun score saved:", data);
 
     } catch (error) {
@@ -749,25 +775,34 @@ async function saveLessonScore(score) {
     }
 }
         // Tab switching
-        function showTab(tabName) {
-            // Hide all tabs
-            document.querySelectorAll('.tab-content').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            
-            // Show selected tab
-            document.getElementById(tabName).classList.add('active');
-            event.target.classList.add('active');
-            
-            // Update progress when viewing progress tab
-            if (tabName === 'progress') {
-                updateProgressDisplay();
-            }
-        }
+function showTab(tabName, button) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
 
+    // Remove active state from all tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    // Show selected tab
+    const selectedTab = document.getElementById(tabName);
+
+    if (selectedTab) {
+        selectedTab.classList.add('active');
+    }
+
+    // Activate clicked button
+    if (button) {
+        button.classList.add('active');
+    }
+
+    // Update progress when viewing progress tab
+    if (tabName === 'progress') {
+        updateProgressDisplay();
+    }
+}
         // Drag and Drop functionality
         function initializeDragDrop() {
             const draggableWords = document.querySelectorAll('.draggable-word');
@@ -811,49 +846,77 @@ async function saveLessonScore(score) {
             }
         }
 
-        function handleDrop(e) {
-            e.preventDefault();
-            const dropZone = e.target.closest('.drop-zone');
-            dropZone.classList.remove('drag-over');
-            
-            const wordText = e.dataTransfer.getData('text/plain');
-            const wordType = e.dataTransfer.getData('data-type');
-            const zoneCategory = dropZone.dataset.category;
-            
-            // Find the dragged element
-            const draggedElement = Array.from(document.querySelectorAll('.draggable-word')).find(
-                el => el.textContent === wordText && el.dataset.type === wordType
-            );
-            
-            if (draggedElement) {
-                // Remove from current location
-                draggedElement.remove();
-                
-                // Create new element in drop zone
-                const newElement = document.createElement('span');
-                newElement.className = 'example-tag';
-                newElement.textContent = wordText;
-                newElement.style.cursor = 'pointer';
-                newElement.onclick = () => returnToBank(newElement, wordType);
-                
-                dropZone.querySelector('.dropped-words').appendChild(newElement);
-                
-                // Check if correct
-if (wordType === zoneCategory) {
-    dragScore++;
-    newElement.style.background = '#28a745';
-    newElement.dataset.correct = "true";
-    showFeedback('Correct! Great job! 🎉', 'correct');
-} else {
-    newElement.style.background = '#dc3545';
-    newElement.dataset.correct = "false";
-    showFeedback('Not quite right. Try again! 🤔', 'incorrect');
-}
-                
-               updateDragScore();
+function handleDrop(e) {
+    e.preventDefault();
 
-            }
-        }
+    const dropZone = e.target.closest('.drop-zone');
+
+    if (!dropZone) {
+        return;
+    }
+
+    dropZone.classList.remove('drag-over');
+
+    const wordText = e.dataTransfer.getData('text/plain');
+    const wordType = e.dataTransfer.getData('data-type');
+    const zoneCategory = dropZone.dataset.category;
+
+    // Find the dragged element
+    const draggedElement = Array.from(
+        document.querySelectorAll('.draggable-word')
+    ).find(el =>
+        el.textContent === wordText &&
+        el.dataset.type === wordType
+    );
+
+    if (!draggedElement) {
+        return;
+    }
+
+    // Remove from word bank
+    draggedElement.remove();
+
+    // Create element in drop zone
+    const newElement = document.createElement('span');
+
+    newElement.className = 'example-tag';
+    newElement.textContent = wordText;
+    newElement.style.cursor = 'pointer';
+    newElement.dataset.type = wordType;
+
+    // Check answer
+    const isCorrect = wordType === zoneCategory;
+
+    newElement.dataset.correct = isCorrect ? "true" : "false";
+
+    if (isCorrect) {
+        dragScore++;
+        newElement.style.background = '#28a745';
+
+        showFeedback(
+            'Correct! Great job! 🎉',
+            'correct'
+        );
+    } else {
+        newElement.style.background = '#dc3545';
+
+        showFeedback(
+            'Not quite right. Try again! 🤔',
+            'incorrect'
+        );
+    }
+
+    // Allow returning word to bank
+    newElement.onclick = function () {
+        returnToBank(newElement, wordType);
+    };
+
+    dropZone
+        .querySelector('.dropped-words')
+        .appendChild(newElement);
+
+    updateDragScore();
+}
 
 function returnToBank(element, wordType) {
     const wordText = element.textContent;
@@ -862,23 +925,31 @@ function returnToBank(element, wordType) {
     element.remove();
 
     const newDraggable = document.createElement('div');
+
     newDraggable.className = 'draggable-word';
     newDraggable.draggable = true;
     newDraggable.dataset.type = wordType;
     newDraggable.textContent = wordText;
 
-    newDraggable.addEventListener('dragstart', handleDragStart);
-    newDraggable.addEventListener('dragend', handleDragEnd);
+    newDraggable.addEventListener(
+        'dragstart',
+        handleDragStart
+    );
+
+    newDraggable.addEventListener(
+        'dragend',
+        handleDragEnd
+    );
 
     document.getElementById('wordBank').appendChild(newDraggable);
 
+    // If it was previously correct, remove the point
     if (wasCorrect) {
-        dragScore--;
+        dragScore = Math.max(0, dragScore - 1);
     }
 
     updateDragScore();
 }
-
 function updateDragScore() {
     document.getElementById('dragScore').textContent = dragScore;
 
@@ -894,8 +965,8 @@ function updateDragScore() {
     // Save best score locally
     saveProgress();
 
-    // Save score to Supabase
-
+    // Save current score to the server
+    saveLessonScore(dragScore);
 }
 
         function resetDragDrop() {
