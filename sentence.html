@@ -669,8 +669,7 @@
                     <!-- Quiz questions will be loaded here -->
                 </div>
 
-                <button class="btn btn-success" onclick="startQuiz()">Start New Quiz</button>
-                <button class="btn" onclick="resetQuiz()">Reset Score</button>
+                <button id="start-btn" class="btn btn-success" onclick="startQuiz()">Start New Quiz</button>
             </div>
         </div>
     </div>
@@ -826,6 +825,13 @@
             currentQuestionIndex = 0;
             currentScore = 0;
             updateScore();
+            
+            // Hide the start button after clicking once
+            const startBtn = document.getElementById('start-btn');
+            if (startBtn) {
+                startBtn.style.display = 'none';
+            }
+
             loadQuizQuestion();
         }
 
@@ -917,15 +923,11 @@
             document.getElementById('total').textContent = quizQuestions.length;
         }
 
-        function resetQuiz() {
+        document.addEventListener('DOMContentLoaded', function() {
             currentScore = 0;
             currentQuestionIndex = 0;
             updateScore();
             document.getElementById('quiz-container').innerHTML = '<p>Click "Start New Quiz" to begin!</p>';
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            resetQuiz();
         });
     </script>
 </body>
