@@ -267,123 +267,257 @@
         </div>
     </footer>
 
-    <!-- Scripts -->
-    <script>
-        function navigateTo(page) {
-            window.location.href = page;
-        }
+  <!-- Scripts -->
+<script>
+    function navigateTo(page) {
+        window.location.href = page;
+    }
 
-        function toggleGrammarSection() {
-            const grammarTopics = document.getElementById('grammarTopics');
-            if (grammarTopics.classList.contains('hidden')) {
-                grammarTopics.classList.remove('hidden');
-                grammarTopics.scrollIntoView({ behavior: 'smooth' });
-            } else {
-                grammarTopics.classList.add('hidden');
-            }
-        }
+    function toggleGrammarSection() {
+        const grammarTopics = document.getElementById('grammarTopics');
 
-        // Close dropdowns when clicking outside
-        document.addEventListener('click', function(event) {
-            const dropdowns = document.querySelectorAll('.dropdown');
-            dropdowns.forEach(dropdown => {
-                if (!dropdown.contains(event.target)) {
-                    const menu = dropdown.querySelector('.dropdown-menu');
+        if (grammarTopics.classList.contains('hidden')) {
+            grammarTopics.classList.remove('hidden');
+            grammarTopics.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            grammarTopics.classList.add('hidden');
+        }
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+        const dropdowns = document.querySelectorAll('.dropdown');
+
+        dropdowns.forEach(dropdown => {
+            if (!dropdown.contains(event.target)) {
+                const menu = dropdown.querySelector('.dropdown-menu');
+
+                if (menu) {
                     menu.classList.add('hidden');
                 }
-            });
+            }
         });
+    });
 
-        // Show dropdown menus on click for mobile
-        document.querySelectorAll('.dropdown button').forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.preventDefault();
-                const menu = this.nextElementSibling;
-                menu.classList.toggle('hidden');
+    // Show dropdown menus on click
+    document.querySelectorAll('.dropdown button').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+
+            const menu = this.nextElementSibling;
+
+            // Close other dropdowns first
+            document.querySelectorAll('.dropdown-menu').forEach(otherMenu => {
+                if (otherMenu !== menu) {
+                    otherMenu.classList.add('hidden');
+                }
             });
+
+            menu.classList.toggle('hidden');
         });
+    });
 
-        const user = JSON.parse(localStorage.getItem("user"));
 
-        async function checkPretest() {
-            if (!user) return;
+    // ==========================================
+    // USER
+    // ==========================================
 
-            try {
-                const res = await fetch(
-                    "https://grammarwizard-api.official-austin1228.workers.dev/check-pretest?user_id=" + user.id
-                );
-                const data = await res.json();
+    const user = JSON.parse(localStorage.getItem("user"));
 
-                const cards = [
-                    "grammarCard",
-                    "sentenceCard",
-                    "gamesCard",
-                    "posttestCard",
-                    "finalCard"
-                ];
 
-                if (data.completed) {
-                    cards.forEach(unlockCard);
+    // ==========================================
+    // CHECK PRETEST
+    // ==========================================
 
-                    const pretest = document.getElementById("pretestCard");
+    async function checkPretest() {
+
+        if (!user) {
+            console.log("No user logged in.");
+            return;
+        }
+
+        try {
+
+            const res = await fetch(
+                "https://grammarwizard-api.official-austin1228.workers.dev/check-pretest?user_id=" + user.id
+            );
+
+            if (!res.ok) {
+                throw new Error("Failed to check pretest status.");
+            }
+
+            const data = await res.json();
+
+            console.log("Pretest status:", data);
+
+
+            // ==========================================
+            // CARDS THAT REQUIRE PRETEST
+            // ==========================================
+
+            const cardsAfterPretest = [
+                "grammarCard",
+                "sentenceCard",
+                "gamesCard"
+            ];
+
+
+            // ==========================================
+            // POSTTEST AND FINAL ACTIVITY
+            // STAY LOCKED
+            // ==========================================
+
+            const cardsStillLocked = [
+                "posttestCard",
+                "finalCard"
+            ];
+
+
+            // ==========================================
+            // PRETEST COMPLETED
+            // ==========================================
+
+            if (data.completed) {
+
+                // Unlock Grammar, Sentences and Games
+                cardsAfterPretest.forEach(unlockCard);
+
+
+                // Keep Posttest and Final Activity locked
+                cardsStillLocked.forEach(lockCard);
+
+
+                // Mark Pretest as completed
+                const pretest = document.getElementById("pretestCard");
+
+                if (pretest) {
+
                     pretest.style.pointerEvents = "none";
                     pretest.style.opacity = "0.8";
                     pretest.style.position = "relative";
 
+
+                    // Add completed checkmark
                     if (!pretest.querySelector(".completedBadge")) {
+
                         const check = document.createElement("div");
+
                         check.className = "completedBadge";
+
                         check.style.position = "absolute";
                         check.style.top = "10px";
                         check.style.right = "10px";
                         check.style.fontSize = "32px";
+
                         check.textContent = "✅";
+
                         pretest.appendChild(check);
                     }
-                } else {
-                    cards.forEach(lockCard);
                 }
-            } catch (error) {
-                console.error("Error checking pretest status:", error);
+
             }
+
+
+            // ==========================================
+            // PRETEST NOT COMPLETED
+            // ==========================================
+
+            else {
+
+                // Grammar, Sentences and Games stay locked
+                cardsAfterPretest.forEach(lockCard);
+
+                // Posttest and Final Activity also stay locked
+                cardsStillLocked.forEach(lockCard);
+            }
+
+
+        } catch (error) {
+
+            console.error(
+                "Error checking pretest status:",
+                error
+            );
+
+        }
+    }
+
+
+    // ==========================================
+    // UNLOCK CARD
+    // ==========================================
+
+    function unlockCard(id) {
+
+        const card = document.getElementById(id);
+
+        if (!card) {
+            return;
         }
 
-        function unlockCard(id) {
-            const card = document.getElementById(id);
-            if (!card) return;
-            card.style.pointerEvents = "auto";
-            card.style.opacity = "1";
+        card.style.pointerEvents = "auto";
+        card.style.opacity = "1";
+        card.style.position = "relative";
 
-            const lock = card.querySelector(".lockOverlay");
-            if (lock) lock.remove();
+
+        // Remove lock overlay
+        const lock = card.querySelector(".lockOverlay");
+
+        if (lock) {
+            lock.remove();
+        }
+    }
+
+
+    // ==========================================
+    // LOCK CARD
+    // ==========================================
+
+    function lockCard(id) {
+
+        const card = document.getElementById(id);
+
+        if (!card) {
+            return;
         }
 
-        function lockCard(id) {
-            const card = document.getElementById(id);
-            if (!card) return;
-            card.style.pointerEvents = "none";
-            card.style.opacity = "0.5";
-            card.style.position = "relative";
+        card.style.pointerEvents = "none";
+        card.style.opacity = "0.5";
+        card.style.position = "relative";
 
-            if (card.querySelector(".lockOverlay")) return;
 
-            const lock = document.createElement("div");
-            lock.className = "lockOverlay";
-            lock.style.position = "absolute";
-            lock.style.inset = "0";
-            lock.style.display = "flex";
-            lock.style.alignItems = "center";
-            lock.style.justifyContent = "center";
-            lock.style.background = "rgba(0,0,0,.35)";
-            lock.style.borderRadius = "12px";
-            lock.style.fontSize = "48px";
-            lock.textContent = "🔒";
-
-            card.appendChild(lock);
+        // Don't create duplicate locks
+        if (card.querySelector(".lockOverlay")) {
+            return;
         }
 
-        // Initialize pretest check
-        checkPretest();
-    </script>
+
+        // Create lock overlay
+        const lock = document.createElement("div");
+
+        lock.className = "lockOverlay";
+
+        lock.style.position = "absolute";
+        lock.style.inset = "0";
+        lock.style.display = "flex";
+        lock.style.alignItems = "center";
+        lock.style.justifyContent = "center";
+        lock.style.background = "rgba(0,0,0,.35)";
+        lock.style.borderRadius = "12px";
+        lock.style.fontSize = "48px";
+
+        lock.textContent = "🔒";
+
+        card.appendChild(lock);
+    }
+
+
+    // ==========================================
+    // INITIALIZE
+    // ==========================================
+
+    checkPretest();
+
+</script>
 </body>
 </html>
