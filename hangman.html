@@ -2,10 +2,22 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-<link rel="icon" type="image/png" href="favicon.png">
+    <link rel="icon" type="image/png" href="favicon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subject-Verb Agreement Hangman</title>
     <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --error: #ef4444;
+            --accent: #f59e0b;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -13,244 +25,261 @@
         }
         
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
+            color: var(--text-dark);
         }
         
         .game-container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-            padding: 40px;
-            max-width: 800px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.37);
+            padding: 32px;
+            max-width: 850px;
             width: 100%;
             text-align: center;
         }
         
         .header {
-            margin-bottom: 30px;
-        }
-        
-        .title {
-            font-size: 2.5rem;
-            color: #4a5568;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-        
-        .subtitle {
-            font-size: 1.2rem;
-            color: #718096;
             margin-bottom: 20px;
         }
         
+        .title {
+            font-size: 2.2rem;
+            color: #0f172a;
+            margin-bottom: 6px;
+            font-weight: 800;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+        
         .level-info {
-            background: linear-gradient(135deg, #4299e1, #3182ce);
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
             color: white;
-            padding: 15px 25px;
-            border-radius: 25px;
+            padding: 8px 20px;
+            border-radius: 20px;
             display: inline-block;
-            font-weight: bold;
-            margin-bottom: 30px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .stat-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0f172a;
         }
         
         .hangman-display {
-            font-family: 'Courier New', monospace;
-            font-size: 1.2rem;
-            background: #f7fafc;
-            border: 3px solid #e2e8f0;
-            border-radius: 15px;
-            padding: 30px;
-            margin: 20px 0;
-            min-height: 250px;
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 15px;
+            margin: 15px 0;
+            height: 200px;
             display: flex;
             align-items: center;
             justify-content: center;
-            white-space: pre-line;
-            line-height: 1.2;
         }
         
         .hangman-svg {
-            width: 200px;
-            height: 250px;
+            width: 160px;
+            height: 180px;
         }
         
         .hangman-part {
-            stroke: #2d3748;
-            stroke-width: 3;
+            stroke: #334155;
+            stroke-width: 4;
+            stroke-linecap: round;
             fill: none;
         }
         
         .hangman-head {
-            stroke: #e53e3e;
-            fill: #fed7d7;
+            stroke: #ef4444;
+            fill: #fee2e2;
+            stroke-width: 3;
         }
         
         .hangman-face {
-            stroke: #2d3748;
+            stroke: #334155;
             stroke-width: 2;
-            fill: #2d3748;
+            fill: #334155;
         }
         
         .sentence-container {
-            background: #edf2f7;
-            border-radius: 15px;
-            padding: 25px;
-            margin: 20px 0;
-            font-size: 1.3rem;
-            line-height: 1.6;
+            background: #e0e7ff;
+            border-left: 5px solid var(--primary);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 15px 0;
+            font-size: 1.15rem;
+            line-height: 1.5;
+            color: #1e1b4b;
+            text-align: left;
         }
         
         .word-display {
-            font-family: 'Courier New', monospace;
-            font-size: 2rem;
-            font-weight: bold;
-            color: #2d3748;
-            letter-spacing: 8px;
-            margin: 20px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 10px;
+            margin: 15px 0;
+            min-height: 45px;
         }
         
         .alphabet {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
-            gap: 10px;
-            margin: 30px 0;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
+            grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+            gap: 8px;
+            margin: 20px 0;
         }
         
         .letter-btn {
-            background: linear-gradient(135deg, #48bb78, #38a169);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            padding: 15px;
+            background: #ffffff;
+            color: #334155;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            height: 45px;
             font-size: 1.1rem;
-            font-weight: bold;
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
         }
         
-        .letter-btn:hover {
+        .letter-btn:hover:not(:disabled) {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
         }
         
         .letter-btn:disabled {
-            background: #cbd5e0;
+            background: #e2e8f0;
+            color: #94a3b8;
+            border-color: #cbd5e1;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
         }
         
         .game-controls {
-            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
         }
         
         .control-btn {
-            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            background: #3b82f6;
             color: white;
             border: none;
-            border-radius: 25px;
-            padding: 15px 30px;
-            font-size: 1.1rem;
-            font-weight: bold;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
             cursor: pointer;
-            margin: 0 10px;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-btn.accent {
+            background: var(--accent);
+        }
+
+        .control-btn.secondary {
+            background: #64748b;
         }
         
         .control-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(237, 137, 54, 0.4);
-        }
-        
-        .stats {
-            display: flex;
-            justify-content: space-around;
-            margin: 20px 0;
-            flex-wrap: wrap;
-        }
-        
-        .stat-item {
-            background: #f7fafc;
-            border-radius: 15px;
-            padding: 15px 20px;
-            margin: 5px;
-            min-width: 120px;
-        }
-        
-        .stat-label {
-            font-size: 0.9rem;
-            color: #718096;
-            margin-bottom: 5px;
-        }
-        
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #2d3748;
+            filter: brightness(0.9);
+            transform: translateY(-1px);
         }
         
         .message {
-            margin: 20px 0;
-            padding: 15px;
+            margin: 15px 0;
+            padding: 12px 16px;
             border-radius: 10px;
-            font-weight: bold;
+            font-weight: 600;
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s ease;
         }
         
         .success {
-            background: #c6f6d5;
-            color: #22543d;
-            border: 2px solid #9ae6b4;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
         }
         
         .error {
-            background: #fed7d7;
-            color: #742a2a;
-            border: 2px solid #fc8181;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
         }
         
         .explanation {
-            background: #bee3f8;
-            color: #2a4365;
-            border: 2px solid #90cdf4;
+            background: #f0f9ff;
+            color: #075985;
+            border: 1px solid #bae6fd;
             text-align: left;
-            font-size: 1rem;
             line-height: 1.5;
         }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
         
-        @media (max-width: 768px) {
-            .game-container {
-                padding: 20px;
-            }
-            
-            .title {
-                font-size: 2rem;
-            }
-            
-            .word-display {
-                font-size: 1.5rem;
-                letter-spacing: 4px;
-            }
-            
-            .alphabet {
-                grid-template-columns: repeat(6, 1fr);
-            }
+        @media (max-width: 640px) {
+            .game-container { padding: 20px; }
+            .title { font-size: 1.6rem; }
+            .word-display { font-size: 1.6rem; letter-spacing: 4px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .alphabet { grid-template-columns: repeat(7, 1fr); }
+            .letter-btn { height: 38px; font-size: 0.95rem; }
         }
     </style>
 </head>
 <body>
     <div class="game-container">
         <div class="header">
-            <h1 class="title">📚 Subject-Verb Agreement Hangman</h1>
-            <p class="subtitle">Master grammar while having fun!</p>
+            <h1 class="title">📚 Subject-Verb Agreement</h1>
+            <p class="subtitle">Complete the sentences to solve the hangman!</p>
             <div class="level-info" id="levelInfo">Level 1: Simple Present Tense</div>
         </div>
         
@@ -269,11 +298,11 @@
             </div>
             <div class="stat-item">
                 <div class="stat-label">Wrong Guesses</div>
-                <div class="stat-value" id="wrongGuesses">0</div>
+                <div class="stat-value" id="wrongGuesses">0 / 6</div>
             </div>
         </div>
         
-        <div class="hangman-display" id="hangmanDisplay">
+        <div class="hangman-display">
             <svg class="hangman-svg" viewBox="0 0 200 250">
                 <!-- Gallows -->
                 <line x1="10" y1="230" x2="150" y2="230" class="hangman-part" id="base"/>
@@ -285,18 +314,18 @@
                 <circle cx="120" cy="65" r="15" class="hangman-head" id="head" style="display: none;"/>
                 <circle cx="115" cy="62" r="2" class="hangman-face" id="leftEye" style="display: none;"/>
                 <circle cx="125" cy="62" r="2" class="hangman-face" id="rightEye" style="display: none;"/>
-                <path d="M 115 70 Q 120 75 125 70" class="hangman-face" id="mouth" style="display: none; fill: none;"/>
+                <path d="M 115 72 Q 120 76 125 72" class="hangman-face" id="mouth" style="display: none; fill: none;"/>
                 
-                <line x1="120" y1="80" x2="120" y2="160" class="hangman-part" id="body" style="display: none;"/>
-                <line x1="120" y1="100" x2="90" y2="130" class="hangman-part" id="leftArm" style="display: none;"/>
-                <line x1="120" y1="100" x2="150" y2="130" class="hangman-part" id="rightArm" style="display: none;"/>
-                <line x1="120" y1="160" x2="90" y2="200" class="hangman-part" id="leftLeg" style="display: none;"/>
-                <line x1="120" y1="160" x2="150" y2="200" class="hangman-part" id="rightLeg" style="display: none;"/>
+                <line x1="120" y1="80" x2="120" y2="150" class="hangman-part" id="body" style="display: none;"/>
+                <line x1="120" y1="95" x2="90" y2="125" class="hangman-part" id="leftArm" style="display: none;"/>
+                <line x1="120" y1="95" x2="150" y2="125" class="hangman-part" id="rightArm" style="display: none;"/>
+                <line x1="120" y1="150" x2="95" y2="195" class="hangman-part" id="leftLeg" style="display: none;"/>
+                <line x1="120" y1="150" x2="145" y2="195" class="hangman-part" id="rightLeg" style="display: none;"/>
             </svg>
         </div>
         
         <div class="sentence-container" id="sentenceContainer">
-            Click "New Game" to begin your grammar adventure!
+            Click "Start Game" to begin!
         </div>
         
         <div class="word-display" id="wordDisplay">_ _ _ _ _</div>
@@ -305,552 +334,69 @@
         
         <div id="message"></div>
         
-        <div class="game-controls">
-            <button class="control-btn" onclick="goHome()">🏠 Home</button>
-            <button class="control-btn" onclick="newGame()">Start Game</button>
-            <button class="control-btn" onclick="nextActivity()">Next Activity</button>
+        <div class="game-controls" id="mainControls">
+            <button class="control-btn secondary" onclick="goHome()">🏠 Home</button>
+            <button class="control-btn" onclick="newGame()">Reset Game</button>
+            <button class="control-btn accent" onclick="nextActivity()">Next Word</button>
             <button class="control-btn" onclick="nextLevel()">Next Level</button>
-            <button class="control-btn" onclick="showHint()">Hint</button>
+            <button class="control-btn secondary" onclick="showHint()">💡 Hint</button>
         </div>
         
         <div id="gameOverControls" class="game-controls" style="display: none;">
-            <button class="control-btn" onclick="restartCurrentWord()">Try Again</button>
+            <button class="control-btn accent" onclick="restartCurrentWord()">Try Again</button>
             <button class="control-btn" onclick="skipToNextWord()">Skip Word</button>
-            <button class="control-btn" onclick="newGame()">Start Game</button>
         </div>
     </div>
 
     <script>
-        // Game data organized by levels with 5 activities each
         const gameData = {
             1: {
                 name: "Simple Present Tense",
                 activities: [
-                    {
-                        type: "Basic Singular/Plural",
-                        words: [
-                            {
-                                word: "RUNS",
-                                sentence: "The dog _____ in the park every morning.",
-                                explanation: "Use 'runs' because 'dog' is singular (third person singular takes -s ending)."
-                            },
-                            {
-                                word: "PLAY",
-                                sentence: "The children _____ soccer after school.",
-                                explanation: "Use 'play' because 'children' is plural (no -s ending needed)."
-                            },
-                            {
-                                word: "EATS",
-                                sentence: "She _____ breakfast at 7 AM.",
-                                explanation: "Use 'eats' because 'she' is singular third person (takes -s ending)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Third Person Singular",
-                        words: [
-                            {
-                                word: "WORKS",
-                                sentence: "My father _____ at the hospital.",
-                                explanation: "Use 'works' because 'father' is singular (third person singular takes -s ending)."
-                            },
-                            {
-                                word: "TEACHES",
-                                sentence: "Mrs. Smith _____ mathematics at our school.",
-                                explanation: "Use 'teaches' because 'Mrs. Smith' is singular (third person singular takes -es ending)."
-                            },
-                            {
-                                word: "DRIVES",
-                                sentence: "He _____ to work every day.",
-                                explanation: "Use 'drives' because 'he' is singular third person (takes -s ending)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Plural Subjects",
-                        words: [
-                            {
-                                word: "SWIM",
-                                sentence: "We _____ in the pool every summer.",
-                                explanation: "Use 'swim' because 'we' is plural (no -s ending needed)."
-                            },
-                            {
-                                word: "STUDY",
-                                sentence: "They _____ hard for their exams.",
-                                explanation: "Use 'study' because 'they' is plural (no -s ending needed)."
-                            },
-                            {
-                                word: "LIVE",
-                                sentence: "My grandparents _____ in Florida.",
-                                explanation: "Use 'live' because 'grandparents' is plural (no -s ending needed)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "First Person",
-                        words: [
-                            {
-                                word: "LIKE",
-                                sentence: "I _____ chocolate ice cream.",
-                                explanation: "Use 'like' because 'I' is first person (no -s ending needed)."
-                            },
-                            {
-                                word: "WALK",
-                                sentence: "I _____ to school every morning.",
-                                explanation: "Use 'walk' because 'I' is first person (no -s ending needed)."
-                            },
-                            {
-                                word: "ENJOY",
-                                sentence: "I _____ reading mystery novels.",
-                                explanation: "Use 'enjoy' because 'I' is first person (no -s ending needed)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Mixed Practice",
-                        words: [
-                            {
-                                word: "LOVES",
-                                sentence: "The cat _____ sleeping in the sun.",
-                                explanation: "Use 'loves' because 'cat' is singular (third person singular takes -s ending)."
-                            },
-                            {
-                                word: "HELP",
-                                sentence: "You _____ me with my homework.",
-                                explanation: "Use 'help' because 'you' doesn't take -s ending in present tense."
-                            },
-                            {
-                                word: "DANCE",
-                                sentence: "The performers _____ beautifully on stage.",
-                                explanation: "Use 'dance' because 'performers' is plural (no -s ending needed)."
-                            }
-                        ]
-                    }
+                    { type: "Basic Singular/Plural", words: [
+                        { word: "RUNS", sentence: "The dog _____ in the park every morning.", explanation: "Use 'runs' because 'dog' is singular." },
+                        { word: "PLAY", sentence: "The children _____ soccer after school.", explanation: "Use 'play' because 'children' is plural." },
+                        { word: "EATS", sentence: "She _____ breakfast at 7 AM.", explanation: "Use 'eats' because 'she' is third-person singular." }
+                    ]},
+                    { type: "Third Person Singular", words: [
+                        { word: "WORKS", sentence: "My father _____ at the hospital.", explanation: "'Father' is singular third-person." },
+                        { word: "TEACHES", sentence: "Mrs. Smith _____ mathematics.", explanation: "'Mrs. Smith' requires the singular -es ending." },
+                        { word: "DRIVES", sentence: "He _____ to work every day.", explanation: "'He' takes a singular verb ending in -s." }
+                    ]},
+                    { type: "Plural Subjects", words: [
+                        { word: "SWIM", sentence: "We _____ in the pool every summer.", explanation: "'We' is plural, so no -s is needed." },
+                        { word: "STUDY", sentence: "They _____ hard for their exams.", explanation: "'They' is plural." },
+                        { word: "LIVE", sentence: "My grandparents _____ in Florida.", explanation: "'Grandparents' is plural." }
+                    ]},
+                    { type: "First Person", words: [
+                        { word: "LIKE", sentence: "I _____ chocolate ice cream.", explanation: "'I' takes base form verb in present tense." },
+                        { word: "WALK", sentence: "I _____ to school every morning.", explanation: "'I' takes base verb form." },
+                        { word: "ENJOY", sentence: "I _____ reading mystery novels.", explanation: "'I' takes base form." }
+                    ]},
+                    { type: "Mixed Practice", words: [
+                        { word: "LOVES", sentence: "The cat _____ sleeping in the sun.", explanation: "'Cat' is singular." },
+                        { word: "HELP", sentence: "You _____ me with my homework.", explanation: "'You' uses base form verb." },
+                        { word: "DANCE", sentence: "The performers _____ beautifully on stage.", explanation: "'Performers' is plural." }
+                    ]}
                 ]
             },
             2: {
                 name: "Present Continuous",
                 activities: [
-                    {
-                        type: "IS + Verb-ing",
-                        words: [
-                            {
-                                word: "RUNNING",
-                                sentence: "The athlete is _____ very fast today.",
-                                explanation: "Use 'running' with 'is' for present continuous (be + verb-ing)."
-                            },
-                            {
-                                word: "COOKING",
-                                sentence: "Mom is _____ dinner in the kitchen.",
-                                explanation: "Use 'cooking' with 'is' for present continuous (be + verb-ing)."
-                            },
-                            {
-                                word: "SINGING",
-                                sentence: "The bird is _____ a beautiful song.",
-                                explanation: "Use 'singing' with 'is' for present continuous (be + verb-ing)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "ARE + Verb-ing",
-                        words: [
-                            {
-                                word: "STUDYING",
-                                sentence: "The students are _____ for their exams.",
-                                explanation: "Use 'studying' with 'are' for present continuous (be + verb-ing)."
-                            },
-                            {
-                                word: "PLAYING",
-                                sentence: "The kids are _____ outside right now.",
-                                explanation: "Use 'playing' with 'are' for present continuous (be + verb-ing)."
-                            },
-                            {
-                                word: "WORKING",
-                                sentence: "The employees are _____ late tonight.",
-                                explanation: "Use 'working' with 'are' for present continuous (be + verb-ing)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "AM + Verb-ing",
-                        words: [
-                            {
-                                word: "READING",
-                                sentence: "I am _____ a fascinating book.",
-                                explanation: "Use 'reading' with 'am' for present continuous (be + verb-ing)."
-                            },
-                            {
-                                word: "WRITING",
-                                sentence: "I am _____ a letter to my friend.",
-                                explanation: "Use 'writing' with 'am' for present continuous (be + verb-ing)."
-                            },
-                            {
-                                word: "LEARNING",
-                                sentence: "I am _____ Spanish this semester.",
-                                explanation: "Use 'learning' with 'am' for present continuous (be + verb-ing)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Negative Forms",
-                        words: [
-                            {
-                                word: "SLEEPING",
-                                sentence: "The baby is not _____ right now.",
-                                explanation: "Use 'sleeping' with 'is not' for negative present continuous."
-                            },
-                            {
-                                word: "TALKING",
-                                sentence: "We are not _____ during the movie.",
-                                explanation: "Use 'talking' with 'are not' for negative present continuous."
-                            },
-                            {
-                                word: "EATING",
-                                sentence: "I am not _____ meat anymore.",
-                                explanation: "Use 'eating' with 'am not' for negative present continuous."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Question Forms",
-                        words: [
-                            {
-                                word: "COMING",
-                                sentence: "Is she _____ to the party tonight?",
-                                explanation: "Use 'coming' in question form with 'is' for present continuous."
-                            },
-                            {
-                                word: "WATCHING",
-                                sentence: "Are you _____ the game on TV?",
-                                explanation: "Use 'watching' in question form with 'are' for present continuous."
-                            },
-                            {
-                                word: "LEAVING",
-                                sentence: "Are they _____ early today?",
-                                explanation: "Use 'leaving' in question form with 'are' for present continuous."
-                            }
-                        ]
-                    }
-                ]
-            },
-            3: {
-                name: "Past Tense Agreement",
-                activities: [
-                    {
-                        type: "Was/Were Basic",
-                        words: [
-                            {
-                                word: "WERE",
-                                sentence: "The students _____ excited about the field trip.",
-                                explanation: "Use 'were' because 'students' is plural (plural subjects take 'were')."
-                            },
-                            {
-                                word: "WAS",
-                                sentence: "The teacher _____ explaining the lesson clearly.",
-                                explanation: "Use 'was' because 'teacher' is singular (singular subjects take 'was')."
-                            },
-                            {
-                                word: "WERE",
-                                sentence: "You _____ late for the meeting yesterday.",
-                                explanation: "Use 'were' because 'you' always takes 'were' in past tense."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Regular Past Verbs",
-                        words: [
-                            {
-                                word: "WALKED",
-                                sentence: "She _____ to school yesterday morning.",
-                                explanation: "Use 'walked' for past tense (regular verbs add -ed for past tense)."
-                            },
-                            {
-                                word: "PLAYED",
-                                sentence: "The children _____ in the park all afternoon.",
-                                explanation: "Use 'played' for past tense (regular verbs add -ed for past tense)."
-                            },
-                            {
-                                word: "WORKED",
-                                sentence: "He _____ overtime last week.",
-                                explanation: "Use 'worked' for past tense (regular verbs add -ed for past tense)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Irregular Past Verbs",
-                        words: [
-                            {
-                                word: "WENT",
-                                sentence: "They _____ to the movies last weekend.",
-                                explanation: "Use 'went' as the past tense of 'go' (irregular verb)."
-                            },
-                            {
-                                word: "CAME",
-                                sentence: "My friends _____ to visit me yesterday.",
-                                explanation: "Use 'came' as the past tense of 'come' (irregular verb)."
-                            },
-                            {
-                                word: "TOOK",
-                                sentence: "She _____ the bus to work this morning.",
-                                explanation: "Use 'took' as the past tense of 'take' (irregular verb)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Past Continuous",
-                        words: [
-                            {
-                                word: "RUNNING",
-                                sentence: "He was _____ when it started to rain.",
-                                explanation: "Use 'running' with 'was' for past continuous (was/were + verb-ing)."
-                            },
-                            {
-                                word: "STUDYING",
-                                sentence: "We were _____ when the power went out.",
-                                explanation: "Use 'studying' with 'were' for past continuous (was/were + verb-ing)."
-                            },
-                            {
-                                word: "SLEEPING",
-                                sentence: "The baby was _____ peacefully.",
-                                explanation: "Use 'sleeping' with 'was' for past continuous (was/were + verb-ing)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Past Perfect",
-                        words: [
-                            {
-                                word: "HAD",
-                                sentence: "The family _____ a wonderful vacation.",
-                                explanation: "Use 'had' as the past tense of 'have' (same form for all subjects)."
-                            },
-                            {
-                                word: "FINISHED",
-                                sentence: "She had _____ her homework before dinner.",
-                                explanation: "Use 'finished' with 'had' for past perfect (had + past participle)."
-                            },
-                            {
-                                word: "SEEN",
-                                sentence: "They had _____ that movie before.",
-                                explanation: "Use 'seen' with 'had' for past perfect (had + past participle)."
-                            }
-                        ]
-                    }
-                ]
-            },
-            4: {
-                name: "Complex Subjects",
-                activities: [
-                    {
-                        type: "Either/Or - Neither/Nor",
-                        words: [
-                            {
-                                word: "IS",
-                                sentence: "Either the cat or the dog _____ sleeping on the couch.",
-                                explanation: "Use 'is' because with 'either...or', the verb agrees with the closer subject ('dog' is singular)."
-                            },
-                            {
-                                word: "ARE",
-                                sentence: "Neither the books nor the papers _____ on the desk.",
-                                explanation: "Use 'are' because with 'neither...nor', the verb agrees with the closer subject ('papers' is plural)."
-                            },
-                            {
-                                word: "WANTS",
-                                sentence: "Either my sister or my brother _____ to go first.",
-                                explanation: "Use 'wants' because with 'either...or', the verb agrees with the closer subject ('brother' is singular)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Indefinite Pronouns",
-                        words: [
-                            {
-                                word: "ENJOYS",
-                                sentence: "Everyone in the class _____ the new teacher.",
-                                explanation: "Use 'enjoys' because 'everyone' is always singular (indefinite pronouns are usually singular)."
-                            },
-                            {
-                                word: "HAS",
-                                sentence: "Someone _____ left their bag in the classroom.",
-                                explanation: "Use 'has' because 'someone' is always singular (indefinite pronouns are usually singular)."
-                            },
-                            {
-                                word: "KNOWS",
-                                sentence: "Nobody _____ the answer to that question.",
-                                explanation: "Use 'knows' because 'nobody' is always singular (indefinite pronouns are usually singular)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Collective Nouns",
-                        words: [
-                            {
-                                word: "HAVE",
-                                sentence: "The team of players _____ practiced hard this season.",
-                                explanation: "Use 'have' because we're focusing on the individual players (collective noun treated as plural)."
-                            },
-                            {
-                                word: "IS",
-                                sentence: "The jury _____ still deliberating the case.",
-                                explanation: "Use 'is' because 'jury' is acting as a single unit (collective noun treated as singular)."
-                            },
-                            {
-                                word: "ARE",
-                                sentence: "The family _____ all going on vacation together.",
-                                explanation: "Use 'are' because we're thinking of individual family members (collective noun treated as plural)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Quantifiers",
-                        words: [
-                            {
-                                word: "NEEDS",
-                                sentence: "Each of the students _____ to submit their assignment.",
-                                explanation: "Use 'needs' because 'each' is always singular (even when followed by plural noun)."
-                            },
-                            {
-                                word: "HAVE",
-                                sentence: "All of the cookies _____ been eaten.",
-                                explanation: "Use 'have' because 'all' refers to multiple cookies (plural)."
-                            },
-                            {
-                                word: "IS",
-                                sentence: "None of the milk _____ left in the fridge.",
-                                explanation: "Use 'is' because 'milk' is uncountable (none + uncountable noun = singular)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Compound Subjects",
-                        words: [
-                            {
-                                word: "ARE",
-                                sentence: "The teacher and the students _____ working together.",
-                                explanation: "Use 'are' because compound subjects joined by 'and' are usually plural."
-                            },
-                            {
-                                word: "LIKES",
-                                sentence: "My friend as well as I _____ pizza.",
-                                explanation: "Use 'likes' because 'as well as' doesn't create a compound subject - verb agrees with 'friend'."
-                            },
-                            {
-                                word: "ENJOY",
-                                sentence: "Both the cat and the dog _____ playing outside.",
-                                explanation: "Use 'enjoy' because 'both...and' creates a plural compound subject."
-                            }
-                        ]
-                    }
-                ]
-            },
-            5: {
-                name: "Advanced Grammar",
-                activities: [
-                    {
-                        type: "There Is/Are Constructions",
-                        words: [
-                            {
-                                word: "HAVE",
-                                sentence: "There _____ been many changes in the curriculum.",
-                                explanation: "Use 'have' because 'changes' (plural) is the real subject in 'there have been' construction."
-                            },
-                            {
-                                word: "IS",
-                                sentence: "There _____ a problem with the computer system.",
-                                explanation: "Use 'is' because 'problem' (singular) is the real subject in 'there is' construction."
-                            },
-                            {
-                                word: "ARE",
-                                sentence: "There _____ several reasons for this decision.",
-                                explanation: "Use 'are' because 'reasons' (plural) is the real subject in 'there are' construction."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Prepositional Phrases",
-                        words: [
-                            {
-                                word: "SEEMS",
-                                sentence: "The collection of rare books _____ very valuable.",
-                                explanation: "Use 'seems' because 'collection' (singular) is the main subject, not 'books'."
-                            },
-                            {
-                                word: "RUNS",
-                                sentence: "The group of athletes _____ every morning.",
-                                explanation: "Use 'runs' because 'group' (singular) is the main subject, not 'athletes'."
-                            },
-                            {
-                                word: "NEED",
-                                sentence: "The boxes in the attic _____ to be sorted.",
-                                explanation: "Use 'need' because 'boxes' (plural) is the main subject, not 'attic'."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Subjunctive Mood",
-                        words: [
-                            {
-                                word: "WERE",
-                                sentence: "If I _____ you, I would study harder for the test.",
-                                explanation: "Use 'were' in subjunctive mood (contrary-to-fact conditions always use 'were')."
-                            },
-                            {
-                                word: "BE",
-                                sentence: "The teacher insists that he _____ on time for class.",
-                                explanation: "Use 'be' in subjunctive mood (after verbs like 'insist', use base form)."
-                            },
-                            {
-                                word: "WERE",
-                                sentence: "I wish she _____ here to help us.",
-                                explanation: "Use 'were' in subjunctive mood (after 'wish', use 'were' for all persons)."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Special Cases",
-                        words: [
-                            {
-                                word: "REQUIRES",
-                                sentence: "The data from all experiments _____ careful analysis.",
-                                explanation: "Use 'requires' because 'data' can be singular when referring to a collection of information."
-                            },
-                            {
-                                word: "IS",
-                                sentence: "Mathematics _____ my favorite subject in school.",
-                                explanation: "Use 'is' because subjects ending in -s like 'mathematics' are usually singular."
-                            },
-                            {
-                                word: "HAVE",
-                                sentence: "The police _____ arrested the suspect.",
-                                explanation: "Use 'have' because 'police' is always treated as plural."
-                            }
-                        ]
-                    },
-                    {
-                        type: "Money, Time, Distance",
-                        words: [
-                            {
-                                word: "ARE",
-                                sentence: "Ten dollars _____ not enough for lunch these days.",
-                                explanation: "Use 'are' because we're thinking of individual dollars, not the amount as a whole."
-                            },
-                            {
-                                word: "IS",
-                                sentence: "Five miles _____ too far to walk.",
-                                explanation: "Use 'is' because we're thinking of the distance as a single unit."
-                            },
-                            {
-                                word: "SEEMS",
-                                sentence: "Three hours _____ like a long time to wait.",
-                                explanation: "Use 'seems' because we're thinking of the time period as a single unit."
-                            }
-                        ]
-                    }
+                    { type: "IS + Verb-ing", words: [
+                        { word: "RUNNING", sentence: "The athlete is _____ very fast today.", explanation: "Continuous verb following 'is'." },
+                        { word: "COOKING", sentence: "Mom is _____ dinner in the kitchen.", explanation: "Continuous verb following 'is'." },
+                        { word: "SINGING", sentence: "The bird is _____ a beautiful song.", explanation: "Continuous form following 'is'." }
+                    ]},
+                    { type: "ARE + Verb-ing", words: [
+                        { word: "STUDYING", sentence: "The students are _____ for their exams.", explanation: "Plural subject continuous form." },
+                        { word: "PLAYING", sentence: "The kids are _____ outside right now.", explanation: "Plural continuous verb form." },
+                        { word: "WORKING", sentence: "The employees are _____ late tonight.", explanation: "Plural subject continuous form." }
+                    ]}
                 ]
             }
         };
 
-        // Game state
         let currentLevel = 1;
         let currentActivity = 0;
         let currentWordIndex = 0;
@@ -860,52 +406,40 @@
         let maxWrongGuesses = 6;
         let score = 0;
         let gameActive = false;
+        let isLevelCompleted = false;
 
-        // Hangman parts to show progressively
-        const hangmanSequence = [
-            [], // 0 wrong guesses - just the base
-            ['pole'], // 1 wrong guess
-            ['head', 'leftEye', 'rightEye', 'mouth'], // 2 wrong guesses
-            ['body'], // 3 wrong guesses
-            ['leftArm'], // 4 wrong guesses
-            ['rightArm'], // 5 wrong guesses
-            ['leftLeg'], // 6 wrong guesses
-            ['rightLeg'] // 7 wrong guesses (game over)
-        ];
-
-        // Function to update hangman drawing
         function updateHangmanDrawing() {
-            // Hide all parts first
-            const allParts = ['pole', 'top', 'noose', 'head', 'leftEye', 'rightEye', 'mouth', 'body', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
-            allParts.forEach(part => {
-                const element = document.getElementById(part);
-                if (element) element.style.display = 'none';
+            const all = ['pole', 'top', 'noose', 'head', 'leftEye', 'rightEye', 'mouth', 'body', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
+            all.forEach(p => {
+                const el = document.getElementById(p);
+                if(el) el.style.display = 'none';
             });
 
-            // Show parts based on wrong guesses
-            for (let i = 0; i <= wrongGuesses && i < hangmanSequence.length; i++) {
-                hangmanSequence[i].forEach(partId => {
-                    const element = document.getElementById(partId);
-                    if (element) element.style.display = 'block';
+            if (gameActive || wrongGuesses > 0) {
+                ['pole', 'top', 'noose'].forEach(id => {
+                    document.getElementById(id).style.display = 'block';
                 });
             }
 
-            // Always show the gallows structure once game starts
-            if (gameActive || wrongGuesses > 0) {
-                ['pole', 'top', 'noose'].forEach(partId => {
-                    const element = document.getElementById(partId);
-                    if (element) element.style.display = 'block';
-                });
+            if (wrongGuesses >= 1) document.getElementById('head').style.display = 'block';
+            if (wrongGuesses >= 2) document.getElementById('body').style.display = 'block';
+            if (wrongGuesses >= 3) document.getElementById('leftArm').style.display = 'block';
+            if (wrongGuesses >= 4) document.getElementById('rightArm').style.display = 'block';
+            if (wrongGuesses >= 5) document.getElementById('leftLeg').style.display = 'block';
+            if (wrongGuesses >= 6) {
+                document.getElementById('rightLeg').style.display = 'block';
+                document.getElementById('leftEye').style.display = 'block';
+                document.getElementById('rightEye').style.display = 'block';
+                document.getElementById('mouth').style.display = 'block';
             }
         }
 
-        // Initialize the game
         function initGame() {
             createAlphabet();
-            updateDisplay();
+            window.addEventListener('keydown', handleKeyPress);
+            startNewWord();
         }
 
-        // Create alphabet buttons
         function createAlphabet() {
             const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
             const alphabetContainer = document.getElementById('alphabet');
@@ -915,30 +449,38 @@
                 const button = document.createElement('button');
                 button.className = 'letter-btn';
                 button.textContent = letter;
-                button.onclick = () => guessLetter(letter);
+                button.id = `btn-${letter}`;
+                button.onclick = (e) => guessLetter(letter, e.target);
                 alphabetContainer.appendChild(button);
             }
         }
 
-        // Start a new game
+        function handleKeyPress(e) {
+            if(!gameActive) return;
+            const letter = e.key.toUpperCase();
+            if (/^[A-Z]$/.test(letter)) {
+                const btn = document.getElementById(`btn-${letter}`);
+                if (btn && !btn.disabled) {
+                    guessLetter(letter, btn);
+                }
+            }
+        }
+
         function newGame() {
             currentLevel = 1;
             currentActivity = 0;
             currentWordIndex = 0;
             score = 0;
+            isLevelCompleted = false;
             startNewWord();
         }
 
-        // Guess a letter
-        function guessLetter(letter) {
+        function guessLetter(letter, buttonEl) {
             if (!gameActive) return;
 
-            const button = event.target;
-            button.disabled = true;
-            button.style.background = '#cbd5e0';
+            if(buttonEl) buttonEl.disabled = true;
 
             if (currentWord.includes(letter)) {
-                // Correct guess
                 for (let i = 0; i < currentWord.length; i++) {
                     if (currentWord[i] === letter) {
                         guessedWord[i] = letter;
@@ -946,16 +488,22 @@
                 }
                 
                 if (!guessedWord.includes('_')) {
-                    // Word completed
                     gameActive = false;
                     score += (10 - wrongGuesses) * currentLevel;
-                    showMessage("🎉 Excellent! You got it right! Click 'Next Activity' to continue.", 'success');
-                    setTimeout(() => {
-                        showExplanation();
-                    }, 1500);
+                    
+                    const levelData = gameData[currentLevel];
+                    const isLastActivity = currentActivity >= levelData.activities.length - 1;
+                    const isLastWord = currentWordIndex >= levelData.activities[currentActivity].words.length - 1;
+
+                    if (isLastActivity && isLastWord) {
+                        isLevelCompleted = true;
+                        showMessage(`🎉 Level ${currentLevel} Complete! Click "Next Level" to continue!`, 'success');
+                    } else {
+                        showMessage("🎉 Correct! Click 'Next Word' to continue.", 'success');
+                    }
+                    showExplanation();
                 }
             } else {
-                // Wrong guess
                 wrongGuesses++;
                 if (wrongGuesses >= maxWrongGuesses) {
                     gameActive = false;
@@ -967,70 +515,54 @@
             updateDisplay();
         }
 
-        // Show explanation
         function showExplanation() {
             const levelData = gameData[currentLevel];
             const activityData = levelData.activities[currentActivity];
             const wordData = activityData.words[currentWordIndex];
-            showMessage(`📚 Grammar Explanation: ${wordData.explanation}`, 'explanation');
+            showMessage(`📚 <strong>Grammar Tip:</strong> ${wordData.explanation}`, 'explanation');
         }
 
-        // Show hint
         function showHint() {
             if (!gameActive) return;
-            
-            const unguessedLetters = [];
-            for (let i = 0; i < currentWord.length; i++) {
-                if (guessedWord[i] === '_') {
-                    unguessedLetters.push(currentWord[i]);
-                }
-            }
-            
-            if (unguessedLetters.length > 0) {
-                const hintLetter = unguessedLetters[0];
-                showMessage(`💡 Hint: Try the letter "${hintLetter}"`, 'success');
+            const unguessed = currentWord.split('').filter((char, idx) => guessedWord[idx] === '_');
+            if (unguessed.length > 0) {
+                showMessage(`💡 Hint: The word contains the letter "${unguessed[0]}"`, 'success');
             }
         }
 
-        // Next activity
         function nextActivity() {
-            if (!gameActive && guessedWord.join('') === currentWord) {
-                // Only allow progression if current word is completed successfully
-                const levelData = gameData[currentLevel];
-                
-                currentWordIndex++;
-                
-                if (currentWordIndex >= levelData.activities[currentActivity].words.length) {
-                    // Move to next activity
-                    currentWordIndex = 0;
-                    if (currentActivity < levelData.activities.length - 1) {
-                        currentActivity++;
-                        const activityData = levelData.activities[currentActivity];
-                        showMessage(`📝 Moving to: ${activityData.type}`, 'success');
-                        setTimeout(() => {
-                            startNewWord();
-                        }, 2000);
-                    } else {
-                        showMessage("🎯 You've completed all activities in this level! Click 'Next Level' to continue.", 'success');
-                    }
-                } else {
-                    // Next word in same activity
-                    startNewWord();
-                }
-                
-                updateDisplay();
-            } else if (gameActive) {
-                showMessage("⚠️ Please complete the current word first!", 'error');
-            } else {
-                showMessage("⚠️ You must answer correctly to proceed! Try again or skip this word.", 'error');
+            if (gameActive) {
+                showMessage("⚠️ Solve the current word before moving forward!", 'error');
+                return;
             }
+
+            const levelData = gameData[currentLevel];
+            currentWordIndex++;
+            
+            if (currentWordIndex >= levelData.activities[currentActivity].words.length) {
+                currentWordIndex = 0;
+                if (currentActivity < levelData.activities.length - 1) {
+                    currentActivity++;
+                    showMessage(`📝 Moving to Activity ${currentActivity + 1}: ${levelData.activities[currentActivity].type}`, 'success');
+                } else {
+                    isLevelCompleted = true;
+                    showMessage(`🎉 You finished Level ${currentLevel}! Moving to Level ${currentLevel + 1}...`, 'success');
+                    setTimeout(() => {
+                        nextLevel(true);
+                    }, 2000);
+                    return;
+                }
+            }
+            startNewWord();
         }
 
-
-
-        // Start a new word
         function startNewWord() {
+            document.getElementById('gameOverControls').style.display = 'none';
+            document.getElementById('mainControls').style.display = 'flex';
+
             const levelData = gameData[currentLevel];
+            if(!levelData) return;
+            
             const activityData = levelData.activities[currentActivity];
             const wordData = activityData.words[currentWordIndex];
             
@@ -1039,124 +571,80 @@
             wrongGuesses = 0;
             gameActive = true;
 
-            // Reset alphabet buttons
             const buttons = document.querySelectorAll('.letter-btn');
-            buttons.forEach(btn => {
-                btn.disabled = false;
-                btn.style.background = 'linear-gradient(135deg, #48bb78, #38a169)';
-            });
+            buttons.forEach(btn => btn.disabled = false);
 
-            updateDisplay();
             document.getElementById('sentenceContainer').innerHTML = `
-                <strong>Activity: ${activityData.type}</strong><br>
-                <strong>Complete the sentence:</strong><br>
-                ${wordData.sentence}
+                <strong>Topic: ${activityData.type}</strong><br>
+                Fill in the blank: <em>"${wordData.sentence}"</em>
             `;
             document.getElementById('message').innerHTML = '';
+            
+            updateDisplay();
         }
 
-        // Next level
-        function nextLevel() {
+        function nextLevel(autoAdvance = false) {
             const levelData = gameData[currentLevel];
-            
-            // Check if all activities in current level are completed
-            if (currentActivity >= levelData.activities.length - 1 && 
-                currentWordIndex >= levelData.activities[currentActivity].words.length - 1 &&
-                !gameActive && guessedWord.join('') === currentWord) {
-                
-                if (currentLevel < 5) {
-                    currentLevel++;
-                    currentActivity = 0;
-                    currentWordIndex = 0;
-                    updateDisplay();
-                    showMessage(`🎯 Welcome to Level ${currentLevel}: ${gameData[currentLevel].name}!`, 'success');
-                    setTimeout(() => {
-                        startNewWord();
-                    }, 2000);
-                } else {
-                    showMessage("🏆 You've reached the highest level! Keep practicing!", 'success');
-                }
+            const isLastActivity = currentActivity >= levelData.activities.length - 1;
+            const isLastWord = currentWordIndex >= levelData.activities[currentActivity].words.length - 1;
+
+            if (!isLevelCompleted && !autoAdvance && !(isLastActivity && isLastWord && !gameActive)) {
+                showMessage(`⚠️ You must finish all activities in Level ${currentLevel} first!`, 'error');
+                return;
+            }
+
+            if (currentLevel < Object.keys(gameData).length) {
+                currentLevel++;
+                currentActivity = 0;
+                currentWordIndex = 0;
+                isLevelCompleted = false;
+                showMessage(`🎯 Welcome to Level ${currentLevel}: ${gameData[currentLevel].name}!`, 'success');
+                startNewWord();
             } else {
-                showMessage("⚠️ You must complete all activities in this level first!", 'error');
+                showMessage("🏆 Congratulations! You completed all available levels!", 'success');
             }
         }
 
-        // Update display
         function updateDisplay() {
             document.getElementById('currentLevel').textContent = currentLevel;
-            document.getElementById('currentActivity').textContent = `${currentActivity + 1}/5`;
+            document.getElementById('currentActivity').textContent = `${currentActivity + 1}/${gameData[currentLevel]?.activities.length || 1}`;
             document.getElementById('score').textContent = score;
-            document.getElementById('wrongGuesses').textContent = wrongGuesses;
-            document.getElementById('levelInfo').textContent = `Level ${currentLevel}: ${gameData[currentLevel].name}`;
+            document.getElementById('wrongGuesses').textContent = `${wrongGuesses} / ${maxWrongGuesses}`;
+            document.getElementById('levelInfo').textContent = `Level ${currentLevel}: ${gameData[currentLevel]?.name || ''}`;
+            
             updateHangmanDrawing();
             document.getElementById('wordDisplay').textContent = guessedWord.join(' ');
         }
 
-        // Show game over screen
         function showGameOver() {
-            showMessage(`💀 Game Over! The hangman is complete! The word was: ${currentWord}`, 'error');
-            document.getElementById('gameOverControls').style.display = 'block';
-            document.querySelector('.game-controls').style.display = 'none';
+            showMessage(`💀 Out of guesses! The correct word was: <strong>${currentWord}</strong>`, 'error');
+            document.getElementById('gameOverControls').style.display = 'flex';
+            document.getElementById('mainControls').style.display = 'none';
             
-            // Disable all alphabet buttons
             const buttons = document.querySelectorAll('.letter-btn');
-            buttons.forEach(btn => {
-                btn.disabled = true;
-                btn.style.background = '#cbd5e0';
-            });
-            
-            setTimeout(() => {
-                showExplanation();
-            }, 1500);
+            buttons.forEach(btn => btn.disabled = true);
+            showExplanation();
         }
 
-        // Restart current word
         function restartCurrentWord() {
-            document.getElementById('gameOverControls').style.display = 'none';
-            document.querySelector('.game-controls').style.display = 'block';
             startNewWord();
         }
 
-        // Skip to next word
         function skipToNextWord() {
-            document.getElementById('gameOverControls').style.display = 'none';
-            document.querySelector('.game-controls').style.display = 'block';
-            
-            const levelData = gameData[currentLevel];
-            const activityData = levelData.activities[currentActivity];
-            
-            currentWordIndex++;
-            
-            if (currentWordIndex >= activityData.words.length) {
-                // Reset to first word of current activity
-                currentWordIndex = 0;
-                showMessage("📝 Starting over with the first word in this activity.", 'success');
-            }
-            
-            startNewWord();
+            nextActivity();
         }
 
-        // Show message
         function showMessage(text, type) {
             const messageDiv = document.getElementById('message');
             messageDiv.innerHTML = text;
             messageDiv.className = `message ${type}`;
-            
-            if (type !== 'explanation') {
-                setTimeout(() => {
-                    messageDiv.innerHTML = '';
-                    messageDiv.className = '';
-                }, 3000);
-            }
         }
 
-        // Go to home page
         function goHome() {
             window.location.href = 'home.html';
         }
 
-        // Initialize game on load
         window.onload = initGame;
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9779e5e8c43bfe21',t:'MTc1NjYxNTczMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
