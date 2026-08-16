@@ -550,6 +550,13 @@
 
     <nav>
         <div class="nav-inner">
+            <!-- 1. Pretest -->
+            <button class="nav-item" id="navPretest" onclick="navigateTo('pretest.html')">
+                <span>Pretest</span>
+                <svg class="nav-lock-icon"><use href="#lock-icon"/></svg>
+            </button>
+
+            <!-- 2. Grammar -->
             <div class="dropdown" id="navGrammar">
                 <button class="nav-trigger" type="button">
                     <span>Grammar</span>
@@ -566,10 +573,14 @@
                     <a href="interjection.html">08 &nbsp; Interjection <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
                 </div>
             </div>
+
+            <!-- 3. Sentence -->
             <button class="nav-item" id="navSentence" onclick="navigateTo('sentence.html')">
                 <span>Sentences</span>
                 <svg class="nav-lock-icon"><use href="#lock-icon"/></svg>
             </button>
+
+            <!-- 4. Game -->
             <div class="dropdown" id="navGames">
                 <button class="nav-trigger" type="button">
                     <span>Games</span>
@@ -580,14 +591,14 @@
                     <a href="mastery.html">Mastery <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
                 </div>
             </div>
-            <button class="nav-item" id="navPretest" onclick="navigateTo('pretest.html')">
-                <span>Pretest</span>
-                <svg class="nav-lock-icon"><use href="#lock-icon"/></svg>
-            </button>
+
+            <!-- 5. Posttest -->
             <button class="nav-item" id="navPosttest" onclick="navigateTo('posttest.html')">
                 <span>Posttest</span>
                 <svg class="nav-lock-icon"><use href="#lock-icon"/></svg>
             </button>
+
+            <!-- 6. Final -->
             <button class="nav-item" id="navFinal" onclick="navigateTo('final activity.html')">
                 <span>Final Activity</span>
                 <svg class="nav-lock-icon"><use href="#lock-icon"/></svg>
