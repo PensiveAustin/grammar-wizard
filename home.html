@@ -755,7 +755,7 @@
 
 
     // ==========================================
-    // CHECK PRETEST, LESSON, AND SENTENCE SCORES
+    // CHECK PRETEST, LESSON, SENTENCE, AND POSTTEST SCORES
     // ==========================================
 
     async function checkProgress() {
@@ -853,6 +853,22 @@
 
                                     document.getElementById("sentenceProgressText").textContent = "Completed";
                                     document.getElementById("finalProgressText").textContent = "Unlocked";
+
+                                    // Check Posttest Completion Status
+                                    try {
+                                        const posttestRes = await fetch(
+                                            "https://grammarwizard-api.official-austin1228.workers.dev/check-posttest?user_id=" + user.id
+                                        );
+                                        if (posttestRes.ok) {
+                                            const posttestData = await posttestRes.json();
+                                            if (posttestData.completed) {
+                                                markCompleted("posttestCard");
+                                            }
+                                        }
+                                    } catch (posttestErr) {
+                                        console.error("Error checking posttest score:", posttestErr);
+                                    }
+
                                 } else {
                                     lockCard(gamesCard);
                                     lockCard(posttestCard);
