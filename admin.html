@@ -588,8 +588,10 @@
   .status-incorrect{background:rgba(196,64,64,0.12); color:#a33d3d;}
   .answer-cell-empty{color:var(--ink-soft); font-style:italic;}
   #pretest-answers-table .lesson-detail-sub,
-  #pretest-answers-table td{font-size:13px;}
-  #pretest-answers-table td:nth-child(3){max-width:340px;}
+  #pretest-answers-table td,
+  #posttest-answers-table td{font-size:13px;}
+  #pretest-answers-table td:nth-child(3),
+  #posttest-answers-table td:nth-child(3){max-width:340px;}
 
   /* ===== responsive ===== */
   @media (max-width:1300px){
@@ -1058,6 +1060,27 @@
           </div>
         </div>
       </div>
+
+      <div class="card table-card" style="margin-top:20px;">
+        <div class="card-head">
+          <h3>Answer Breakdown</h3>
+          <span class="tag" id="posttest-answers-tag">30 questions</span>
+        </div>
+        <div id="posttest-answers-empty" class="roster-empty" style="display:none;">No answer data recorded for this attempt.</div>
+        <table id="posttest-answers-table" style="display:none;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Category</th>
+              <th>Question</th>
+              <th>Student's Answer</th>
+              <th>Correct Answer</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="posttest-answers-body"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- ===== FINAL ACTIVITY ===== -->
@@ -1086,8 +1109,7 @@
 </div>
 
 <script>
-  // Pretest question bank (mirrors pretest.html) — used to render the
-  // per-question answer breakdown against a saved user_answers array.
+  // Question bank (mirrors pretest/posttest data)
   const QUESTIONS_DATA = [
               {
                   id: 1,
@@ -1338,8 +1360,6 @@
 
   const API_BASE = "https://grammarwizard-api.official-austin1228.workers.dev";
 
-  // Lesson tabs that come from the generic `lesson_scores` table,
-  // keyed by normalized lesson_name -> { section id, default total }
   const LESSON_TABS = {
     noun:          { section: "noun",          total: 10 },
     pronoun:       { section: "pronoun",       total: 10 },
@@ -1368,8 +1388,6 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
-  // Normalizes a lesson_name like "Post Test" / "post_test" / "Final Activity"
-  // down to a bare key like "posttest" / "finalactivity" for matching LESSON_TABS.
   function normalizeLessonName(name){
     return String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
@@ -1379,7 +1397,6 @@
     return row.created_at || row.updated_at || row.inserted_at || null;
   }
 
-  // Fills in one score-ring card (pretest / sentence / each lesson tab).
   function renderScoreCard(section, row, defaultTotal){
     const statusEl = document.getElementById(`${section}-status`);
     const ringEl = document.getElementById(`${section}-ring`);
@@ -1410,13 +1427,12 @@
     dateEl.textContent = formatDate(recordDate(row));
   }
 
-  // Renders the question-by-question breakdown for the pretest, comparing
-  // each saved answer index against QUESTIONS_DATA's correctIndex.
-  function renderPretestAnswers(row){
-    const emptyEl = document.getElementById('pretest-answers-empty');
-    const tableEl = document.getElementById('pretest-answers-table');
-    const bodyEl = document.getElementById('pretest-answers-body');
-    const tagEl = document.getElementById('pretest-answers-tag');
+  // Generic answer renderer for pretest/posttest
+  function renderAnswerBreakdown(prefix, row){
+    const emptyEl = document.getElementById(`${prefix}-answers-empty`);
+    const tableEl = document.getElementById(`${prefix}-answers-table`);
+    const bodyEl = document.getElementById(`${prefix}-answers-body`);
+    const tagEl = document.getElementById(`${prefix}-answers-tag`);
     if (!emptyEl || !tableEl || !bodyEl || !tagEl) return;
 
     tagEl.textContent = `${QUESTIONS_DATA.length} questions`;
@@ -1469,6 +1485,14 @@
     }).join('');
   }
 
+  function renderPretestAnswers(row){
+    renderAnswerBreakdown('pretest', row);
+  }
+
+  function renderPosttestAnswers(row){
+    renderAnswerBreakdown('posttest', row);
+  }
+
   function escapeHtml(str){
     const div = document.createElement('div');
     div.textContent = String(str ?? '');
@@ -1483,7 +1507,6 @@
     const donutTagEl = document.getElementById('ov-donut-tag');
     const tableTagEl = document.getElementById('ov-table-tag');
 
-    // Map normalized lesson_name -> row, for the LESSON_TABS lessons only.
     const byKey = {};
     lessonRows.forEach(row => {
       const key = normalizeLessonName(row.lesson_name);
@@ -1501,7 +1524,6 @@
 
     const completedEntries = entries.filter(e => e.row);
 
-    // stat cards
     document.getElementById('ov-completed').innerHTML =
       `${completedEntries.length}<span>/${entries.length}</span>`;
     document.getElementById('ov-completed-sub').textContent =
@@ -1540,14 +1562,12 @@
       document.getElementById('ov-worst-sub').textContent = "No scores yet";
     }
 
-    // chart bars
     chartEl.innerHTML = entries.map(e => {
       const height = e.pct === null ? 4 : Math.max(e.pct, 4);
       const label = e.key.charAt(0).toUpperCase() + e.key.slice(1, 5);
       return `<div class="bar" style="height:${height}%; opacity:${e.row ? 1 : 0.35};"><span>${label}</span></div>`;
     }).join('');
 
-    // donut
     const donutPct = entries.length > 0
       ? Math.round((completedEntries.length / entries.length) * 100)
       : 0;
@@ -1556,7 +1576,6 @@
     donutTagEl.textContent = `${completedEntries.length} of ${entries.length} lessons`;
     tableTagEl.textContent = `${entries.length} lessons`;
 
-    // breakdown table
     tableBody.innerHTML = entries.map(e => {
       const label = e.key.charAt(0).toUpperCase() + e.key.slice(1);
       const width = e.pct === null ? 0 : e.pct;
@@ -1582,6 +1601,7 @@
     renderPretestAnswers(null);
     renderScoreCard('sentence', null, 10);
     LESSON_ORDER.forEach(key => renderScoreCard(LESSON_TABS[key].section, null, LESSON_TABS[key].total));
+    renderPosttestAnswers(null);
     renderOverview(null, []);
   }
 
@@ -1607,6 +1627,9 @@
         const meta = LESSON_TABS[key];
         renderScoreCard(meta.section, byKey[key] || null, meta.total);
       });
+
+      const posttestRow = byKey['posttest'] || data.posttest || null;
+      renderPosttestAnswers(posttestRow);
 
       renderOverview(data.pretest, lessonRows);
 
@@ -1682,7 +1705,6 @@
   loadStudents();
   resetAllScoreCards();
 
-  // Swap which score section is visible.
   function selectSection(btn){
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -1694,7 +1716,6 @@
     btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }
 
-  // ===== Wheel-scrollable tab bar =====
   const tabsScroller = document.getElementById('sectionTabs');
   const tabsWrap = document.getElementById('tabsWrap');
 
@@ -1708,7 +1729,6 @@
     tabsScroller.scrollBy({ left: direction * 220, behavior: 'smooth' });
   }
 
-  // Vertical mouse-wheel scrolls the tab bar horizontally.
   tabsScroller.addEventListener('wheel', (e) => {
     const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
     if (delta === 0) return;
@@ -1716,7 +1736,6 @@
     tabsScroller.scrollLeft += delta;
   }, { passive: false });
 
-  // Click-and-drag scrolling.
   let isDragging = false;
   let dragStartX = 0;
   let dragStartScroll = 0;
