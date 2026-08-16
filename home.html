@@ -115,7 +115,9 @@
   }
 
   .dropdown-menu a {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: 10px 12px;
     border-radius: 9px;
     color: var(--ink);
@@ -211,6 +213,7 @@
   }
 
   .nav-item, .nav-trigger {
+    display: inline-flex; align-items: center; gap: 6px;
     border: 0; background: transparent; color: var(--ink-soft);
     padding: 13px 14px; font-size: 12.5px; font-weight: 700;
     cursor: pointer; white-space: nowrap; border-radius: 0;
@@ -225,6 +228,24 @@
   }
 
   .nav-item.active { color: var(--forest); border-bottom-color: var(--leaf); }
+
+  /* Locked Navigation States */
+  .nav-item.locked, .nav-trigger.locked, .dropdown-menu a.locked {
+    pointer-events: none !important;
+    opacity: 0.45 !important;
+    cursor: not-allowed !important;
+  }
+
+  .nav-lock-icon {
+    display: none;
+    width: 13px; height: 13px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+
+  .locked .nav-lock-icon {
+    display: inline-block;
+  }
 
   /* Main Content & Hero Section */
   main { max-width: 1440px; margin: auto; padding: 42px 28px 60px; }
@@ -371,14 +392,21 @@
   /* Overlay for Locked Cards */
   .lockOverlay {
     position: absolute; inset: 0 !important;
-    display: flex !important; align-items: center; justify-content: center;
-    background: rgba(250,247,236,.88) !important;
+    display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    background: rgba(18, 53, 42, 0.88) !important;
     border-radius: 18px !important;
-    color: var(--forest);
+    color: var(--gold-light) !important;
     font-size: 11px !important; font-weight: 800 !important;
-    letter-spacing: .08em; text-transform: uppercase;
-    backdrop-filter: blur(3px);
+    letter-spacing: .12em; text-transform: uppercase;
+    backdrop-filter: blur(4px);
     animation: lockFade 0.3s ease;
+    z-index: 10;
+  }
+
+  .lockOverlay svg {
+    width: 28px; height: 28px;
+    fill: var(--gold);
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
   }
 
   @keyframes lockFade {
@@ -496,6 +524,13 @@
 
 </head>
 <body class="min-h-screen wizard-gradient">
+    <!-- SVG Icon Template Definition for Navbar Locks -->
+    <svg style="display:none;">
+        <symbol id="lock-icon" viewBox="0 0 24 24">
+            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+        </symbol>
+    </svg>
+
     <div class="bg-glow"></div>
 
     <header>
@@ -515,30 +550,48 @@
 
     <nav>
         <div class="nav-inner">
-            <div class="dropdown">
-                <button class="nav-trigger" type="button">Grammar</button>
+            <div class="dropdown" id="navGrammar">
+                <button class="nav-trigger" type="button">
+                    <span>Grammar</span>
+                    <svg class="nav-lock-icon"><use href="#lock-icon"/></svg>
+                </button>
                 <div class="dropdown-menu">
-                    <a href="noun.html">01 &nbsp; Noun</a>
-                    <a href="pronoun.html">02 &nbsp; Pronoun</a>
-                    <a href="verb.html">03 &nbsp; Verb</a>
-                    <a href="adjective.html">04 &nbsp; Adjective</a>
-                    <a href="adverb.html">05 &nbsp; Adverb</a>
-                    <a href="conjunction.html">06 &nbsp; Conjunction</a>
-                    <a href="preposition.html">07 &nbsp; Preposition</a>
-                    <a href="interjection.html">08 &nbsp; Interjection</a>
+                    <a href="noun.html">01 &nbsp; Noun <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
+                    <a href="pronoun.html">02 &nbsp; Pronoun <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
+                    <a href="verb.html">03 &nbsp; Verb <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
+                    <a href="adjective.html">04 &nbsp; Adjective <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
+                    <a href="adverb.html">05 &nbsp; Adverb <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
+                    <a href="conjunction.html">06 &nbsp; Conjunction <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
+                    <a href="preposition.html">07 &nbsp; Preposition <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
+                    <a href="interjection.html">08 &nbsp; Interjection <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
                 </div>
             </div>
-            <button class="nav-item" onclick="navigateTo('sentence.html')">Sentences</button>
-            <div class="dropdown">
-                <button class="nav-trigger" type="button">Games</button>
+            <button class="nav-item" id="navSentence" onclick="navigateTo('sentence.html')">
+                <span>Sentences</span>
+                <svg class="nav-lock-icon"><use href="#lock-icon"/></svg>
+            </button>
+            <div class="dropdown" id="navGames">
+                <button class="nav-trigger" type="button">
+                    <span>Games</span>
+                    <svg class="nav-lock-icon"><use href="#lock-icon"/></svg>
+                </button>
                 <div class="dropdown-menu">
-                    <a href="interactive_grammar_games_hub.html">Grammar Games</a>
-                    <a href="mastery.html">Mastery</a>
+                    <a href="interactive_grammar_games_hub.html">Grammar Games <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
+                    <a href="mastery.html">Mastery <svg class="nav-lock-icon"><use href="#lock-icon"/></svg></a>
                 </div>
             </div>
-            <button class="nav-item" onclick="navigateTo('pretest.html')">Pretest</button>
-            <button class="nav-item" onclick="navigateTo('posttest.html')">Posttest</button>
-            <button class="nav-item" onclick="navigateTo('final activity.html')">Final Activity</button>
+            <button class="nav-item" id="navPretest" onclick="navigateTo('pretest.html')">
+                <span>Pretest</span>
+                <svg class="nav-lock-icon"><use href="#lock-icon"/></svg>
+            </button>
+            <button class="nav-item" id="navPosttest" onclick="navigateTo('posttest.html')">
+                <span>Posttest</span>
+                <svg class="nav-lock-icon"><use href="#lock-icon"/></svg>
+            </button>
+            <button class="nav-item" id="navFinal" onclick="navigateTo('final activity.html')">
+                <span>Final Activity</span>
+                <svg class="nav-lock-icon"><use href="#lock-icon"/></svg>
+            </button>
         </div>
     </nav>
 
@@ -697,6 +750,7 @@
     async function checkProgress() {
         if (!user) {
             ["grammarCard","sentenceCard","gamesCard","posttestCard","finalCard"].forEach(lockCard);
+            ["navGrammar","navSentence","navGames","navPosttest","navFinal"].forEach(lockNav);
             return;
         }
 
@@ -707,6 +761,7 @@
         const finalCard = "finalCard";
 
         [grammarCard,sentenceCard,gamesCard,posttestCard,finalCard].forEach(lockCard);
+        ["navGrammar","navSentence","navGames","navPosttest","navFinal"].forEach(lockNav);
 
         try {
             const pretestRes = await fetch(
@@ -719,6 +774,7 @@
             if (pretestData.completed) {
                 markCompleted("pretestCard");
                 unlockCard(grammarCard);
+                unlockNav("navGrammar");
 
                 try {
                     const lessonsRes = await fetch(
@@ -760,6 +816,7 @@
 
                     if (allLessonsDone) {
                         unlockCard(sentenceCard);
+                        unlockNav("navSentence");
                         markCompleted("grammarCard");
                         document.getElementById("sentenceProgressText").textContent = "Unlocked";
                     }
@@ -779,12 +836,21 @@
                                     unlockCard(posttestCard);
                                     unlockCard(finalCard);
 
+                                    unlockNav("navGames");
+                                    unlockNav("navPosttest");
+                                    unlockNav("navFinal");
+
                                     document.getElementById("sentenceProgressText").textContent = "Completed";
                                     document.getElementById("finalProgressText").textContent = "Unlocked";
                                 } else {
                                     lockCard(gamesCard);
                                     lockCard(posttestCard);
                                     lockCard(finalCard);
+
+                                    lockNav("navGames");
+                                    lockNav("navPosttest");
+                                    lockNav("navFinal");
+
                                     document.getElementById("finalProgressText").textContent = "Locked";
                                 }
                             }
@@ -793,12 +859,21 @@
                             lockCard(gamesCard);
                             lockCard(posttestCard);
                             lockCard(finalCard);
+
+                            lockNav("navGames");
+                            lockNav("navPosttest");
+                            lockNav("navFinal");
                         }
                     } else {
                         lockCard(sentenceCard);
                         lockCard(gamesCard);
                         lockCard(posttestCard);
                         lockCard(finalCard);
+
+                        lockNav("navSentence");
+                        lockNav("navGames");
+                        lockNav("navPosttest");
+                        lockNav("navFinal");
                     }
                 } catch (lessonErr) {
                     console.error("Error checking lesson scores:", lessonErr);
@@ -806,6 +881,11 @@
                     lockCard(gamesCard);
                     lockCard(posttestCard);
                     lockCard(finalCard);
+
+                    lockNav("navSentence");
+                    lockNav("navGames");
+                    lockNav("navPosttest");
+                    lockNav("navFinal");
                 }
             } else {
                 lockCard(grammarCard);
@@ -813,6 +893,12 @@
                 lockCard(gamesCard);
                 lockCard(posttestCard);
                 lockCard(finalCard);
+
+                lockNav("navGrammar");
+                lockNav("navSentence");
+                lockNav("navGames");
+                lockNav("navPosttest");
+                lockNav("navFinal");
             }
         } catch (error) {
             console.error("Error checking progress:", error);
@@ -834,13 +920,14 @@
     }
 
     // ==========================================
-    // UNLOCK CARD
+    // UNLOCK CARD & NAV
     // ==========================================
 
     function unlockCard(id) {
         const card = document.getElementById(id);
         if (!card) return;
 
+        card.classList.remove("locked");
         card.style.pointerEvents = "auto";
         card.style.opacity = "1";
         card.style.position = "relative";
@@ -851,36 +938,56 @@
         }
     }
 
+    function unlockNav(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+
+        el.classList.remove("locked");
+        el.style.pointerEvents = "auto";
+
+        el.querySelectorAll("button, a").forEach(item => {
+            item.classList.remove("locked");
+            item.style.pointerEvents = "auto";
+        });
+    }
 
     // ==========================================
-    // LOCK CARD
+    // LOCK CARD & NAV
     // ==========================================
 
     function lockCard(id) {
         const card = document.getElementById(id);
         if (!card) return;
 
+        card.classList.add("locked");
         card.style.pointerEvents = "none";
-        card.style.opacity = "0.5";
+        card.style.opacity = "0.52";
         card.style.position = "relative";
 
         if (card.querySelector(".lockOverlay")) return;
 
         const lock = document.createElement("div");
         lock.className = "lockOverlay";
-        lock.style.position = "absolute";
-        lock.style.inset = "0";
-        lock.style.display = "flex";
-        lock.style.alignItems = "center";
-        lock.style.justifyContent = "center";
-        lock.style.background = "rgba(0,0,0,.35)";
-        lock.style.borderRadius = "12px";
-        lock.style.fontSize = "48px";
-        lock.textContent = "LOCKED";
+        lock.innerHTML = `
+            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+            <span>LOCKED</span>
+        `;
 
         card.appendChild(lock);
     }
 
+    function lockNav(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+
+        el.classList.add("locked");
+        el.style.pointerEvents = "none";
+
+        el.querySelectorAll("button, a").forEach(item => {
+            item.classList.add("locked");
+            item.style.pointerEvents = "none";
+        });
+    }
 
     // ==========================================
     // INITIALIZE
