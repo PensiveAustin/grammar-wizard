@@ -1601,6 +1601,7 @@
     renderPretestAnswers(null);
     renderScoreCard('sentence', null, 10);
     LESSON_ORDER.forEach(key => renderScoreCard(LESSON_TABS[key].section, null, LESSON_TABS[key].total));
+    renderScoreCard('posttest', null, 30);
     renderPosttestAnswers(null);
     renderOverview(null, []);
   }
@@ -1628,7 +1629,9 @@
         renderScoreCard(meta.section, byKey[key] || null, meta.total);
       });
 
-      const posttestRow = byKey['posttest'] || data.posttest || null;
+      // Posttest directly fetched from posttest_scores in Supabase data
+      const posttestRow = data.posttest_scores || data.posttest || byKey['posttest'] || null;
+      renderScoreCard('posttest', posttestRow, 30);
       renderPosttestAnswers(posttestRow);
 
       renderOverview(data.pretest, lessonRows);
