@@ -585,6 +585,11 @@
   }
   .status-complete{background:rgba(47,148,99,0.14); color:var(--emerald);}
   .status-pending{background:rgba(18,53,42,0.06); color:var(--ink-soft);}
+  .status-incorrect{background:rgba(196,64,64,0.12); color:#a33d3d;}
+  .answer-cell-empty{color:var(--ink-soft); font-style:italic;}
+  #pretest-answers-table .lesson-detail-sub,
+  #pretest-answers-table td{font-size:13px;}
+  #pretest-answers-table td:nth-child(3){max-width:340px;}
 
   /* ===== responsive ===== */
   @media (max-width:1300px){
@@ -624,6 +629,19 @@
     *{transition:none !important;}
   }
 </style>
+<script>
+  // Access guard: only a logged-in admin may view this page.
+  // Runs immediately (before body paints) to avoid flashing admin content.
+  (function requireAdmin(){
+    var raw = localStorage.getItem('user');
+    var user = null;
+    try { user = raw ? JSON.parse(raw) : null; } catch (e) { user = null; }
+
+    if (!user || user.role !== 'admin') {
+      window.location.replace('login.html');
+    }
+  })();
+</script>
 </head><body>
 
 <div class="bg-glow"></div>
@@ -798,6 +816,27 @@
             <div class="lesson-fact"><strong id="pretest-date">—</strong><span>Date taken</span></div>
           </div>
         </div>
+      </div>
+
+      <div class="card table-card" style="margin-top:20px;">
+        <div class="card-head">
+          <h3>Answer Breakdown</h3>
+          <span class="tag" id="pretest-answers-tag">30 questions</span>
+        </div>
+        <div id="pretest-answers-empty" class="roster-empty" style="display:none;">No answer data recorded for this attempt.</div>
+        <table id="pretest-answers-table" style="display:none;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Category</th>
+              <th>Question</th>
+              <th>Student's Answer</th>
+              <th>Correct Answer</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="pretest-answers-body"></tbody>
+        </table>
       </div>
     </div>
 
@@ -1047,6 +1086,256 @@
 </div>
 
 <script>
+  // Pretest question bank (mirrors pretest.html) — used to render the
+  // per-question answer breakdown against a saved user_answers array.
+  const QUESTIONS_DATA = [
+              {
+                  id: 1,
+                  category: "Subject-Verb Agreement",
+                  question: "Neither the principal nor the teachers ____ present at yesterday's emergency committee meeting.",
+                  options: ["was", "were", "are", "has been"],
+                  correctIndex: 1,
+                  explanation: "When subjects are joined by 'neither... nor', the verb agrees with the closer subject ('the teachers' -> plural 'were')."
+              },
+              {
+                  id: 2,
+                  category: "Verb Tenses & Aspect",
+                  question: "By the time the lead inspector arrived, the engineering team ____ on the project for over seven hours.",
+                  options: ["worked", "has been working", "had been working", "is working"],
+                  correctIndex: 2,
+                  explanation: "The past perfect continuous ('had been working') expresses an action ongoing prior to a specified past event."
+              },
+              {
+                  id: 3,
+                  category: "Conditionals",
+                  question: "If Sarah ____ harder during the early semester, she would have passed the advanced calculus examination.",
+                  options: ["studied", "has studied", "had studied", "would study"],
+                  correctIndex: 2,
+                  explanation: "Third Conditional requires past perfect ('had studied') in the condition clause for past hypothetical scenarios."
+              },
+              {
+                  id: 4,
+                  category: "Relative Clauses",
+                  question: "The research candidate ____ preliminary paper received the highest rating was granted a full fellowship.",
+                  options: ["who", "whom", "whose", "which"],
+                  correctIndex: 2,
+                  explanation: "'Whose' is the possessive relative pronoun indicating ownership of the preliminary paper."
+              },
+              {
+                  id: 5,
+                  category: "Prepositions & Collocations",
+                  question: "Although new to the department, Julian proved remarkably adept ____ handling complex negotiations.",
+                  options: ["in", "at", "with", "for"],
+                  correctIndex: 1,
+                  explanation: "The adjective 'adept' standardly collocates with the preposition 'at'."
+              },
+              {
+                  id: 6,
+                  category: "Modal Verbs & Deduction",
+                  question: "He has been in back-to-back client meetings since 7:00 AM without a lunch break; he ____ be exhausted.",
+                  options: ["must", "can", "should", "would"],
+                  correctIndex: 0,
+                  explanation: "The modal verb 'must' is used for strong logical deductions based on context."
+              },
+              {
+                  id: 7,
+                  category: "Inverted Sentence Structure",
+                  question: "Seldom ____ such a high degree of artistic precision in a debut performance.",
+                  options: ["we have witnessed", "have we witnessed", "we witnessed", "do we witnessing"],
+                  correctIndex: 1,
+                  explanation: "Negative adverbs like 'seldom' at the head of a clause trigger subject-auxiliary inversion ('have we witnessed')."
+              },
+              {
+                  id: 8,
+                  category: "Modifiers & Syntax",
+                  question: "Walking down the central boulevard after sunset, ____.",
+                  options: [
+                      "the historic clock tower appeared striking",
+                      "we observed a striking view of the historic clock tower",
+                      "a striking clock tower was observed by us",
+                      "the view of the clock tower was striking"
+                  ],
+                  correctIndex: 1,
+                  explanation: "The subject immediately following an introductory participle phrase must logically perform the action ('we observed...')."
+              },
+              {
+                  id: 9,
+                  category: "Subjunctive Mood",
+                  question: "The director urgently requested that every department representative ____ present at 9:00 AM tomorrow.",
+                  options: ["is", "be", "will be", "should being"],
+                  correctIndex: 1,
+                  explanation: "Verbs expressing requests or mandates ('requested that') govern the base subjunctive form ('be')."
+              },
+              {
+                  id: 10,
+                  category: "Passive Voice",
+                  question: "The revised financial compliance reports are expected ____ to all division heads early next week.",
+                  options: ["to distribute", "to be distributed", "distributing", "having distributed"],
+                  correctIndex: 1,
+                  explanation: "The passive infinitive 'to be distributed' is required since the subject (reports) receives the action."
+              },
+              {
+                  id: 11,
+                  category: "Indirect Speech",
+                  question: "The investigator asked the key witness where ____ his vehicle during the night of the incident.",
+                  options: ["had he parked", "he had parked", "did he park", "he has parked"],
+                  correctIndex: 1,
+                  explanation: "Reported questions revert to standard statement word order (subject + verb: 'he had parked')."
+              },
+              {
+                  id: 12,
+                  category: "Parallel Structure",
+                  question: "To maintain top athletic conditioning, athletes must prioritize balanced nutrition, regular hydration, and ____ daily.",
+                  options: ["to exercise", "exercising", "exercise", "they should exercise"],
+                  correctIndex: 1,
+                  explanation: "Items in a series require parallel structure ('balanced nutrition', 'regular hydration', 'exercising')."
+              },
+              {
+                  id: 13,
+                  category: "Gerunds vs Infinitives",
+                  question: "After discussing the issue for two hours, the board of directors finally stopped ____ about budget cuts.",
+                  options: ["to argue", "arguing", "argue", "from arguing"],
+                  correctIndex: 1,
+                  explanation: "'Stop' followed by a gerund ('arguing') means to cease an ongoing action."
+              },
+              {
+                  id: 14,
+                  category: "Conjunctions & Connectors",
+                  question: "____ the severe winter storm that disrupted transportation across the region, all staff reported for duty.",
+                  options: ["Despite", "Although", "Even though", "In spite"],
+                  correctIndex: 0,
+                  explanation: "'Despite' is a preposition used directly before a noun phrase without needing 'of'."
+              },
+              {
+                  id: 15,
+                  category: "Subject-Verb Agreement",
+                  question: "A group of international researchers, along with several visiting professors, ____ currently conducting field surveys.",
+                  options: ["is", "are", "were", "have been"],
+                  correctIndex: 0,
+                  explanation: "Parenthetical phrases introduced by 'along with' do not alter the singular agreement of the main subject ('A group... is')."
+              },
+              {
+                  id: 16,
+                  category: "Advanced Conditionals",
+                  question: "Had we known about the sudden change in regulations, we ____ our compliance strategy much sooner.",
+                  options: ["will adjust", "adjusted", "would have adjusted", "had adjusted"],
+                  correctIndex: 2,
+                  explanation: "Inverted past unreal conditional ('Had we known...') requires 'would have + past participle' in the main clause."
+              },
+              {
+                  id: 17,
+                  category: "Pronoun Agreement & Case",
+                  question: "The regional manager requested that the confidential quarterly report be submitted directly to ____.",
+                  options: ["she and I", "her and me", "her and I", "she and me"],
+                  correctIndex: 1,
+                  explanation: "The preposition 'to' governs objective pronouns ('her and me')."
+              },
+              {
+                  id: 18,
+                  category: "Articles & Determiners",
+                  question: "Although the city council provided ____ assistance, it was not enough to save the failing community theater.",
+                  options: ["a few", "few", "a little", "little"],
+                  correctIndex: 2,
+                  explanation: "'Assistance' is uncountable; 'a little' means a small positive amount."
+              },
+              {
+                  id: 19,
+                  category: "Causative Verbs",
+                  question: "The project manager decided to have the technical documentation ____ by an external auditor before publication.",
+                  options: ["review", "reviewing", "reviewed", "to review"],
+                  correctIndex: 2,
+                  explanation: "Passive causative structure ('have + object + past participle') requires 'reviewed'."
+              },
+              {
+                  id: 20,
+                  category: "Participial Phrases",
+                  question: "____ all the experimental trials ahead of schedule, the research team began analyzing the statistical results.",
+                  options: ["Completed", "Having completed", "Completing", "On completion of"],
+                  correctIndex: 1,
+                  explanation: "The perfect participle ('Having completed') emphasizes that one action finished before another began."
+              },
+              {
+                  id: 21,
+                  category: "Comparative Structures",
+                  question: "The economic climate of the Eastern region is far more resilient than ____ of the Western territory.",
+                  options: ["this", "those", "that", "these"],
+                  correctIndex: 2,
+                  explanation: "'That' correctly substitutes for the singular noun phrase 'the economic climate' to avoid faulty comparison."
+              },
+              {
+                  id: 22,
+                  category: "Phrasal Verbs",
+                  question: "All senior personnel are expected to look forward to ____ the new operational guidelines next month.",
+                  options: ["implement", "implementing", "implementation", "be implemented"],
+                  correctIndex: 1,
+                  explanation: "In 'look forward to', 'to' is a preposition and must be followed by a gerund ('implementing')."
+              },
+              {
+                  id: 23,
+                  category: "Tag Questions",
+                  question: "None of the applicants had realized the submission deadline was moved to Tuesday, ____?",
+                  options: ["had they", "hadn't they", "did they", "didn't they"],
+                  correctIndex: 0,
+                  explanation: "Negative subject words like 'None' make the statement negative, requiring a positive question tag ('had they')."
+              },
+              {
+                  id: 24,
+                  category: "Inverted Sentence Structure",
+                  question: "Not only ____ the project under budget, but they also delivered the product three weeks early.",
+                  options: ["the team completed", "completed the team", "did the team complete", "the team did complete"],
+                  correctIndex: 2,
+                  explanation: "Correlative negative expressions like 'Not only' at the start of a clause require auxiliary inversion ('did the team complete')."
+              },
+              {
+                  id: 25,
+                  category: "Subjunctive Mood",
+                  question: "It is essential that every candidate ____ a valid identification document prior to entering the exam room.",
+                  options: ["brings", "bring", "brought", "will bring"],
+                  correctIndex: 1,
+                  explanation: "Mandatory subjunctive structures ('It is essential that...') require the uninflected base verb ('bring')."
+              },
+              {
+                  id: 26,
+                  category: "Faulty Comparisons",
+                  question: "The salary of a software engineer in Silicon Valley is considerably higher than ____ in European tech hubs.",
+                  options: ["an engineer", "that of an engineer", "those of an engineer", "engineers"],
+                  correctIndex: 1,
+                  explanation: "Comparison must compare like items: 'salary' compared to 'that [the salary] of an engineer'."
+              },
+              {
+                  id: 27,
+                  category: "Modal Verbs & Deduction",
+                  question: "She couldn't have sent the revised manuscript yesterday because her laptop ____ repaired at the IT desk.",
+                  options: ["was being", "was", "had been", "is being"],
+                  correctIndex: 0,
+                  explanation: "Past continuous passive ('was being repaired') describes an ongoing passive event during a past time frame."
+              },
+              {
+                  id: 28,
+                  category: "Countable & Uncountable Nouns",
+                  question: "The consultant offered several valuable ____ regarding how to optimize our logistics supply chain.",
+                  options: ["advices", "pieces of advice", "piece of advices", "advising"],
+                  correctIndex: 1,
+                  explanation: "'Advice' is uncountable and made countable using partitive expressions like 'pieces of advice'."
+              },
+              {
+                  id: 29,
+                  category: "Relative Clauses",
+                  question: "The historic building, ____ facade was damaged in the storm last month, is undergoing urgent restoration.",
+                  options: ["which", "that", "whose", "where"],
+                  correctIndex: 2,
+                  explanation: "'Whose' indicates possession for both animate and inanimate antecedents ('the facade of which')."
+              },
+              {
+                  id: 30,
+                  category: "Mixed Conditionals",
+                  question: "If he had taken his doctor's prescription last week, he ____ feeling so unwell today.",
+                  options: ["wouldn't be", "wouldn't have been", "won't be", "isn't"],
+                  correctIndex: 0,
+                  explanation: "Mixed conditional: past unreal cause ('had taken') with present unreal result ('wouldn't be')."
+              }
+          ];
+
   const API_BASE = "https://grammarwizard-api.official-austin1228.workers.dev";
 
   // Lesson tabs that come from the generic `lesson_scores` table,
@@ -1119,6 +1408,71 @@
     scoreTextEl.textContent = `${score}/${total}`;
     percentEl.textContent = `${pct}%`;
     dateEl.textContent = formatDate(recordDate(row));
+  }
+
+  // Renders the question-by-question breakdown for the pretest, comparing
+  // each saved answer index against QUESTIONS_DATA's correctIndex.
+  function renderPretestAnswers(row){
+    const emptyEl = document.getElementById('pretest-answers-empty');
+    const tableEl = document.getElementById('pretest-answers-table');
+    const bodyEl = document.getElementById('pretest-answers-body');
+    const tagEl = document.getElementById('pretest-answers-tag');
+    if (!emptyEl || !tableEl || !bodyEl || !tagEl) return;
+
+    tagEl.textContent = `${QUESTIONS_DATA.length} questions`;
+
+    const userAnswers = row && Array.isArray(row.user_answers) ? row.user_answers : null;
+
+    if (!userAnswers) {
+      emptyEl.style.display = 'block';
+      tableEl.style.display = 'none';
+      bodyEl.innerHTML = '';
+      return;
+    }
+
+    emptyEl.style.display = 'none';
+    tableEl.style.display = 'table';
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    bodyEl.innerHTML = QUESTIONS_DATA.map((q, i) => {
+      const chosenIndex = userAnswers[i];
+      const hasAnswer = chosenIndex !== null && chosenIndex !== undefined && chosenIndex !== -1;
+      const chosenText = hasAnswer ? q.options[chosenIndex] : null;
+      const chosenLetter = hasAnswer ? LETTERS[chosenIndex] : null;
+      const correctText = q.options[q.correctIndex];
+      const correctLetter = LETTERS[q.correctIndex];
+      const isCorrect = hasAnswer && Number(chosenIndex) === Number(q.correctIndex);
+
+      const chosenHtml = hasAnswer
+        ? `<strong>${chosenLetter})</strong> ${escapeHtml(chosenText)}`
+        : `<span class="answer-cell-empty">No answer</span>`;
+
+      const correctHtml = `<strong>${correctLetter})</strong> ${escapeHtml(correctText)}`;
+
+      const resultHtml = !hasAnswer
+        ? `<span class="status-pill status-pending">Skipped</span>`
+        : isCorrect
+          ? `<span class="status-pill status-complete">Correct</span>`
+          : `<span class="status-pill status-incorrect">Incorrect</span>`;
+
+      return `
+        <tr>
+          <td>${q.id}</td>
+          <td>${escapeHtml(q.category)}</td>
+          <td>${escapeHtml(q.question)}</td>
+          <td>${chosenHtml}</td>
+          <td>${correctHtml}</td>
+          <td>${resultHtml}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = String(str ?? '');
+    return div.innerHTML;
   }
 
   function renderOverview(pretestRow, lessonRows){
@@ -1225,6 +1579,7 @@
 
   function resetAllScoreCards(){
     renderScoreCard('pretest', null, 30);
+    renderPretestAnswers(null);
     renderScoreCard('sentence', null, 10);
     LESSON_ORDER.forEach(key => renderScoreCard(LESSON_TABS[key].section, null, LESSON_TABS[key].total));
     renderOverview(null, []);
@@ -1239,6 +1594,7 @@
       if (!data.success) throw new Error(data.message || "Failed to load scores");
 
       renderScoreCard('pretest', data.pretest, 30);
+      renderPretestAnswers(data.pretest);
       renderScoreCard('sentence', data.sentence, 10);
 
       const lessonRows = data.lessons || [];

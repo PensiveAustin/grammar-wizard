@@ -8,266 +8,411 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Supabase JS Client CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        .dropdown:hover .dropdown-menu {
-            display: block;
-        }
-        .wizard-gradient {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-        .card-hover {
-            transition: all 0.3s ease;
-        }
-        .card-hover:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-        }
-    </style>
+    
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --forest:#12352A;
+    --emerald:#1E6B4E;
+    --leaf:#2F9463;
+    --gold:#E8B93C;
+    --gold-light:#F6D983;
+    --cream:#FAF7EC;
+    --ink:#16241D;
+    --ink-soft:#4A5C52;
+    --line:rgba(18,53,42,.12);
+    --shadow:0 20px 45px -25px rgba(18,53,42,.35);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    color:var(--ink);
+    background:var(--cream);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Fraunces',serif;letter-spacing:-.01em}
+  a{text-decoration:none;color:inherit}
+  button{font-family:inherit}
+
+  .bg-glow{
+    position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(circle at 10% -5%,rgba(232,185,60,.15),transparent 38%),
+      radial-gradient(circle at 100% 12%,rgba(47,148,99,.13),transparent 42%),
+      var(--cream);
+  }
+
+  .dropdown{position:relative}
+  .dropdown-menu{
+    display:none;
+    position:absolute;
+    top:calc(100% + 8px);
+    left:0;
+    min-width:190px;
+    padding:7px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:0 18px 35px -18px rgba(18,53,42,.4);
+    z-index:100;
+  }
+  .dropdown.open .dropdown-menu{display:block}
+  .dropdown-menu a{
+    display:block;
+    padding:10px 12px;
+    border-radius:9px;
+    color:var(--ink);
+    font-size:13px;
+    font-weight:600;
+  }
+  .dropdown-menu a:hover{background:rgba(47,148,99,.08);color:var(--forest)}
+
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,247,236,.92);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar{
+    max-width:1440px;margin:auto;padding:12px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-mark{
+    width:42px;height:42px;border-radius:50%;
+    background:var(--forest);color:var(--gold-light);
+    display:grid;place-items:center;flex-shrink:0;
+    font-family:'Fraunces',serif;font-weight:700;font-size:17px;
+    box-shadow:0 8px 20px -12px rgba(18,53,42,.7);
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1.15}
+  .eyebrow{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+  .brand-name{font-family:'Fraunces',serif;font-size:18px;font-weight:600;color:var(--forest)}
+  .top-actions{display:flex;align-items:center;gap:10px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    border:1.5px solid transparent;border-radius:999px;
+    padding:9px 17px;font-size:13px;font-weight:700;
+    cursor:pointer;transition:.18s ease;white-space:nowrap;
+  }
+  .btn-ghost{color:var(--forest);background:transparent;border-color:rgba(18,53,42,.22)}
+  .btn-ghost:hover{background:rgba(18,53,42,.05);border-color:var(--forest)}
+  .btn-gold{
+    color:var(--forest);
+    background:linear-gradient(180deg,var(--gold-light),var(--gold));
+    box-shadow:0 10px 24px -12px rgba(232,185,60,.8);
+  }
+  .btn-gold:hover{transform:translateY(-1px)}
+
+  nav{
+    background:#fff;
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1440px;margin:auto;padding:0 24px;
+    display:flex;align-items:center;justify-content:center;
+    gap:5px;overflow-x:auto;
+  }
+  .nav-inner::-webkit-scrollbar{height:0}
+  .nav-item,.nav-trigger{
+    border:0;background:transparent;color:var(--ink-soft);
+    padding:13px 14px;font-size:12.5px;font-weight:700;
+    cursor:pointer;white-space:nowrap;border-radius:0;
+    border-bottom:2px solid transparent;
+  }
+  .nav-item:hover,.nav-trigger:hover{color:var(--forest);border-bottom-color:var(--gold)}
+  .nav-item.active{color:var(--forest);border-bottom-color:var(--leaf)}
+
+  main{max-width:1440px;margin:auto;padding:42px 28px 60px}
+  .hero{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:30px;margin-bottom:30px;
+  }
+  .hero-copy{max-width:720px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    color:var(--emerald);font-size:11px;font-weight:800;
+    letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;
+  }
+  .kicker::before{content:"";width:24px;height:2px;background:var(--gold)}
+  .hero h1{margin:0;color:var(--forest);font-size:clamp(34px,4vw,52px);line-height:1.05}
+  .hero p{margin:12px 0 0;color:var(--ink-soft);font-size:15px;max-width:680px}
+  .hero-side{
+    background:#fff;border:1px solid var(--line);border-radius:18px;
+    padding:16px 20px;min-width:220px;box-shadow:var(--shadow)
+  }
+  .hero-side-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--ink-soft)}
+  .hero-side-value{font-family:'Fraunces',serif;font-size:27px;color:var(--forest);font-weight:600;margin-top:2px}
+  .hero-side-sub{font-size:11.5px;color:var(--ink-soft)}
+
+  .dashboard-grid{
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:24px;
+  }
+  .dash-card{
+    position:relative;min-height:190px;padding:20px;
+    background:#fff;border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 12px 28px -24px rgba(18,53,42,.5);
+    cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+    overflow:hidden;
+  }
+  .dash-card:hover:not(.locked){
+    transform:translateY(-3px);
+    border-color:rgba(47,148,99,.35);
+    box-shadow:0 20px 35px -25px rgba(18,53,42,.55);
+  }
+  .dash-card::after{
+    content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:var(--leaf);
+  }
+  .dash-card.gold::after{background:var(--gold)}
+  .dash-card.blue::after{background:var(--emerald)}
+  .dash-card.purple::after{background:var(--forest)}
+  .card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+  .card-index{
+    width:34px;height:34px;border-radius:10px;
+    display:grid;place-items:center;background:rgba(47,148,99,.1);
+    color:var(--forest);font-family:'Fraunces',serif;font-weight:700;font-size:14px
+  }
+  .gold .card-index{background:rgba(232,185,60,.16)}
+  .card-status{font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:800;color:var(--ink-soft)}
+  .dash-card h3{font-size:19px;color:var(--forest);margin:0 0 6px;font-weight:600}
+  .dash-card p{font-size:11.5px;color:var(--ink-soft);margin:0}
+  .card-link{display:block;margin-top:18px;font-size:11px;color:var(--emerald);font-weight:800}
+  .dash-card.locked{cursor:not-allowed;opacity:.52}
+  .lockOverlay{
+    position:absolute;inset:0!important;
+    display:flex!important;align-items:center;justify-content:center;
+    background:rgba(250,247,236,.72)!important;
+    border-radius:18px!important;
+    color:var(--forest);
+    font-size:11px!important;font-weight:800!important;
+    letter-spacing:.08em;text-transform:uppercase;
+    backdrop-filter:blur(2px);
+  }
+
+  .section-card{
+    background:#fff;border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:26px;margin-top:20px
+  }
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px}
+  .section-head h2{margin:0;font-size:22px;color:var(--forest)}
+  .section-head span{font-size:11px;color:var(--ink-soft);font-weight:700}
+  .grammar-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px
+  }
+  .topic-btn{
+    border:1px solid var(--line);background:var(--cream);border-radius:13px;
+    padding:15px;text-align:left;color:var(--forest);font-weight:700;font-size:13px;
+    cursor:pointer;transition:.16s ease
+  }
+  .topic-btn:hover{border-color:rgba(47,148,99,.4);background:#fff;transform:translateY(-1px)}
+  .topic-num{font-family:'Fraunces',serif;font-size:12px;color:var(--leaf);margin-bottom:6px}
+
+  .progress-card{
+    display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:0;
+    background:var(--forest);color:var(--cream);border-radius:20px;
+    overflow:hidden;box-shadow:var(--shadow);margin-top:20px
+  }
+  .progress-intro{padding:25px}
+  .progress-intro h2{margin:0 0 6px;font-size:22px}
+  .progress-intro p{margin:0;color:rgba(250,247,236,.68);font-size:12px}
+  .progress-stat{padding:25px;border-left:1px solid rgba(250,247,236,.12)}
+  .progress-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(250,247,236,.62);font-weight:800}
+  .progress-value{font-family:'Fraunces',serif;font-size:28px;margin-top:5px;color:var(--gold-light)}
+  .progress-sub{font-size:11px;color:rgba(250,247,236,.68)}
+
+  footer{max-width:1440px;margin:auto;padding:0 28px 28px;color:var(--ink-soft);font-size:11px;text-align:center}
+
+  .completedBadge{
+    position:absolute;top:12px;right:12px;
+    width:22px;height:22px;border-radius:50%;
+    background:var(--leaf);color:#fff;
+    display:grid;place-items:center;font-size:12px;font-weight:800
+  }
+
+  @media(max-width:1250px){
+    .dashboard-grid{grid-template-columns:repeat(3,1fr)}
+    .progress-card{grid-template-columns:1fr 1fr}
+    .progress-stat:nth-child(3){border-left:0}
+    .progress-stat:nth-child(n+3){border-top:1px solid rgba(250,247,236,.12)}
+  }
+  @media(max-width:760px){
+    .topbar{padding:11px 16px}
+    .top-actions .btn{display:none}
+    .nav-inner{justify-content:flex-start;padding:0 12px}
+    main{padding:30px 16px 45px}
+    .hero{display:block}
+    .hero-side{margin-top:20px}
+    .dashboard-grid{grid-template-columns:repeat(2,1fr)}
+    .grammar-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:480px){
+    .dashboard-grid{grid-template-columns:1fr}
+    .progress-card{grid-template-columns:1fr}
+    .progress-stat{border-left:0;border-top:1px solid rgba(250,247,236,.12)}
+    .brand-name{font-size:16px}
+    .eyebrow{display:none}
+  }
+</style>
+
 </head>
 <body class="min-h-screen wizard-gradient">
-    <!-- Header -->
-    <header class="bg-white/15 backdrop-blur-md border-b border-white/20">
-        <div class="container mx-auto px-6 py-4">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                    <div class="text-4xl">🧙‍♂️</div>
-                    <div>
-                        <h1 class="text-2xl font-bold text-white">Pora The Grammar Wizard</h1>
-                        <p class="text-white/80 text-sm">Master the Magic of Grammar</p>
-                    </div>
+    <div class="bg-glow"></div>
+
+    <header>
+        <div class="topbar">
+            <div class="brand">
+                <div class="brand-mark">GW</div>
+                <div class="brand-text">
+                    <span class="eyebrow">Porais National High School</span>
+                    <span class="brand-name">Grammar Wizard</span>
                 </div>
-                <div class="flex items-center space-x-4">
-                    <a href="pora.html" class="flex items-center space-x-2 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white text-sm font-medium px-4 py-2 rounded-full transition-all duration-200 hover:shadow-lg hover:shadow-purple-900/20">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2L14.09 8.26L20.5 9.27L15.75 13.62L17.18 20L12 16.6L6.82 20L8.25 13.62L3.5 9.27L9.91 8.26L12 2Z" fill="currentColor"/>
-                        </svg>
-                        <span>Talk to Pora</span>
-                    </a>
-                    <div class="text-3xl">✨</div>
-                </div>
+            </div>
+            <div class="top-actions">
+                <a href="pora.html" class="btn btn-ghost">Talk to Pora</a>
+                <a href="admin.html" class="btn btn-gold">Admin Dashboard</a>
             </div>
         </div>
     </header>
 
-    <!-- Navigation Menu -->
-    <nav class="bg-white/5 backdrop-blur-sm border-b border-white/10 relative z-40">
-        <div class="container mx-auto px-6">
-            <div class="flex items-center justify-center space-x-6 py-4">
-                <!-- Grammar Dropdown -->
-                <div class="dropdown relative">
-                    <button class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                        <span class="font-medium">📚 Grammar</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
-                    </button>
-                    <div class="dropdown-menu absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 hidden z-50">
-                        <a href="noun.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-t-lg">
-                            <span class="mr-2">🏷️</span>Noun
-                        </a>
-                        <a href="pronoun.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">👤</span>Pronoun
-                        </a>
-                        <a href="verb.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">⚡</span>Verb
-                        </a>
-                        <a href="adjective.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">🌟</span>Adjective
-                        </a>
-                        <a href="adverb.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">🎯</span>Adverb
-                        </a>
-                        <a href="conjunction.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">🔗</span>Conjunction
-                        </a>
-                        <a href="preposition.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200">
-                            <span class="mr-2">📍</span>Preposition
-                        </a>
-                        <a href="interjection.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-b-lg">
-                            <span class="mr-2">❗</span>Interjection
-                        </a>
-                    </div>
+    <nav>
+        <div class="nav-inner">
+            <div class="dropdown">
+                <button class="nav-trigger" type="button">Grammar</button>
+                <div class="dropdown-menu">
+                    <a href="noun.html">01 &nbsp; Noun</a>
+                    <a href="pronoun.html">02 &nbsp; Pronoun</a>
+                    <a href="verb.html">03 &nbsp; Verb</a>
+                    <a href="adjective.html">04 &nbsp; Adjective</a>
+                    <a href="adverb.html">05 &nbsp; Adverb</a>
+                    <a href="conjunction.html">06 &nbsp; Conjunction</a>
+                    <a href="preposition.html">07 &nbsp; Preposition</a>
+                    <a href="interjection.html">08 &nbsp; Interjection</a>
                 </div>
-
-                <!-- Sentences -->
-                <button onclick="navigateTo('sentence.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                    <span class="font-medium">📝 Sentences</span>
-                </button>
-
-                <!-- Games Dropdown -->
-                <div class="dropdown relative">
-                    <button class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                        <span class="font-medium">🎮 Games</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
-                    </button>
-                    <div class="dropdown-menu absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 hidden z-50">
-                        <a href="interactive_grammar_games_hub.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-t-lg">
-                            <span class="mr-2">🎯</span>Hangman
-                        </a>
-                        <a href="mastery.html" class="block px-4 py-3 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors duration-200 rounded-b-lg">
-                            <span class="mr-2">🏅</span>Mastery
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Pretest -->
-                <button onclick="navigateTo('pretest.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                    <span class="font-medium">📋 Pretest</span>
-                </button>
-
-                <!-- Posttest -->
-                <button onclick="navigateTo('posttest.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                    <span class="font-medium">📊 Posttest</span>
-                </button>
-
-                <!-- Final Activity -->
-                <button onclick="navigateTo('final activity.html')" class="flex items-center space-x-2 text-white hover:text-yellow-300 transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/10">
-                    <span class="font-medium">🏆 Final Activity</span>
-                </button>
             </div>
+            <button class="nav-item" onclick="navigateTo('sentence.html')">Sentences</button>
+            <div class="dropdown">
+                <button class="nav-trigger" type="button">Practice</button>
+                <div class="dropdown-menu">
+                    <a href="interactive_grammar_games_hub.html">Grammar Games</a>
+                    <a href="mastery.html">Mastery</a>
+                </div>
+            </div>
+            <button class="nav-item" onclick="navigateTo('pretest.html')">Pretest</button>
+            <button class="nav-item" onclick="navigateTo('posttest.html')">Posttest</button>
+            <button class="nav-item" onclick="navigateTo('final activity.html')">Final Activity</button>
         </div>
     </nav>
 
     <!-- Main Dashboard Content -->
-    <main class="container mx-auto px-6 py-12">
-        <!-- Welcome Section -->
-        <div class="text-center mb-12">
-            <h2 class="text-4xl font-bold text-white mb-4">Welcome to Your Grammar Journey!</h2>
-            <p class="text-xl text-white/90 max-w-2xl mx-auto">Embark on a magical adventure to master the fundamentals of English grammar with Pora, your friendly Grammar Wizard.</p>
-        </div>
+    <main>
+        <section class="hero">
+            <div class="hero-copy">
+                <div class="kicker">Interactive English Grammar</div>
+                <h1>Build stronger grammar, one lesson at a time.</h1>
+                <p>Follow the learning path from your pretest through grammar lessons, sentence practice, games, the posttest, and the final activity.</p>
+            </div>
+            <div class="hero-side">
+                <div class="hero-side-label">Grammar progress</div>
+                <div class="hero-side-value" id="heroProgress">0 / 8</div>
+                <div class="hero-side-sub">grammar topics completed</div>
+            </div>
+        </section>
 
-        <!-- Dashboard Cards -->
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-12">
-            <!-- Pretest Card -->
-            <div id="pretestCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('pretest.html')">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">📋</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Pretest</h3>
-                    <p class="text-white/80 text-xs">Check your current level</p>
-                    <div class="mt-4 text-orange-300 text-xs font-medium">Start Here</div>
-                </div>
+        <div class="dashboard-grid">
+            <div id="pretestCard" class="dash-card gold" onclick="navigateTo('pretest.html')">
+                <div class="card-top"><div class="card-index">01</div><div class="card-status">Start</div></div>
+                <h3>Pretest</h3>
+                <p>Check your current grammar level before beginning the lessons.</p>
+                <span class="card-link">Begin assessment</span>
             </div>
 
-            <!-- Grammar Card -->
-            <div id="grammarCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="toggleGrammarSection()">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">📚</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Grammar Basics</h3>
-                    <p class="text-white/80 text-xs">Learn the 8 parts of speech</p>
-                    <div class="mt-4 text-yellow-300 text-xs font-medium">8 Topics Available</div>
-                </div>
+            <div id="grammarCard" class="dash-card" onclick="toggleGrammarSection()">
+                <div class="card-top"><div class="card-index">02</div><div class="card-status">8 topics</div></div>
+                <h3>Grammar Basics</h3>
+                <p>Study the eight parts of speech and complete each lesson quiz.</p>
+                <span class="card-link">View grammar topics</span>
             </div>
 
-            <!-- Sentences Card -->
-            <div id="sentenceCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('sentence.html')">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">📝</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Sentences</h3>
-                    <p class="text-white/80 text-xs">Build perfect sentences</p>
-                    <div class="mt-4 text-green-300 text-xs font-medium">Interactive Lessons</div>
-                </div>
+            <div id="sentenceCard" class="dash-card" onclick="navigateTo('sentence.html')">
+                <div class="card-top"><div class="card-index">03</div><div class="card-status">Practice</div></div>
+                <h3>Sentences</h3>
+                <p>Apply what you learned by building and understanding sentences.</p>
+                <span class="card-link">Open sentence lesson</span>
             </div>
 
-            <!-- Games Card -->
-            <div id="gamesCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('interactive_grammar_games_hub.html')">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">🎮</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Grammar Games</h3>
-                    <p class="text-white/80 text-xs">Learn through play</p>
-                    <div class="mt-4 text-blue-300 text-xs font-medium">2 Games Available</div>
-                </div>
+            <div id="gamesCard" class="dash-card blue" onclick="navigateTo('interactive_grammar_games_hub.html')">
+                <div class="card-top"><div class="card-index">04</div><div class="card-status">Practice</div></div>
+                <h3>Grammar Games</h3>
+                <p>Reinforce grammar concepts with interactive practice activities.</p>
+                <span class="card-link">Open games</span>
             </div>
 
-            <!-- Posttest Card -->
-            <div id="posttestCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('posttest.html')">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">📊</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Posttest</h3>
-                    <p class="text-white/80 text-xs">Measure your progress</p>
-                    <div class="mt-4 text-cyan-300 text-xs font-medium">Final Assessment</div>
-                </div>
+            <div id="posttestCard" class="dash-card" onclick="navigateTo('posttest.html')">
+                <div class="card-top"><div class="card-index">05</div><div class="card-status">Assessment</div></div>
+                <h3>Posttest</h3>
+                <p>Measure your progress after completing the learning sequence.</p>
+                <span class="card-link">Take posttest</span>
             </div>
 
-            <!-- Final Activity Card -->
-            <div id="finalCard" class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 card-hover cursor-pointer" onclick="navigateTo('final activity.html')">
-                <div class="text-center">
-                    <div class="text-4xl mb-4">🏆</div>
-                    <h3 class="text-lg font-bold text-white mb-2">Final Activity</h3>
-                    <p class="text-white/80 text-xs">Test your knowledge</p>
-                    <div class="mt-4 text-purple-300 text-xs font-medium">Challenge Yourself</div>
-                </div>
+            <div id="finalCard" class="dash-card purple" onclick="navigateTo('final activity.html')">
+                <div class="card-top"><div class="card-index">06</div><div class="card-status">Final</div></div>
+                <h3>Final Activity</h3>
+                <p>Bring everything together in the final grammar challenge.</p>
+                <span class="card-link">Open final activity</span>
             </div>
         </div>
 
-        <!-- Grammar Topics Grid (Initially Hidden) -->
-        <div id="grammarTopics" class="hidden">
-            <h3 class="text-2xl font-bold text-white mb-6 text-center">Choose a Grammar Topic</h3>
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                <button onclick="navigateTo('noun.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">🏷️</div>
-                    <div class="font-medium">Noun</div>
-                </button>
-                <button onclick="navigateTo('pronoun.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">👤</div>
-                    <div class="font-medium">Pronoun</div>
-                </button>
-                <button onclick="navigateTo('verb.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">⚡</div>
-                    <div class="font-medium">Verb</div>
-                </button>
-                <button onclick="navigateTo('adjective.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">🌟</div>
-                    <div class="font-medium">Adjective</div>
-                </button>
-                <button onclick="navigateTo('adverb.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">🎯</div>
-                    <div class="font-medium">Adverb</div>
-                </button>
-                <button onclick="navigateTo('conjunction.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">🔗</div>
-                    <div class="font-medium">Conjunction</div>
-                </button>
-                <button onclick="navigateTo('preposition.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">📍</div>
-                    <div class="font-medium">Preposition</div>
-                </button>
-                <button onclick="navigateTo('interjection.html')" class="bg-white/10 backdrop-blur-md rounded-lg p-4 border border-white/20 hover:bg-white/20 transition-all duration-200 text-white">
-                    <div class="text-2xl mb-2">❗</div>
-                    <div class="font-medium">Interjection</div>
-                </button>
+        <div id="grammarTopics" class="section-card" style="display:none">
+            <div class="section-head">
+                <h2>Grammar Topics</h2>
+                <span>Complete all 8 to unlock Sentences</span>
+            </div>
+            <div class="grammar-grid">
+                <button onclick="navigateTo('noun.html')" class="topic-btn"><div class="topic-num">01</div>Noun</button>
+                <button onclick="navigateTo('pronoun.html')" class="topic-btn"><div class="topic-num">02</div>Pronoun</button>
+                <button onclick="navigateTo('verb.html')" class="topic-btn"><div class="topic-num">03</div>Verb</button>
+                <button onclick="navigateTo('adjective.html')" class="topic-btn"><div class="topic-num">04</div>Adjective</button>
+                <button onclick="navigateTo('adverb.html')" class="topic-btn"><div class="topic-num">05</div>Adverb</button>
+                <button onclick="navigateTo('conjunction.html')" class="topic-btn"><div class="topic-num">06</div>Conjunction</button>
+                <button onclick="navigateTo('preposition.html')" class="topic-btn"><div class="topic-num">07</div>Preposition</button>
+                <button onclick="navigateTo('interjection.html')" class="topic-btn"><div class="topic-num">08</div>Interjection</button>
             </div>
         </div>
 
-        <!-- Progress Section -->
-        <div class="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 mt-8">
-            <h3 class="text-xl font-bold text-white mb-4 text-center">Your Learning Progress</h3>
-            <div class="grid md:grid-cols-3 gap-4 text-center">
-                <div class="bg-white/5 rounded-lg p-4">
-                    <div class="text-2xl mb-2">📊</div>
-                    <div class="text-white font-medium">Grammar Topics</div>
-                    <div class="text-white/80 text-sm" id="grammarProgressText">0/8 Completed</div>
-                </div>
-                <div class="bg-white/5 rounded-lg p-4">
-                    <div class="text-2xl mb-2">🎯</div>
-                    <div class="text-white font-medium">Games Played</div>
-                    <div class="text-white/80 text-sm">0 Games</div>
-                </div>
-                <div class="bg-white/5 rounded-lg p-4">
-                    <div class="text-2xl mb-2">⭐</div>
-                    <div class="text-white font-medium">Overall Score</div>
-                    <div class="text-white/80 text-sm">Not Started</div>
-                </div>
+        <div class="progress-card">
+            <div class="progress-intro">
+                <h2>Your Learning Progress</h2>
+                <p>Complete each stage to move forward through the course.</p>
+            </div>
+            <div class="progress-stat">
+                <div class="progress-label">Grammar topics</div>
+                <div class="progress-value" id="grammarProgressText">0/8</div>
+                <div class="progress-sub">completed</div>
+            </div>
+            <div class="progress-stat">
+                <div class="progress-label">Sentence lesson</div>
+                <div class="progress-value" id="sentenceProgressText">Locked</div>
+                <div class="progress-sub">complete all grammar topics first</div>
+            </div>
+            <div class="progress-stat">
+                <div class="progress-label">Final stages</div>
+                <div class="progress-value" id="finalProgressText">Locked</div>
+                <div class="progress-sub">unlocks after sentence completion</div>
             </div>
         </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-white/5 backdrop-blur-sm border-t border-white/10 mt-12">
-        <div class="container mx-auto px-6 py-6 text-center">
-            <p class="text-white/80">© 2025 PNHS Interactive Grammar Lesson by Joebert Omagap and Arlene D. Reyes ✨</p>
-        </div>
+    <footer>
+        © 2025 PNHS Interactive Grammar Lesson by Joebert Omagap and Arlene D. Reyes
     </footer>
 
   <!-- Scripts -->
@@ -278,48 +423,26 @@
 
     function toggleGrammarSection() {
         const grammarTopics = document.getElementById('grammarTopics');
-
-        if (grammarTopics.classList.contains('hidden')) {
-            grammarTopics.classList.remove('hidden');
-            grammarTopics.scrollIntoView({ behavior: 'smooth' });
-        } else {
-            grammarTopics.classList.add('hidden');
-        }
+        const isHidden = grammarTopics.style.display === "none";
+        grammarTopics.style.display = isHidden ? "block" : "none";
+        if (isHidden) grammarTopics.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    // Close dropdowns when clicking outside
-    document.addEventListener('click', function(event) {
-        const dropdowns = document.querySelectorAll('.dropdown');
-
-        dropdowns.forEach(dropdown => {
-            if (!dropdown.contains(event.target)) {
-                const menu = dropdown.querySelector('.dropdown-menu');
-
-                if (menu) {
-                    menu.classList.add('hidden');
-                }
-            }
-        });
-    });
-
-    // Show dropdown menus on click
-    document.querySelectorAll('.dropdown button').forEach(button => {
+    // Dropdown navigation
+    document.querySelectorAll('.dropdown').forEach(dropdown => {
+        const button = dropdown.querySelector('.nav-trigger');
         button.addEventListener('click', function(e) {
-            e.preventDefault();
-
-            const menu = this.nextElementSibling;
-
-            // Close other dropdowns first
-            document.querySelectorAll('.dropdown-menu').forEach(otherMenu => {
-                if (otherMenu !== menu) {
-                    otherMenu.classList.add('hidden');
-                }
+            e.stopPropagation();
+            document.querySelectorAll('.dropdown').forEach(other => {
+                if (other !== dropdown) other.classList.remove('open');
             });
-
-            menu.classList.toggle('hidden');
+            dropdown.classList.toggle('open');
         });
     });
 
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.dropdown').forEach(dropdown => dropdown.classList.remove('open'));
+    });
 
     // ==========================================
     // USER
@@ -333,14 +456,8 @@
     // ==========================================
 
     async function checkProgress() {
-
         if (!user) {
-            console.log("No user logged in.");
-            lockCard("grammarCard");
-            lockCard("sentenceCard");
-            lockCard("gamesCard");
-            lockCard("posttestCard");
-            lockCard("finalCard");
+            ["grammarCard","sentenceCard","gamesCard","posttestCard","finalCard"].forEach(lockCard);
             return;
         }
 
@@ -350,69 +467,32 @@
         const posttestCard = "posttestCard";
         const finalCard = "finalCard";
 
-        // Default all dependent cards to locked initially
-        lockCard(grammarCard);
-        lockCard(sentenceCard);
-        lockCard(gamesCard);
-        lockCard(posttestCard);
-        lockCard(finalCard);
+        [grammarCard,sentenceCard,gamesCard,posttestCard,finalCard].forEach(lockCard);
 
         try {
-            // 1. Check Pretest Status
             const pretestRes = await fetch(
                 "https://grammarwizard-api.official-austin1228.workers.dev/check-pretest?user_id=" + user.id
             );
-
-            if (!pretestRes.ok) {
-                throw new Error("Failed to check pretest status.");
-            }
+            if (!pretestRes.ok) throw new Error("Failed to check pretest status.");
 
             const pretestData = await pretestRes.json();
-            console.log("Pretest status:", pretestData);
 
             if (pretestData.completed) {
-
-                // Mark Pretest card as completed with checkmark
-                const pretest = document.getElementById("pretestCard");
-                if (pretest) {
-                    pretest.style.opacity = "0.8";
-                    pretest.style.position = "relative";
-
-                    if (!pretest.querySelector(".completedBadge")) {
-                        const check = document.createElement("div");
-                        check.className = "completedBadge";
-                        check.style.position = "absolute";
-                        check.style.top = "10px";
-                        check.style.right = "10px";
-                        check.style.fontSize = "32px";
-                        check.textContent = "✅";
-                        pretest.appendChild(check);
-                    }
-                }
-
-                // Unlock Grammar Basics once pretest is done
+                markCompleted("pretestCard");
                 unlockCard(grammarCard);
 
-                // 2. Check Lesson Scores from Supabase via Worker API
                 try {
                     const lessonsRes = await fetch(
                         "https://grammarwizard-api.official-austin1228.workers.dev/check-lessons?user_id=" + user.id
                     );
 
                     let completedLessons = [];
-
                     if (lessonsRes.ok) {
                         const lessonsData = await lessonsRes.json();
-                        console.log("Lesson scores raw data:", lessonsData);
-
                         let rawList = [];
-                        if (Array.isArray(lessonsData)) {
-                            rawList = lessonsData;
-                        } else if (lessonsData.lessons) {
-                            rawList = lessonsData.lessons;
-                        } else if (lessonsData.completedLessons) {
-                            rawList = lessonsData.completedLessons;
-                        }
+                        if (Array.isArray(lessonsData)) rawList = lessonsData;
+                        else if (lessonsData.lessons) rawList = lessonsData.lessons;
+                        else if (lessonsData.completedLessons) rawList = lessonsData.completedLessons;
 
                         completedLessons = rawList.map(item => {
                             if (typeof item === 'string') return item.toLowerCase().trim();
@@ -422,54 +502,32 @@
                     }
 
                     const requiredLessons = [
-                        "noun",
-                        "pronoun",
-                        "verb",
-                        "adjective",
-                        "adverb",
-                        "conjunction",
-                        "preposition",
-                        "interjection"
+                        "noun","pronoun","verb","adjective",
+                        "adverb","conjunction","preposition","interjection"
                     ];
 
-                    const matchedLessons = requiredLessons.filter(lesson => 
+                    const matchedLessons = requiredLessons.filter(lesson =>
                         completedLessons.includes(lesson)
                     );
 
-                    console.log("Matched completed lessons count:", matchedLessons.length, "/ 8");
-
-                    // Update progress text UI
                     const progressText = document.getElementById("grammarProgressText");
-                    if (progressText) {
-                        progressText.textContent = `${matchedLessons.length}/8 Completed`;
-                    }
+                    const heroProgress = document.getElementById("heroProgress");
+                    if (progressText) progressText.textContent = `${matchedLessons.length}/8`;
+                    if (heroProgress) heroProgress.textContent = `${matchedLessons.length} / 8`;
 
-                    // Check if ALL 8 quizzes are finished
-                    const allLessonsDone = requiredLessons.every(lesson => 
+                    const allLessonsDone = requiredLessons.every(lesson =>
                         completedLessons.includes(lesson)
                     );
 
                     if (allLessonsDone) {
-                        console.log("All 8 lessons completed! Unlocking Sentences and marking Grammar Basics done.");
                         unlockCard(sentenceCard);
+                        markCompleted("grammarCard");
+                        document.getElementById("sentenceProgressText").textContent = "Unlocked";
+                    }
 
-                        // Mark Grammar Basics card as completed with checkmark
-                        const grammarEl = document.getElementById("grammarCard");
-                        if (grammarEl) {
-                            grammarEl.style.position = "relative";
-                            if (!grammarEl.querySelector(".completedBadge")) {
-                                const check = document.createElement("div");
-                                check.className = "completedBadge";
-                                check.style.position = "absolute";
-                                check.style.top = "10px";
-                                check.style.right = "10px";
-                                check.style.fontSize = "32px";
-                                check.textContent = "✅";
-                                grammarEl.appendChild(check);
-                            }
-                        }
-
-                        // 3. Check Sentence Quiz Status to Unlock Games Card
+                    // Sentence completion is the gate for EVERYTHING after Sentences:
+                    // Grammar Games, Posttest, and Final Activity.
+                    if (allLessonsDone) {
                         try {
                             const sentenceRes = await fetch(
                                 "https://grammarwizard-api.official-austin1228.workers.dev/check-sentence-score?user_id=" + user.id
@@ -477,67 +535,66 @@
 
                             if (sentenceRes.ok) {
                                 const sentenceData = await sentenceRes.json();
-                                console.log("Sentence quiz status:", sentenceData);
 
                                 if (sentenceData.completed) {
-                                    console.log("Sentence quiz completed! Marking Sentences done and unlocking Games.");
+                                    markCompleted("sentenceCard");
                                     unlockCard(gamesCard);
+                                    unlockCard(posttestCard);
+                                    unlockCard(finalCard);
 
-                                    // Mark Sentences card as completed with checkmark
-                                    const sentenceEl = document.getElementById("sentenceCard");
-                                    if (sentenceEl) {
-                                        sentenceEl.style.position = "relative";
-                                        if (!sentenceEl.querySelector(".completedBadge")) {
-                                            const check = document.createElement("div");
-                                            check.className = "completedBadge";
-                                            check.style.position = "absolute";
-                                            check.style.top = "10px";
-                                            check.style.right = "10px";
-                                            check.style.fontSize = "32px";
-                                            check.textContent = "✅";
-                                            sentenceEl.appendChild(check);
-                                        }
-                                    }
+                                    document.getElementById("sentenceProgressText").textContent = "Completed";
+                                    document.getElementById("finalProgressText").textContent = "Unlocked";
                                 } else {
-                                    console.log("Sentence quiz not completed yet. Keeping Games locked.");
                                     lockCard(gamesCard);
+                                    lockCard(posttestCard);
+                                    lockCard(finalCard);
+                                    document.getElementById("finalProgressText").textContent = "Locked";
                                 }
-                            } else {
-                                lockCard(gamesCard);
                             }
                         } catch (sentenceErr) {
                             console.error("Error checking sentence score:", sentenceErr);
                             lockCard(gamesCard);
+                            lockCard(posttestCard);
+                            lockCard(finalCard);
                         }
-
                     } else {
-                        console.log("Not all 8 lessons completed yet. Keeping Sentences and Games locked.");
                         lockCard(sentenceCard);
                         lockCard(gamesCard);
+                        lockCard(posttestCard);
+                        lockCard(finalCard);
                     }
-
                 } catch (lessonErr) {
                     console.error("Error checking lesson scores:", lessonErr);
                     lockCard(sentenceCard);
                     lockCard(gamesCard);
+                    lockCard(posttestCard);
+                    lockCard(finalCard);
                 }
-
             } else {
-                // Pretest not completed -> Grammar, Sentences, and Games remain locked
                 lockCard(grammarCard);
                 lockCard(sentenceCard);
                 lockCard(gamesCard);
+                lockCard(posttestCard);
+                lockCard(finalCard);
             }
-
-            // Posttest and Final Activity remain locked
-            lockCard(posttestCard);
-            lockCard(finalCard);
-
         } catch (error) {
             console.error("Error checking progress:", error);
         }
     }
 
+    function markCompleted(id) {
+        const card = document.getElementById(id);
+        if (!card) return;
+        card.style.opacity = "0.86";
+        card.style.position = "relative";
+
+        if (!card.querySelector(".completedBadge")) {
+            const check = document.createElement("div");
+            check.className = "completedBadge";
+            check.textContent = "✓";
+            card.appendChild(check);
+        }
+    }
 
     // ==========================================
     // UNLOCK CARD
@@ -582,7 +639,7 @@
         lock.style.background = "rgba(0,0,0,.35)";
         lock.style.borderRadius = "12px";
         lock.style.fontSize = "48px";
-        lock.textContent = "🔒";
+        lock.textContent = "LOCKED";
 
         card.appendChild(lock);
     }

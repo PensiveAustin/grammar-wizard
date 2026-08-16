@@ -49,7 +49,11 @@ if (result.success) {
 
     alert("Login successful!");
 
-    window.location.href = "home.html";
+    if (result.user.role === "admin") {
+        window.location.href = "admin.html";
+    } else {
+        window.location.href = "home.html";
+    }
 
 } else {
 
