@@ -643,9 +643,10 @@ async function saveLessonScore(score) {
         },
         body: JSON.stringify({
             user_id: user.id,
-    account_name: user.account_name,
+            account_name: user.account_name,
             lesson_name: "noun",
-            score: score
+            score: score,
+            total: quizQuestions.length
         })
     });
 }

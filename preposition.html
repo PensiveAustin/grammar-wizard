@@ -482,7 +482,7 @@ async function checkLessonCompleted() {
     }
 }
 
-async function saveLessonScore(finalScore, lessonName = "preposition") {
+async function saveLessonScore(finalScore, lessonName = "preposition", total = quizData.length) {
     if (!user || !user.id) {
         console.log("No logged-in user. Score will only be saved locally.");
         return;
@@ -500,7 +500,8 @@ async function saveLessonScore(finalScore, lessonName = "preposition") {
                     user_id: user.id,
                     account_name: user.account_name,
                     lesson_name: lessonName,
-                    score: Number(finalScore)
+                    score: Number(finalScore),
+                    total: Number(total)
                 })
             }
         );

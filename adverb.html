@@ -1061,7 +1061,7 @@ async function checkLessonCompleted() {
     }
 }
 
-async function saveLessonScore(score, lessonName = "adverb") {
+async function saveLessonScore(score, lessonName = "adverb", total = quizQuestions.length) {
     if (!user || !user.id) {
         console.log("No logged-in user. Score will only be saved locally.");
         return;
@@ -1079,7 +1079,8 @@ async function saveLessonScore(score, lessonName = "adverb") {
                     user_id: user.id,
                     account_name: user.account_name,
                     lesson_name: lessonName,
-                    score: Number(score)
+                    score: Number(score),
+                    total: Number(total)
                 })
             }
         );

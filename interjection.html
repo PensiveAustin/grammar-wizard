@@ -560,7 +560,7 @@
             }
         }
 
-        async function saveLessonScore(score, lessonName = "interjection") {
+        async function saveLessonScore(score, lessonName = "interjection", total = INTERJECTION_QUIZ_TOTAL) {
             if (!user || !user.id) {
                 console.log("No logged-in user. Score will only be saved locally.");
                 return;
@@ -578,7 +578,8 @@
                             user_id: user.id,
                             account_name: user.account_name,
                             lesson_name: lessonName,
-                            score: Number(score)
+                            score: Number(score),
+                            total: Number(total)
                         })
                     }
                 );

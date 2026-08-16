@@ -469,7 +469,7 @@
             }
         }
 
-        async function saveLessonScore(finalScore, lessonName = "conjunction") {
+        async function saveLessonScore(finalScore, lessonName = "conjunction", total = quizQuestions.length) {
             if (!user || !user.id) {
                 console.log("No logged-in user. Score will only be saved locally.");
                 return;
@@ -487,7 +487,8 @@
                             user_id: user.id,
                             account_name: user.account_name,
                             lesson_name: lessonName,
-                            score: Number(finalScore)
+                            score: Number(finalScore),
+                            total: Number(total)
                         })
                     }
                 );
