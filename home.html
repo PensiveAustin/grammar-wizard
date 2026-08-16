@@ -48,12 +48,13 @@
       var(--cream);
   }
 
-  .dropdown{position:relative}
+  .dropdown{position:relative;z-index:10002}
   .dropdown-menu{
     display:none;
     position:absolute;
     top:calc(100% + 8px);
     left:0;
+    z-index:10003;
     min-width:190px;
     padding:7px;
     background:#fff;
@@ -84,6 +85,7 @@
     display:flex;align-items:center;justify-content:space-between;gap:20px;
   }
   .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-logo{width:46px;height:46px;object-fit:contain;display:block;flex-shrink:0}
   .brand-mark{
     width:42px;height:42px;border-radius:50%;
     background:var(--forest);color:var(--gold-light);
@@ -111,13 +113,17 @@
   .btn-gold:hover{transform:translateY(-1px)}
 
   nav{
+    position:relative;
+    z-index:10000;
     background:#fff;
     border-bottom:1px solid var(--line);
   }
   .nav-inner{
+    position:relative;
+    z-index:10001;
     max-width:1440px;margin:auto;padding:0 24px;
     display:flex;align-items:center;justify-content:center;
-    gap:5px;overflow-x:auto;
+    gap:5px;overflow:visible;
   }
   .nav-inner::-webkit-scrollbar{height:0}
   .nav-item,.nav-trigger{
@@ -247,7 +253,7 @@
   @media(max-width:760px){
     .topbar{padding:11px 16px}
     .top-actions .btn{display:none}
-    .nav-inner{justify-content:flex-start;padding:0 12px}
+    .nav-inner{justify-content:flex-start;padding:0 12px;overflow-x:auto;overflow-y:visible}
     main{padding:30px 16px 45px}
     .hero{display:block}
     .hero-side{margin-top:20px}
@@ -270,7 +276,7 @@
     <header>
         <div class="topbar">
             <div class="brand">
-                <div class="brand-mark">GW</div>
+                <img src="logo.png" alt="Pora The Grammar Wizard" class="brand-logo">
                 <div class="brand-text">
                     <span class="eyebrow">Porais National High School</span>
                     <span class="brand-name">Grammar Wizard</span>
@@ -278,7 +284,6 @@
             </div>
             <div class="top-actions">
                 <a href="pora.html" class="btn btn-ghost">Talk to Pora</a>
-                <a href="admin.html" class="btn btn-gold">Admin Dashboard</a>
             </div>
         </div>
     </header>
@@ -300,7 +305,7 @@
             </div>
             <button class="nav-item" onclick="navigateTo('sentence.html')">Sentences</button>
             <div class="dropdown">
-                <button class="nav-trigger" type="button">Practice</button>
+                <button class="nav-trigger" type="button">Games</button>
                 <div class="dropdown-menu">
                     <a href="interactive_grammar_games_hub.html">Grammar Games</a>
                     <a href="mastery.html">Mastery</a>
