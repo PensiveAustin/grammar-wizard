@@ -429,10 +429,22 @@
         });
 
         window.addEventListener('DOMContentLoaded', async () => {
-            const user = JSON.parse(localStorage.getItem("user"));
-            if (user && user.id) {
+            const rawUser = localStorage.getItem("user");
+            let userId = null;
+            if (rawUser) {
                 try {
-                    const response = await fetch(`${WORKER_URL}/check-final-activity?user_id=${user.id}`);
+                    const parsed = JSON.parse(rawUser);
+                    userId = parsed.id || parsed.user_id || null;
+                } catch(e) {
+                    userId = rawUser;
+                }
+            } else {
+                userId = localStorage.getItem("user_id");
+            }
+
+            if (userId) {
+                try {
+                    const response = await fetch(`${WORKER_URL}/check-final-activity?user_id=${userId}`);
                     if (response.ok) {
                         const data = await response.json();
                         console.log("Supabase Final Activity Response:", data);
@@ -547,10 +559,16 @@
             document.getElementById('quiz-section').classList.add('hidden');
             document.getElementById('results-section').classList.remove('hidden');
 
-            // Save results to Cloudflare Worker -> Supabase
-            const user = JSON.parse(localStorage.getItem("user"));
-            const userId = user ? user.id : (localStorage.getItem("user_id") || "guest_user");
-            const accountName = user ? user.account_name : (localStorage.getItem("account_name") || "Guest");
+            // Extract user fields correctly
+            const rawUser = localStorage.getItem("user");
+            let userObj = null;
+            if (rawUser) {
+                try { userObj = JSON.parse(rawUser); } catch(e) {}
+            }
+
+            const userId = (userObj && (userObj.id || userObj.user_id)) || localStorage.getItem("user_id") || null;
+            const accountName = (userObj && (userObj.account_name || userObj.email || userObj.name)) || localStorage.getItem("account_name") || "Guest";
+
             saveFinalActivity(userId, accountName, score, quizData.length, answers);
 
             const percentage = Math.round((score / quizData.length) * 100);
