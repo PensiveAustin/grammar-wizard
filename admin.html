@@ -6,7 +6,6 @@
 <title>Admin | Grammar Wizard — Porais National High School</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -1201,7 +1200,7 @@
         </div>
         <div class="score-ring-row">
           <div class="ring" id="finalactivity-ring" style="background:var(--line);">
-            <div class="ring-label"><strong id="finalactivity-scoretext">—/50</strong><span>SCORE</span></div>
+            <div class="ring-label"><strong id="finalactivity-scoretext">—/25</strong><span>SCORE</span></div>
           </div>
           <div class="lesson-facts">
             <div class="lesson-fact"><strong id="finalactivity-percent">—</strong><span>Percentage score</span></div>
@@ -1212,6 +1211,26 @@
     </div>
 
   </main>
+</div>
+<div class="card table-card" style="margin-top:20px;">
+  <div class="card-head">
+    <h3>Answer Breakdown</h3>
+    <span class="tag" id="finalactivity-answers-tag">25 questions</span>
+  </div>
+  <div id="finalactivity-answers-empty" class="roster-empty" style="display:none;">No answer data recorded for this attempt.</div>
+  <table id="finalactivity-answers-table" style="display:none;">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Category</th>
+        <th>Question</th>
+        <th>Student's Answer</th>
+        <th>Correct Answer</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody id="finalactivity-answers-body"></tbody>
+  </table>
 </div>
 
 <script>
@@ -1476,7 +1495,7 @@
     preposition:   { section: "preposition",   total: 5 },
     interjection:  { section: "interjection",  total: 3 },
     posttest:      { section: "posttest",      total: 30 },
-    finalactivity: { section: "finalactivity", total: 50 },
+    finalactivity: { section: "finalactivity", total: 25 },
   };
   const LESSON_ORDER = Object.keys(LESSON_TABS);
 
@@ -1533,71 +1552,405 @@
     dateEl.textContent = formatDate(recordDate(row));
   }
 
+const FINALACTIVITY_QUESTIONS_DATA = [
+  {
+    id: 1,
+    category: "Subject-Verb Agreement",
+    question: "Which sentence uses correct subject-verb agreement?",
+    options: [
+      "The group of students are studying hard.",
+      "The group of students is studying hard.",
+      "The group of students were studying hard.",
+      "The group of students have studying hard."
+    ],
+    correctIndex: 1,
+    explanation: "When the subject is a collective noun like 'group,' it takes a singular verb. 'The group... is studying' is correct."
+  },
+  {
+    id: 2,
+    category: "Punctuation",
+    question: "Choose the sentence with correct punctuation:",
+    options: [
+      "I went to the store, and bought milk bread and eggs.",
+      "I went to the store and bought milk, bread, and eggs.",
+      "I went to the store and bought milk bread, and eggs.",
+      "I went to the store, and bought milk, bread and eggs."
+    ],
+    correctIndex: 1,
+    explanation: "Items in a series should be separated by commas. The Oxford comma before 'and' is recommended for clarity."
+  },
+  {
+    id: 3,
+    category: "Apostrophes",
+    question: "Which sentence correctly uses an apostrophe?",
+    options: [
+      "The dog's are playing in the yard.",
+      "The dogs' are playing in the yard.",
+      "The dogs are playing in the yard.",
+      "The dog's toys are scattered everywhere."
+    ],
+    correctIndex: 3,
+    explanation: "Apostrophes show possession. 'The dog's toys' means the toys belonging to the dog. Don't use apostrophes for plural nouns."
+  },
+  {
+    id: 4,
+    category: "Sentence Structure",
+    question: "Identify the sentence fragment:",
+    options: [
+      "Although it was raining heavily.",
+      "It was raining heavily.",
+      "The rain was heavy.",
+      "Heavy rain fell all day."
+    ],
+    correctIndex: 0,
+    explanation: "'Although it was raining heavily' is a dependent clause and cannot stand alone as a complete sentence."
+  },
+  {
+    id: 5,
+    category: "Pronouns",
+    question: "Which sentence uses the correct pronoun?",
+    options: [
+      "Between you and I, this is difficult.",
+      "Between you and me, this is difficult.",
+      "Between yourself and I, this is difficult.",
+      "Between yourself and myself, this is difficult."
+    ],
+    correctIndex: 1,
+    explanation: "After prepositions like 'between,' use object pronouns. 'Me' is the object form of 'I.'"
+  },
+  {
+    id: 6,
+    category: "Verb Tenses",
+    question: "Choose the sentence with correct verb tense:",
+    options: [
+      "Yesterday, I have gone to the movies.",
+      "Yesterday, I had went to the movies.",
+      "Yesterday, I went to the movies.",
+      "Yesterday, I have went to the movies."
+    ],
+    correctIndex: 2,
+    explanation: "For a completed action in the past with a specific time (yesterday), use simple past tense: 'went.'"
+  },
+  {
+    id: 7,
+    category: "Modifiers",
+    question: "Which sentence correctly uses a modifier?",
+    options: [
+      "Walking down the street, the trees looked beautiful.",
+      "Walking down the street, I noticed the beautiful trees.",
+      "The trees looked beautiful walking down the street.",
+      "Beautiful trees walking down the street caught my eye."
+    ],
+    correctIndex: 1,
+    explanation: "The modifier 'walking down the street' should clearly refer to 'I,' not the trees. Avoid dangling modifiers."
+  },
+  {
+    id: 8,
+    category: "Capitalization",
+    question: "Choose the sentence with correct capitalization:",
+    options: [
+      "I study spanish and History at the University.",
+      "I study Spanish and history at the university.",
+      "I study spanish and history at the University.",
+      "I study Spanish and History at the university."
+    ],
+    correctIndex: 1,
+    explanation: "Capitalize proper nouns (Spanish) and the first word of sentences. Common nouns like 'history' and 'university' are not capitalized unless they're part of a proper name."
+  },
+  {
+    id: 9,
+    category: "Parallel Structure",
+    question: "Which sentence shows correct parallel structure?",
+    options: [
+      "She likes reading, writing, and to paint.",
+      "She likes reading, writing, and painting.",
+      "She likes to read, writing, and painting.",
+      "She likes reading, to write, and painting."
+    ],
+    correctIndex: 1,
+    explanation: "Parallel structure requires similar grammatical forms. All three activities should be gerunds: reading, writing, and painting."
+  },
+  {
+    id: 10,
+    category: "Pronouns",
+    question: "Select the correct use of 'who' or 'whom':",
+    options: [
+      "Who did you give the book to?",
+      "Whom did you give the book to?",
+      "Who did you give the book?",
+      "Whom did you give the book?"
+    ],
+    correctIndex: 1,
+    explanation: "Use 'whom' as the object of a preposition or verb. 'Whom did you give the book to?' is correct because 'whom' is the object."
+  },
+  {
+    id: 11,
+    category: "Punctuation",
+    question: "Which sentence uses commas correctly with a nonrestrictive clause?",
+    options: [
+      "My brother who lives in Texas is visiting.",
+      "My brother, who lives in Texas, is visiting.",
+      "My brother who lives in Texas, is visiting.",
+      "My brother, who lives in Texas is visiting."
+    ],
+    correctIndex: 1,
+    explanation: "Nonrestrictive clauses (providing extra information) should be set off with commas on both sides."
+  },
+  {
+    id: 12,
+    category: "Subject-Verb Agreement",
+    question: "Choose the sentence with correct subject-verb agreement:",
+    options: [
+      "Neither the teacher nor the students was ready.",
+      "Neither the teacher nor the students were ready.",
+      "Neither the teachers nor the student were ready.",
+      "Neither the teachers nor the student was ready."
+    ],
+    correctIndex: 1,
+    explanation: "With 'neither...nor,' the verb agrees with the subject closest to it. 'Students' is plural, so use 'were.'"
+  },
+  {
+    id: 13,
+    category: "Punctuation",
+    question: "Which sentence correctly uses a semicolon?",
+    options: [
+      "I love pizza; but I'm on a diet.",
+      "I love pizza; however, I'm on a diet.",
+      "I love pizza; and I eat it often.",
+      "I love pizza; because it's delicious."
+    ],
+    correctIndex: 1,
+    explanation: "Use semicolons before conjunctive adverbs like 'however' that connect independent clauses."
+  },
+  {
+    id: 14,
+    category: "Sentence Structure",
+    question: "Identify the run-on sentence:",
+    options: [
+      "The weather was beautiful, so we went to the beach.",
+      "The weather was beautiful we went to the beach.",
+      "The weather was beautiful. We went to the beach.",
+      "Because the weather was beautiful, we went to the beach."
+    ],
+    correctIndex: 1,
+    explanation: "Two independent clauses cannot be joined without proper punctuation or conjunctions. This creates a run-on sentence."
+  },
+  {
+    id: 15,
+    category: "Adjectives & Adverbs",
+    question: "Which sentence uses the correct comparative form?",
+    options: [
+      "This book is more better than that one.",
+      "This book is better than that one.",
+      "This book is more good than that one.",
+      "This book is gooder than that one."
+    ],
+    correctIndex: 1,
+    explanation: "'Good' becomes 'better' in comparative form. Don't use 'more' with irregular comparatives."
+  },
+  {
+    id: 16,
+    category: "Pronouns",
+    question: "Choose the sentence with correct pronoun-antecedent agreement:",
+    options: [
+      "Each student must bring their own lunch.",
+      "Each student must bring his or her own lunch.",
+      "Each student must bring they own lunch.",
+      "Each student must bring there own lunch."
+    ],
+    correctIndex: 1,
+    explanation: "'Each student' is singular, so it requires a singular pronoun. 'His or her' maintains agreement."
+  },
+  {
+    id: 17,
+    category: "Punctuation",
+    question: "Which sentence correctly uses quotation marks?",
+    options: [
+      "She said, 'I'll be there at 3:00.'",
+      "She said, 'I'll be there at 3:00'.",
+      "She said 'I'll be there at 3:00.'",
+      "She said, I'll be there at 3:00."
+    ],
+    correctIndex: 0,
+    explanation: "Periods go inside quotation marks in American English, and use a comma before the quoted speech."
+  },
+  {
+    id: 18,
+    category: "Apostrophes",
+    question: "Select the sentence with correct use of 'its' or 'it's':",
+    options: [
+      "The dog wagged it's tail happily.",
+      "The dog wagged its tail happily.",
+      "Its going to rain today.",
+      "The weather lost it's charm."
+    ],
+    correctIndex: 1,
+    explanation: "'Its' is possessive (no apostrophe). 'It's' is a contraction for 'it is' or 'it has.'"
+  },
+  {
+    id: 19,
+    category: "Voice",
+    question: "Which sentence uses the active voice?",
+    options: [
+      "The cake was eaten by the children.",
+      "The children ate the cake.",
+      "The cake was being eaten.",
+      "The cake had been eaten by them."
+    ],
+    correctIndex: 1,
+    explanation: "Active voice has the subject performing the action: 'The children ate the cake.'"
+  },
+  {
+    id: 20,
+    category: "Verb Usage",
+    question: "Choose the sentence with correct use of 'lay' or 'lie':",
+    options: [
+      "I'm going to lay down for a nap.",
+      "I'm going to lie down for a nap.",
+      "I laid down for a nap yesterday.",
+      "The book is laying on the table."
+    ],
+    correctIndex: 1,
+    explanation: "'Lie' means to recline (intransitive). 'Lay' means to place something (transitive, needs an object)."
+  },
+  {
+    id: 21,
+    category: "Punctuation",
+    question: "Which sentence correctly uses a colon?",
+    options: [
+      "I need three things: milk, bread, and eggs.",
+      "I need: milk, bread, and eggs.",
+      "I need three things, milk, bread, and eggs.",
+      "I need three things; milk, bread, and eggs."
+    ],
+    correctIndex: 0,
+    explanation: "Use a colon after a complete sentence to introduce a list, explanation, or example."
+  },
+  {
+    id: 22,
+    category: "Adjectives & Adverbs",
+    question: "Select the sentence with correct adjective order:",
+    options: [
+      "She bought a red beautiful small car.",
+      "She bought a small red beautiful car.",
+      "She bought a beautiful small red car.",
+      "She bought a beautiful red small car."
+    ],
+    correctIndex: 2,
+    explanation: "Adjective order: opinion (beautiful), size (small), color (red). Opinion comes first, then size, then color."
+  },
+  {
+    id: 23,
+    category: "Word Choice",
+    question: "Which sentence uses 'affect' or 'effect' correctly?",
+    options: [
+      "The rain will effect our picnic plans.",
+      "The rain will affect our picnic plans.",
+      "What affect will this have?",
+      "The medicine had no affect on her."
+    ],
+    correctIndex: 1,
+    explanation: "'Affect' is usually a verb meaning to influence. 'Effect' is usually a noun meaning a result."
+  },
+  {
+    id: 24,
+    category: "Verb Tenses",
+    question: "Choose the sentence with correct conditional structure:",
+    options: [
+      "If I would have known, I would have come.",
+      "If I had known, I would have come.",
+      "If I would know, I would come.",
+      "If I have known, I would have come."
+    ],
+    correctIndex: 1,
+    explanation: "In third conditional (unreal past), use 'if + past perfect' with 'would have + past participle.'"
+  },
+  {
+    id: 25,
+    category: "Word Choice",
+    question: "Which sentence correctly uses 'fewer' or 'less'?",
+    options: [
+      "There are less people here today.",
+      "There are fewer people here today.",
+      "I have less books than you.",
+      "She made less mistakes this time."
+    ],
+    correctIndex: 1,
+    explanation: "Use 'fewer' with countable nouns (people, books). Use 'less' with uncountable nouns (water, time)."
+  }
+];
+
+
   // Generic answer renderer for pretest/posttest
-  function renderAnswerBreakdown(prefix, row){
-    const emptyEl = document.getElementById(`${prefix}-answers-empty`);
-    const tableEl = document.getElementById(`${prefix}-answers-table`);
-    const bodyEl = document.getElementById(`${prefix}-answers-body`);
-    const tagEl = document.getElementById(`${prefix}-answers-tag`);
-    if (!emptyEl || !tableEl || !bodyEl || !tagEl) return;
+// Generic answer renderer — now takes the question bank as a parameter
+function renderAnswerBreakdown(prefix, row, questionsData){
+  const emptyEl = document.getElementById(`${prefix}-answers-empty`);
+  const tableEl = document.getElementById(`${prefix}-answers-table`);
+  const bodyEl = document.getElementById(`${prefix}-answers-body`);
+  const tagEl = document.getElementById(`${prefix}-answers-tag`);
+  if (!emptyEl || !tableEl || !bodyEl || !tagEl) return;
 
-    tagEl.textContent = `${QUESTIONS_DATA.length} questions`;
+  tagEl.textContent = `${questionsData.length} questions`;
 
-    const userAnswers = row && Array.isArray(row.user_answers) ? row.user_answers : null;
+  const userAnswers = row && Array.isArray(row.user_answers) ? row.user_answers : null;
 
-    if (!userAnswers) {
-      emptyEl.style.display = 'block';
-      tableEl.style.display = 'none';
-      bodyEl.innerHTML = '';
-      return;
-    }
-
-    emptyEl.style.display = 'none';
-    tableEl.style.display = 'table';
-
-    const LETTERS = ['A', 'B', 'C', 'D'];
-
-    bodyEl.innerHTML = QUESTIONS_DATA.map((q, i) => {
-      const chosenIndex = userAnswers[i];
-      const hasAnswer = chosenIndex !== null && chosenIndex !== undefined && chosenIndex !== -1;
-      const chosenText = hasAnswer ? q.options[chosenIndex] : null;
-      const chosenLetter = hasAnswer ? LETTERS[chosenIndex] : null;
-      const correctText = q.options[q.correctIndex];
-      const correctLetter = LETTERS[q.correctIndex];
-      const isCorrect = hasAnswer && Number(chosenIndex) === Number(q.correctIndex);
-
-      const chosenHtml = hasAnswer
-        ? `<strong>${chosenLetter})</strong> ${escapeHtml(chosenText)}`
-        : `<span class="answer-cell-empty">No answer</span>`;
-
-      const correctHtml = `<strong>${correctLetter})</strong> ${escapeHtml(correctText)}`;
-
-      const resultHtml = !hasAnswer
-        ? `<span class="status-pill status-pending">Skipped</span>`
-        : isCorrect
-          ? `<span class="status-pill status-complete">Correct</span>`
-          : `<span class="status-pill status-incorrect">Incorrect</span>`;
-
-      return `
-        <tr>
-          <td>${q.id}</td>
-          <td>${escapeHtml(q.category)}</td>
-          <td>${escapeHtml(q.question)}</td>
-          <td>${chosenHtml}</td>
-          <td>${correctHtml}</td>
-          <td>${resultHtml}</td>
-        </tr>
-      `;
-    }).join('');
+  if (!userAnswers) {
+    emptyEl.style.display = 'block';
+    tableEl.style.display = 'none';
+    bodyEl.innerHTML = '';
+    return;
   }
 
-  function renderPretestAnswers(row){
-    renderAnswerBreakdown('pretest', row);
-  }
+  emptyEl.style.display = 'none';
+  tableEl.style.display = 'table';
 
-  function renderPosttestAnswers(row){
-    renderAnswerBreakdown('posttest', row);
-  }
+  const LETTERS = ['A', 'B', 'C', 'D'];
+
+  bodyEl.innerHTML = questionsData.map((q, i) => {
+    const chosenIndex = userAnswers[i];
+    const hasAnswer = chosenIndex !== null && chosenIndex !== undefined && chosenIndex !== -1;
+    const chosenText = hasAnswer ? q.options[chosenIndex] : null;
+    const chosenLetter = hasAnswer ? LETTERS[chosenIndex] : null;
+    const correctText = q.options[q.correctIndex];
+    const correctLetter = LETTERS[q.correctIndex];
+    const isCorrect = hasAnswer && Number(chosenIndex) === Number(q.correctIndex);
+
+    const chosenHtml = hasAnswer
+      ? `<strong>${chosenLetter})</strong> ${escapeHtml(chosenText)}`
+      : `<span class="answer-cell-empty">No answer</span>`;
+
+    const correctHtml = `<strong>${correctLetter})</strong> ${escapeHtml(correctText)}`;
+
+    const resultHtml = !hasAnswer
+      ? `<span class="status-pill status-pending">Skipped</span>`
+      : isCorrect
+        ? `<span class="status-pill status-complete">Correct</span>`
+        : `<span class="status-pill status-incorrect">Incorrect</span>`;
+
+    return `
+      <tr>
+        <td>${q.id}</td>
+        <td>${escapeHtml(q.category)}</td>
+        <td>${escapeHtml(q.question)}</td>
+        <td>${chosenHtml}</td>
+        <td>${correctHtml}</td>
+        <td>${resultHtml}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderPretestAnswers(row){
+  renderAnswerBreakdown('pretest', row, QUESTIONS_DATA);
+}
+
+function renderPosttestAnswers(row){
+  renderAnswerBreakdown('posttest', row, QUESTIONS_DATA);
+}
+
+function renderFinalActivityAnswers(row){
+  renderAnswerBreakdown('finalactivity', row, FINALACTIVITY_QUESTIONS_DATA);
+}
 
   function escapeHtml(str){
     const div = document.createElement('div');
@@ -1740,6 +2093,10 @@
       renderScoreCard('posttest', posttestRow, 30);
       renderPosttestAnswers(posttestRow);
 
+
+      const finalActivityRow = data.final_activity || byKey['finalactivity'] || null;
+      renderScoreCard('finalactivity', finalActivityRow, 25);
+      renderFinalActivityAnswers(finalActivityRow);
       renderOverview(data.pretest, lessonRows);
 
     } catch (err) {
