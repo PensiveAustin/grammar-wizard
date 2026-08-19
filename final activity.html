@@ -92,7 +92,7 @@
 
             <!-- Submission Message Alert -->
             <div id="submission-message" class="hidden mb-6 p-4 bg-green-100 border border-green-400 text-green-800 rounded-lg text-center font-medium">
-                Your essay has been submitted!
+                Your essay has been submitted! Redirecting to home page in 3 seconds...
             </div>
 
             <div class="flex gap-4">
@@ -821,8 +821,13 @@
             const splitEssay = doc.splitTextToSize(text, 170);
             doc.text(splitEssay, 20, 47 + promptHeight);
 
-            // Save PDF locally (Untouched for now as requested)
+            // Save PDF locally (Untouched for now)
             doc.save("essay-submission.pdf");
+
+            // Redirect to home.html after 3 seconds
+            setTimeout(() => {
+                window.location.href = "home.html";
+            }, 3000);
         }
 
         document.getElementById('start-writing').onclick = startWriting;
