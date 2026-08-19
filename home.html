@@ -759,152 +759,156 @@
     // CHECK PRETEST, LESSON, SENTENCE, AND POSTTEST SCORES
     // ==========================================
 
-    async function checkProgress() {
-        if (!user) {
-            ["grammarCard","sentenceCard","gamesCard","posttestCard","finalCard"].forEach(lockCard);
-            ["navGrammar","navSentence","navGames","navPosttest","navFinal"].forEach(lockNav);
-            return;
-        }
-
-        const grammarCard = "grammarCard";
-        const sentenceCard = "sentenceCard";
-        const gamesCard = "gamesCard";
-        const posttestCard = "posttestCard";
-        const finalCard = "finalCard";
-
-        [grammarCard,sentenceCard,gamesCard,posttestCard,finalCard].forEach(lockCard);
+   async function checkProgress() {
+    if (!user) {
+        ["grammarCard","sentenceCard","gamesCard","posttestCard","finalCard"].forEach(lockCard);
         ["navGrammar","navSentence","navGames","navPosttest","navFinal"].forEach(lockNav);
+        return;
+    }
 
-        try {
-            const pretestRes = await fetch(
-                "https://grammarwizard-api.official-austin1228.workers.dev/check-pretest?user_id=" + user.id
-            );
-            if (!pretestRes.ok) throw new Error("Failed to check pretest status.");
+    const grammarCard = "grammarCard";
+    const sentenceCard = "sentenceCard";
+    const gamesCard = "gamesCard";
+    const posttestCard = "posttestCard";
+    const finalCard = "finalCard";
 
-            const pretestData = await pretestRes.json();
+    [grammarCard,sentenceCard,gamesCard,posttestCard,finalCard].forEach(lockCard);
+    ["navGrammar","navSentence","navGames","navPosttest","navFinal"].forEach(lockNav);
 
-            if (pretestData.completed) {
-                markCompleted("pretestCard");
-                unlockCard(grammarCard);
-                unlockNav("navGrammar");
+    try {
+        const pretestRes = await fetch(
+            "https://grammarwizard-api.official-austin1228.workers.dev/check-pretest?user_id=" + user.id
+        );
+        if (!pretestRes.ok) throw new Error("Failed to check pretest status.");
 
-                try {
-                    const lessonsRes = await fetch(
-                        "https://grammarwizard-api.official-austin1228.workers.dev/check-lessons?user_id=" + user.id
-                    );
+        const pretestData = await pretestRes.json();
 
-                    let completedLessons = [];
-                    if (lessonsRes.ok) {
-                        const lessonsData = await lessonsRes.json();
-                        let rawList = [];
-                        if (Array.isArray(lessonsData)) rawList = lessonsData;
-                        else if (lessonsData.lessons) rawList = lessonsData.lessons;
-                        else if (lessonsData.completedLessons) rawList = lessonsData.completedLessons;
+        if (pretestData.completed) {
+            markCompleted("pretestCard");
+            unlockCard(grammarCard);
+            unlockNav("navGrammar");
 
-                        completedLessons = rawList.map(item => {
-                            if (typeof item === 'string') return item.toLowerCase().trim();
-                            if (item && item.lesson_name) return item.lesson_name.toLowerCase().trim();
-                            return '';
-                        });
-                    }
+            try {
+                const lessonsRes = await fetch(
+                    "https://grammarwizard-api.official-austin1228.workers.dev/check-lessons?user_id=" + user.id
+                );
 
-                    const requiredLessons = [
-                        "noun","pronoun","verb","adjective",
-                        "adverb","conjunction","preposition","interjection"
-                    ];
+                let completedLessons = [];
+                if (lessonsRes.ok) {
+                    const lessonsData = await lessonsRes.json();
+                    let rawList = [];
+                    if (Array.isArray(lessonsData)) rawList = lessonsData;
+                    else if (lessonsData.lessons) rawList = lessonsData.lessons;
+                    else if (lessonsData.completedLessons) rawList = lessonsData.completedLessons;
 
-                    const matchedLessons = requiredLessons.filter(lesson =>
-                        completedLessons.includes(lesson)
-                    );
+                    completedLessons = rawList.map(item => {
+                        if (typeof item === 'string') return item.toLowerCase().trim();
+                        if (item && item.lesson_name) return item.lesson_name.toLowerCase().trim();
+                        return '';
+                    });
+                }
 
-                    const progressText = document.getElementById("grammarProgressText");
-                    const heroProgress = document.getElementById("heroProgress");
-                    if (progressText) progressText.textContent = `${matchedLessons.length}/8`;
-                    if (heroProgress) heroProgress.textContent = `${matchedLessons.length} / 8`;
+                const requiredLessons = [
+                    "noun","pronoun","verb","adjective",
+                    "adverb","conjunction","preposition","interjection"
+                ];
 
-                    const allLessonsDone = requiredLessons.every(lesson =>
-                        completedLessons.includes(lesson)
-                    );
+                const matchedLessons = requiredLessons.filter(lesson =>
+                    completedLessons.includes(lesson)
+                );
 
-                    if (allLessonsDone) {
-                        unlockCard(sentenceCard);
-                        unlockNav("navSentence");
-                        markCompleted("grammarCard");
-                        document.getElementById("sentenceProgressText").textContent = "Unlocked";
-                    }
+                const progressText = document.getElementById("grammarProgressText");
+                const heroProgress = document.getElementById("heroProgress");
+                if (progressText) progressText.textContent = `${matchedLessons.length}/8`;
+                if (heroProgress) heroProgress.textContent = `${matchedLessons.length} / 8`;
 
-                    if (allLessonsDone) {
-                        try {
-                            const sentenceRes = await fetch(
-                                "https://grammarwizard-api.official-austin1228.workers.dev/check-sentence-score?user_id=" + user.id
-                            );
+                const allLessonsDone = requiredLessons.every(lesson =>
+                    completedLessons.includes(lesson)
+                );
 
-                            if (sentenceRes.ok) {
-                                const sentenceData = await sentenceRes.json();
+                if (allLessonsDone) {
+                    unlockCard(sentenceCard);
+                    unlockNav("navSentence");
+                    markCompleted("grammarCard");
+                    document.getElementById("sentenceProgressText").textContent = "Unlocked";
+                }
 
-                                if (sentenceData.completed) {
-                                    markCompleted("sentenceCard");
-                                    unlockCard(gamesCard);
-                                    unlockCard(posttestCard);
-                                    unlockCard(finalCard);
+                if (allLessonsDone) {
+                    try {
+                        const sentenceRes = await fetch(
+                            "https://grammarwizard-api.official-austin1228.workers.dev/check-sentence-score?user_id=" + user.id
+                        );
 
-                                    unlockNav("navGames");
-                                    unlockNav("navPosttest");
-                                    unlockNav("navFinal");
+                        if (sentenceRes.ok) {
+                            const sentenceData = await sentenceRes.json();
 
-                                    document.getElementById("sentenceProgressText").textContent = "Completed";
-                                    document.getElementById("finalProgressText").textContent = "Unlocked";
+                            if (sentenceData.completed) {
+                                markCompleted("sentenceCard");
+                                unlockCard(gamesCard);
+                                unlockCard(posttestCard);
+                                unlockCard(finalCard);
 
-                                    // Check Posttest Completion Status
-                                    try {
-                                        const posttestRes = await fetch(
-                                            "https://grammarwizard-api.official-austin1228.workers.dev/check-posttest?user_id=" + user.id
-                                        );
-                                        if (posttestRes.ok) {
-                                            const posttestData = await posttestRes.json();
-                                            if (posttestData.completed) {
-                                                markCompleted("posttestCard");
-                                            }
+                                unlockNav("navGames");
+                                unlockNav("navPosttest");
+                                unlockNav("navFinal");
+
+                                document.getElementById("sentenceProgressText").textContent = "Completed";
+                                document.getElementById("finalProgressText").textContent = "Unlocked";
+
+                                // Check Posttest Completion Status
+                                try {
+                                    const posttestRes = await fetch(
+                                        "https://grammarwizard-api.official-austin1228.workers.dev/check-posttest?user_id=" + user.id
+                                    );
+                                    if (posttestRes.ok) {
+                                        const posttestData = await posttestRes.json();
+                                        if (posttestData.completed) {
+                                            markCompleted("posttestCard");
                                         }
-                                    } catch (posttestErr) {
-                                        console.error("Error checking posttest score:", posttestErr);
                                     }
-
-                                } else {
-                                    lockCard(gamesCard);
-                                    lockCard(posttestCard);
-                                    lockCard(finalCard);
-
-                                    lockNav("navGames");
-                                    lockNav("navPosttest");
-                                    lockNav("navFinal");
-
-                                    document.getElementById("finalProgressText").textContent = "Locked";
+                                } catch (posttestErr) {
+                                    console.error("Error checking posttest score:", posttestErr);
                                 }
-                            }
-                        } catch (sentenceErr) {
-                            console.error("Error checking sentence score:", sentenceErr);
-                            lockCard(gamesCard);
-                            lockCard(posttestCard);
-                            lockCard(finalCard);
 
-                            lockNav("navGames");
-                            lockNav("navPosttest");
-                            lockNav("navFinal");
+                                // Check Final Activity Completion Status
+                                try {
+                                    const finalRes = await fetch(
+                                        "https://grammarwizard-api.official-austin1228.workers.dev/check-final-activity?user_id=" + user.id
+                                    );
+                                    if (finalRes.ok) {
+                                        const finalData = await finalRes.json();
+                                        if (finalData.completed) {
+                                            markCompleted("finalCard");
+                                            document.getElementById("finalProgressText").textContent = "Completed";
+                                        }
+                                    }
+                                } catch (finalErr) {
+                                    console.error("Error checking final activity score:", finalErr);
+                                }
+
+                            } else {
+                                lockCard(gamesCard);
+                                lockCard(posttestCard);
+                                lockCard(finalCard);
+
+                                lockNav("navGames");
+                                lockNav("navPosttest");
+                                lockNav("navFinal");
+
+                                document.getElementById("finalProgressText").textContent = "Locked";
+                            }
                         }
-                    } else {
-                        lockCard(sentenceCard);
+                    } catch (sentenceErr) {
+                        console.error("Error checking sentence score:", sentenceErr);
                         lockCard(gamesCard);
                         lockCard(posttestCard);
                         lockCard(finalCard);
 
-                        lockNav("navSentence");
                         lockNav("navGames");
                         lockNav("navPosttest");
                         lockNav("navFinal");
                     }
-                } catch (lessonErr) {
-                    console.error("Error checking lesson scores:", lessonErr);
+                } else {
                     lockCard(sentenceCard);
                     lockCard(gamesCard);
                     lockCard(posttestCard);
@@ -915,23 +919,35 @@
                     lockNav("navPosttest");
                     lockNav("navFinal");
                 }
-            } else {
-                lockCard(grammarCard);
+            } catch (lessonErr) {
+                console.error("Error checking lesson scores:", lessonErr);
                 lockCard(sentenceCard);
                 lockCard(gamesCard);
                 lockCard(posttestCard);
                 lockCard(finalCard);
 
-                lockNav("navGrammar");
                 lockNav("navSentence");
                 lockNav("navGames");
                 lockNav("navPosttest");
                 lockNav("navFinal");
             }
-        } catch (error) {
-            console.error("Error checking progress:", error);
+        } else {
+            lockCard(grammarCard);
+            lockCard(sentenceCard);
+            lockCard(gamesCard);
+            lockCard(posttestCard);
+            lockCard(finalCard);
+
+            lockNav("navGrammar");
+            lockNav("navSentence");
+            lockNav("navGames");
+            lockNav("navPosttest");
+            lockNav("navFinal");
         }
+    } catch (error) {
+        console.error("Error checking progress:", error);
     }
+}
 
     function markCompleted(id) {
         const card = document.getElementById(id);
