@@ -306,6 +306,110 @@
   .sh-sub{font-size:13.5px; color:var(--ink-soft); margin-top:3px;}
 
   .sh-actions{display:flex; gap:10px;}
+  .btn:disabled{opacity:0.4; cursor:not-allowed; transform:none !important; box-shadow:none !important;}
+
+  /* ===== temp password modal ===== */
+  .modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:200;
+    background:rgba(18,53,42,0.55);
+    backdrop-filter:blur(3px);
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+
+  .modal-card{
+    background:var(--cream);
+    border-radius:22px;
+    max-width:420px;
+    width:100%;
+    padding:30px;
+    box-shadow:0 30px 70px -20px rgba(18,53,42,0.5);
+    position:relative;
+  }
+  .modal-card h3{font-size:19px; color:var(--forest); font-weight:600; margin-bottom:6px;}
+  .modal-card p.modal-sub{font-size:13.5px; color:var(--ink-soft); margin-bottom:20px;}
+
+  .modal-close{
+    position:absolute;
+    top:18px; right:18px;
+    width:30px; height:30px;
+    border-radius:50%;
+    border:none;
+    background:rgba(18,53,42,0.06);
+    color:var(--ink-soft);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px;
+  }
+  .modal-close:hover{background:rgba(18,53,42,0.12); color:var(--forest);}
+
+  .modal-loading{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    padding:30px 0;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+
+  .password-display{
+    background:#fff;
+    border:1.5px dashed var(--leaf);
+    border-radius:14px;
+    padding:18px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    margin-bottom:16px;
+  }
+  .password-display span{
+    font-family:'Fraunces', serif;
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:0.03em;
+    color:var(--forest);
+    word-break:break-all;
+  }
+  .copy-btn{
+    flex-shrink:0;
+    background:var(--forest);
+    color:var(--cream);
+    border:none;
+    border-radius:10px;
+    padding:9px 14px;
+    font-size:12.5px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .copy-btn:hover{background:var(--emerald);}
+  .copy-btn.copied{background:var(--leaf);}
+
+  .modal-warning{
+    font-size:12px;
+    color:var(--ink-soft);
+    background:rgba(232,185,60,0.14);
+    border:1px solid rgba(232,185,60,0.35);
+    border-radius:10px;
+    padding:10px 14px;
+    line-height:1.5;
+  }
+
+  .modal-error{
+    font-size:13.5px;
+    color:#a33d3d;
+    background:rgba(196,64,64,0.08);
+    border:1px solid rgba(196,64,64,0.25);
+    border-radius:10px;
+    padding:14px 16px;
+  }
 
   /* ===== section tabs (wheel-scrollable) ===== */
   .tabs-wrap{
@@ -698,6 +802,7 @@
         </div>
       </div>
       <div class="sh-actions">
+        <button class="btn btn-ghost" id="btnTempPassword" onclick="handleTempPasswordClick()" disabled>Temporary Password</button>
         <button class="btn btn-ghost">Export to Excel ⤓</button>
         <button class="btn btn-gold">View full dashboard →</button>
       </div>
@@ -1683,14 +1788,21 @@
     `).join('');
   }
 
+  let currentStudentId = null;
+  let currentStudentName = null;
+
   function selectStudent(btn){
     document.querySelectorAll('.student-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+
+    currentStudentId = btn.dataset.id;
+    currentStudentName = btn.dataset.name;
 
     const name = btn.dataset.name;
     document.getElementById('shAvatar').textContent = getInitials(name);
     document.getElementById('shName').textContent = name;
     document.getElementById('shSub').textContent = `Student ID ${btn.dataset.id.slice(0, 8)} · Loading scores…`;
+    document.getElementById('btnTempPassword').disabled = false;
 
     loadStudentScores(btn.dataset.id).then(() => {
       document.getElementById('shSub').textContent = `Student ID ${btn.dataset.id.slice(0, 8)} · Scores below`;
@@ -1765,7 +1877,80 @@
   tabsScroller.addEventListener('scroll', updateTabsFade);
   window.addEventListener('resize', updateTabsFade);
   updateTabsFade();
+
+  // ===== Temporary password flow =====
+  function handleTempPasswordClick(){
+    if (!currentStudentId) return;
+    openTempPasswordModal();
+    generateTempPassword();
+  }
+
+  function openTempPasswordModal(){
+    document.getElementById('tempPasswordStudentName').textContent = currentStudentName || '';
+    document.getElementById('tempPasswordBody').innerHTML = `<div class="modal-loading">Generating password…</div>`;
+    document.getElementById('tempPasswordModal').classList.add('open');
+  }
+
+  function closeTempPasswordModal(){
+    document.getElementById('tempPasswordModal').classList.remove('open');
+  }
+
+  async function generateTempPassword(){
+    const bodyEl = document.getElementById('tempPasswordBody');
+    try {
+      const res = await fetch(`${API_BASE}/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: currentStudentId })
+      });
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.message || "Failed to generate password");
+
+      bodyEl.innerHTML = `
+        <div class="password-display">
+          <span id="tempPasswordValue">${data.temp_password}</span>
+          <button class="copy-btn" id="copyBtn" onclick="copyTempPassword()">Copy</button>
+        </div>
+        <div class="modal-warning">
+          This password won't be shown again. Copy it now and share it directly with the student — they should change it after logging in if that option is available.
+        </div>
+      `;
+    } catch (err) {
+      console.error("Error generating temp password:", err);
+      bodyEl.innerHTML = `<div class="modal-error">Couldn't generate a password. ${err.message || 'Please try again.'}</div>`;
+    }
+  }
+
+  function copyTempPassword(){
+    const value = document.getElementById('tempPasswordValue').textContent;
+    navigator.clipboard.writeText(value).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1800);
+    });
+  }
+
+  document.getElementById('tempPasswordModal').addEventListener('click', (e) => {
+    if (e.target.id === 'tempPasswordModal') closeTempPasswordModal();
+  });
 </script>
+
+<!-- ===== TEMP PASSWORD MODAL ===== -->
+<div class="modal-overlay" id="tempPasswordModal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeTempPasswordModal()">✕</button>
+    <h3>Generate temporary password</h3>
+    <p class="modal-sub" id="tempPasswordSub">For <span id="tempPasswordStudentName"></span></p>
+    <div id="tempPasswordBody">
+      <div class="modal-loading">Generating password…</div>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
