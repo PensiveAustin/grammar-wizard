@@ -1708,6 +1708,7 @@
     LESSON_ORDER.forEach(key => renderScoreCard(LESSON_TABS[key].section, null, LESSON_TABS[key].total));
     renderScoreCard('posttest', null, 30);
     renderPosttestAnswers(null);
+    renderScoreCard('finalactivity', null, 50);
     renderOverview(null, []);
   }
 
@@ -1738,6 +1739,10 @@
       const posttestRow = data.posttest_scores || data.posttest || byKey['posttest'] || null;
       renderScoreCard('posttest', posttestRow, 30);
       renderPosttestAnswers(posttestRow);
+
+      // Final activity score mapping from response payload or lesson breakdown
+      const finalActivityRow = data.final_activity || data.finalactivity || byKey['finalactivity'] || null;
+      renderScoreCard('finalactivity', finalActivityRow, 50);
 
       renderOverview(data.pretest, lessonRows);
 
