@@ -413,6 +413,9 @@
             "Describe a place that is special to you. Explain why this place is meaningful and how it makes you feel when you're there."
         ];
 
+// Replace line 292 with your live endpoint URL
+const WORKER_URL = "https://grammarwizard-api.official-austin1228.workers.dev";
+
         let currentQuestion = 0;
         let score = 0;
         let answers = [];
@@ -425,6 +428,33 @@
             }
             topicScores[q.topic].total++;
         });
+
+        async function saveFinalActivity(userId, accountName, score, total, userAnswers) {
+            try {
+                const response = await fetch(`${WORKER_URL}/save-final-activity`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        account_name: accountName,
+                        score: score,
+                        total: total,
+                        user_answers: userAnswers
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    console.log("Activity saved successfully:", result.message);
+                } else {
+                    console.error("Failed to save activity:", result.message);
+                }
+            } catch (err) {
+                console.error("Error connecting to worker:", err);
+            }
+        }
 
         function displayQuestion() {
             const question = quizData[currentQuestion];
@@ -497,6 +527,11 @@
         function showResults() {
             document.getElementById('quiz-section').classList.add('hidden');
             document.getElementById('results-section').classList.remove('hidden');
+
+            // Save results to Cloudflare Worker -> Supabase
+            const userId = localStorage.getItem("user_id") || "guest_user";
+            const accountName = localStorage.getItem("account_name") || "Guest";
+            saveFinalActivity(userId, accountName, score, quizData.length, answers);
 
             const percentage = Math.round((score / quizData.length) * 100);
             const scoreCircle = document.getElementById('score-circle');
