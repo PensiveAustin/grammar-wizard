@@ -413,7 +413,6 @@
             "Describe a place that is special to you. Explain why this place is meaningful and how it makes you feel when you're there."
         ];
 
-        // Replace line 292 with your live endpoint URL
         const WORKER_URL = "https://grammarwizard-api.official-austin1228.workers.dev";
 
         let currentQuestion = 0;
@@ -427,6 +426,28 @@
                 topicScores[q.topic] = { correct: 0, total: 0 };
             }
             topicScores[q.topic].total++;
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const user = JSON.parse(localStorage.getItem("user"));
+            if (user && user.id) {
+                try {
+                    const response = await fetch(`${WORKER_URL}/check-final-activity?user_id=${user.id}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        console.log("Supabase Final Activity Response:", data);
+
+                        if (data.completed) {
+                            showExistingEvaluation(data);
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    console.error("Error checking final activity status:", err);
+                }
+            }
+            displayQuestion();
+            updateWordCount();
         });
 
         async function saveFinalActivity(userId, accountName, score, total, userAnswers) {
@@ -473,8 +494,6 @@
                 button.onclick = () => selectAnswer(index);
                 optionsContainer.appendChild(button);
             });
-
-
         }
 
         function selectAnswer(selectedIndex) {
@@ -529,8 +548,9 @@
             document.getElementById('results-section').classList.remove('hidden');
 
             // Save results to Cloudflare Worker -> Supabase
-            const userId = localStorage.getItem("user_id") || "guest_user";
-            const accountName = localStorage.getItem("account_name") || "Guest";
+            const user = JSON.parse(localStorage.getItem("user"));
+            const userId = user ? user.id : (localStorage.getItem("user_id") || "guest_user");
+            const accountName = user ? user.account_name : (localStorage.getItem("account_name") || "Guest");
             saveFinalActivity(userId, accountName, score, quizData.length, answers);
 
             const percentage = Math.round((score / quizData.length) * 100);
@@ -592,6 +612,82 @@
             });
 
             document.getElementById('performance-feedback').appendChild(detailedReview);
+        }
+
+        function showExistingEvaluation(data) {
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+
+            score = data.score;
+            answers = data.user_answers || [];
+
+            answers.forEach(ans => {
+                if (ans.topic && topicScores[ans.topic]) {
+                    if (ans.correct) {
+                        topicScores[ans.topic].correct++;
+                    }
+                }
+            });
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            const scoreCircle = document.getElementById('score-circle');
+            
+            if (percentage >= 80) {
+                scoreCircle.className = 'mx-auto mb-6 w-32 h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white bg-gradient-to-br from-green-400 to-green-600';
+            } else if (percentage >= 60) {
+                scoreCircle.className = 'mx-auto mb-6 w-32 h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white bg-gradient-to-br from-yellow-400 to-orange-500';
+            } else {
+                scoreCircle.className = 'mx-auto mb-6 w-32 h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white bg-gradient-to-br from-red-400 to-red-600';
+            }
+            
+            scoreCircle.textContent = `${percentage}%`;
+            document.getElementById('score-text').textContent = `You scored ${score} out of ${quizData.length} questions correctly!`;
+
+            const topicBreakdown = document.getElementById('topic-breakdown');
+            topicBreakdown.innerHTML = '';
+            
+            Object.entries(topicScores).forEach(([topic, scores]) => {
+                const topicPercentage = scores.total > 0 ? Math.round((scores.correct / scores.total) * 100) : 0;
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center py-2 border-b border-gray-200 last:border-b-0';
+                div.innerHTML = `
+                    <span class="text-gray-700 font-medium">${topic}:</span>
+                    <span class="font-semibold ${topicPercentage >= 80 ? 'text-green-600' : topicPercentage >= 60 ? 'text-yellow-600' : 'text-red-600'}">
+                        ${scores.correct}/${scores.total} (${topicPercentage}%)
+                    </span>
+                `;
+                topicBreakdown.appendChild(div);
+            });
+
+            if (answers && answers.length > 0) {
+                const detailedReview = document.createElement('div');
+                detailedReview.className = 'mt-6 bg-white border rounded-lg p-6';
+                detailedReview.innerHTML = '<h3 class="text-lg font-semibold text-gray-800 mb-4">📋 Question Review</h3>';
+                
+                answers.forEach((answer, index) => {
+                    const question = quizData[answer.question];
+                    if (!question) return;
+                    const reviewItem = document.createElement('div');
+                    reviewItem.className = `mb-4 p-4 rounded-lg border-l-4 ${answer.correct ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`;
+                    reviewItem.innerHTML = `
+                        <div class="flex items-start justify-between mb-2">
+                            <span class="font-medium text-gray-800">Question ${index + 1}</span>
+                            <span class="text-sm px-2 py-1 rounded ${answer.correct ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}">
+                                ${answer.correct ? 'Correct' : 'Incorrect'}
+                            </span>
+                        </div>
+                        <p class="text-gray-700 mb-2">${question.question}</p>
+                        <div class="text-sm">
+                            <p class="text-gray-600">Your answer: <span class="font-medium">${question.options[answer.selected]}</span></p>
+                            ${!answer.correct ? `<p class="text-green-700 mt-1">Correct answer: <span class="font-medium">${question.options[question.correct]}</span></p>` : ''}
+                            <p class="text-gray-600 mt-2 italic">${question.explanation}</p>
+                        </div>
+                    `;
+                    detailedReview.appendChild(reviewItem);
+                });
+
+                document.getElementById('performance-feedback').appendChild(detailedReview);
+            }
         }
 
         function startWriting() {
@@ -703,10 +799,6 @@
         document.getElementById('analyze-btn').onclick = analyzeWriting;
         document.getElementById('restart-quiz').onclick = restartQuiz;
         document.getElementById('paragraph-text').oninput = updateWordCount;
-
-        // Initialize quiz
-        displayQuestion();
-        updateWordCount();
     </script>
 <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9779da8700acfd83',t:'MTc1NjYxNTI2Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
