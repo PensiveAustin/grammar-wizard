@@ -89,6 +89,15 @@
   .brand-eyebrow{font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--emerald); font-weight:800;}
   .brand-name{font-family:'Fraunces', serif; font-weight:600; font-size:19px; color:var(--forest);}
 
+  .nav-link-inline{
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    transition:color .2s ease;
+    padding:10px 4px;
+  }
+  .nav-link-inline:hover{color:var(--forest);}
+
   .nav-actions{display:flex; align-items:center; gap:12px;}
 
   .btn{
@@ -387,6 +396,7 @@
     </a>
 
     <div class="nav-actions">
+      <a href="index.html#about" class="nav-link-inline">About</a>
       <a href="login.html" class="btn btn-ghost">Log in</a>
       <a href="register.html" class="btn btn-gold">Register</a>
     </div>
