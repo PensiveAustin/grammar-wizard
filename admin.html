@@ -826,6 +826,7 @@
         <button class="tab-btn" data-section="interjection" onclick="selectSection(this)">Interjection Scores</button>
         <button class="tab-btn" data-section="posttest" onclick="selectSection(this)">Post Test Scores</button>
         <button class="tab-btn" data-section="finalactivity" onclick="selectSection(this)">Final Activity Score</button>
+<button class="tab-btn" data-section="essay" onclick="selectSection(this)">Essay</button>
       </div>
       <button class="tab-arrow tab-arrow-next" id="tabsNext" aria-label="Scroll tabs right" onclick="scrollTabs(1)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
@@ -1230,7 +1231,29 @@
         </table>
       </div>
     </div>
-
+<div class="section-panel" id="panel-essay">
+  <div class="card">
+    <div class="lesson-detail-head">
+      <div>
+        <div class="lesson-detail-title">Essay Submission</div>
+        <div class="lesson-detail-sub">Paragraph writing exercise</div>
+      </div>
+      <span class="status-pill status-pending" id="essay-status">Not started</span>
+    </div>
+    <div class="lesson-facts">
+      <div class="lesson-fact"><strong id="essay-wordcount">—</strong><span>Word count</span></div>
+      <div class="lesson-fact"><strong id="essay-date">—</strong><span>Date submitted</span></div>
+    </div>
+  </div>
+  <div class="card table-card" style="margin-top:20px;">
+    <div class="card-head"><h3>Prompt</h3></div>
+    <p id="essay-prompt" style="padding:0 4px;">—</p>
+  </div>
+  <div class="card table-card" style="margin-top:20px;">
+    <div class="card-head"><h3>Essay Text</h3></div>
+    <p id="essay-text" style="white-space:pre-wrap; padding:0 4px;">—</p>
+  </div>
+</div>
   </main>
 </div>
 <script>
@@ -2054,6 +2077,28 @@ function renderFinalActivityAnswers(row){
       `;
     }).join('');
   }
+function renderEssay(row){
+  const statusEl = document.getElementById('essay-status');
+  const wcEl = document.getElementById('essay-wordcount');
+  const dateEl = document.getElementById('essay-date');
+  const promptEl = document.getElementById('essay-prompt');
+  const textEl = document.getElementById('essay-text');
+  if (!row) {
+    statusEl.textContent = "Not started";
+    statusEl.className = "status-pill status-pending";
+    wcEl.textContent = "—";
+    dateEl.textContent = "—";
+    promptEl.textContent = "—";
+    textEl.textContent = "—";
+    return;
+  }
+  statusEl.textContent = "Completed";
+  statusEl.className = "status-pill status-complete";
+  wcEl.textContent = row.word_count ?? "—";
+  dateEl.textContent = formatDate(recordDate(row));
+  promptEl.textContent = row.prompt || "—";
+  textEl.textContent = row.essay_text || "—";
+}
 
   function resetAllScoreCards(){
     renderScoreCard('pretest', null, 30);
@@ -2063,6 +2108,7 @@ function renderFinalActivityAnswers(row){
     renderScoreCard('posttest', null, 30);
     renderPosttestAnswers(null);
     renderOverview(null, []);
+renderEssay(null);
   }
 
   async function loadStudentScores(userId){
@@ -2097,6 +2143,7 @@ function renderFinalActivityAnswers(row){
       const finalActivityRow = data.final_activity || byKey['finalactivity'] || null;
       renderScoreCard('finalactivity', finalActivityRow, 25);
       renderFinalActivityAnswers(finalActivityRow);
+renderEssay(data.essay || null);
       renderOverview(data.pretest, lessonRows);
 
     } catch (err) {

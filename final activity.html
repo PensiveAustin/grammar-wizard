@@ -6,7 +6,6 @@
     <title>Grammar Quiz & Writing Skills</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Include jsPDF library for client-side PDF generation -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
         body { font-family: 'Inter', sans-serif; }
@@ -790,44 +789,60 @@
             feedback.classList.remove('hidden');
         }
 
-        function submitEssay() {
+               async function submitEssay() {
             const text = document.getElementById('paragraph-text').value.trim();
             if (text.length === 0) {
                 alert('Please write your paragraph first!');
                 return;
             }
 
-            // Display confirmation message
-            const messageElem = document.getElementById('submission-message');
-            messageElem.classList.remove('hidden');
-
-            // Convert essay text to PDF using jsPDF
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-
             const promptText = document.getElementById('writing-prompt').textContent;
+            const wordCount = text.split(/\s+/).filter(w => w.length > 0).length;
 
-            doc.setFontSize(16);
-            doc.text("Essay Submission", 20, 20);
-            
-            doc.setFontSize(12);
-            doc.text("Prompt:", 20, 30);
-            const splitPrompt = doc.splitTextToSize(promptText, 170);
-            doc.text(splitPrompt, 20, 37);
+            const rawUser = localStorage.getItem("user");
+            let userObj = null;
+            if (rawUser) {
+                try { userObj = JSON.parse(rawUser); } catch(e) {}
+            }
+            const userId = (userObj && (userObj.id || userObj.user_id)) || localStorage.getItem("user_id") || null;
+            const accountName = (userObj && (userObj.account_name || userObj.email || userObj.name)) || localStorage.getItem("account_name") || "Guest";
 
-            const promptHeight = splitPrompt.length * 7;
-            doc.text("Essay:", 20, 40 + promptHeight);
+            const submitBtn = document.getElementById('submit-essay');
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Submitting...";
 
-            const splitEssay = doc.splitTextToSize(text, 170);
-            doc.text(splitEssay, 20, 47 + promptHeight);
+            try {
+                const response = await fetch(`${WORKER_URL}/save-essay`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        account_name: accountName,
+                        prompt: promptText,
+                        essay_text: text,
+                        word_count: wordCount
+                    })
+                });
 
-            // Save PDF locally (Untouched for now)
-            doc.save("essay-submission.pdf");
+                const result = await response.json();
 
-            // Redirect to home.html after 3 seconds
-            setTimeout(() => {
-                window.location.href = "home.html";
-            }, 3000);
+                if (result.success) {
+                    const messageElem = document.getElementById('submission-message');
+                    messageElem.classList.remove('hidden');
+
+                    setTimeout(() => {
+                        window.location.href = "home.html";
+                    }, 3000);
+                } else {
+                    alert("Failed to submit essay: " + result.message);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "Submit";
+                }
+            } catch (err) {
+                alert("Error submitting essay. Please check your connection and try again.");
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Submit";
+            }
         }
 
         document.getElementById('start-writing').onclick = startWriting;
