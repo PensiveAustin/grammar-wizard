@@ -6,6 +6,7 @@
 <title>Admin | Grammar Wizard — Porais National High School</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -1708,7 +1709,6 @@
     LESSON_ORDER.forEach(key => renderScoreCard(LESSON_TABS[key].section, null, LESSON_TABS[key].total));
     renderScoreCard('posttest', null, 30);
     renderPosttestAnswers(null);
-    renderScoreCard('finalactivity', null, 50);
     renderOverview(null, []);
   }
 
@@ -1739,10 +1739,6 @@
       const posttestRow = data.posttest_scores || data.posttest || byKey['posttest'] || null;
       renderScoreCard('posttest', posttestRow, 30);
       renderPosttestAnswers(posttestRow);
-
-      // Final activity score mapping from response payload or lesson breakdown
-      const finalActivityRow = data.final_activity || data.finalactivity || byKey['finalactivity'] || null;
-      renderScoreCard('finalactivity', finalActivityRow, 50);
 
       renderOverview(data.pretest, lessonRows);
 
