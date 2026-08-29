@@ -188,6 +188,10 @@
                     <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
                         Say goodbye to standard worksheets. Choose a game mode below to build sentences, solve modifier mysteries, wager in punctuation poker, spot grammatical lies, and conquer grammar escape rooms!
                     </p>
+                    <div class="flex items-center space-x-2 pt-1">
+                        <i class="fa-solid fa-flag-checkered text-emerald-400 text-sm"></i>
+                        <span id="gamesHubProgress" class="text-xs sm:text-sm font-semibold text-emerald-300">0/6 games completed</span>
+                    </div>
                 </div>
             </div>
 
@@ -195,7 +199,10 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
                 <!-- Game 1 Card -->
-                <div onclick="switchGame('relay')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                <div id="gameCard-relay" onclick="switchGame('relay')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                    <div class="game-complete-badge hidden absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm shadow-lg border-2 border-emerald-300">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
                     <div class="absolute top-0 right-0 w-24 h-24 bg-rose-500/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition"></div>
                     <div>
                         <div class="w-12 h-12 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-xl mb-4 group-hover:bg-rose-500 group-hover:text-white transition">
@@ -216,7 +223,10 @@
                 </div>
 
                 <!-- Game 2 Card -->
-                <div onclick="switchGame('modifier')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                <div id="gameCard-modifier" onclick="switchGame('modifier')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                    <div class="game-complete-badge hidden absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm shadow-lg border-2 border-emerald-300">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
                     <div class="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition"></div>
                     <div>
                         <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl mb-4 group-hover:bg-amber-500 group-hover:text-white transition">
@@ -237,7 +247,10 @@
                 </div>
 
                 <!-- Game 3 Card -->
-                <div onclick="switchGame('poker')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                <div id="gameCard-poker" onclick="switchGame('poker')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                    <div class="game-complete-badge hidden absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm shadow-lg border-2 border-emerald-300">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
                     <div class="absolute top-0 right-0 w-24 h-24 bg-cyan-500/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition"></div>
                     <div>
                         <div class="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 text-xl mb-4 group-hover:bg-cyan-500 group-hover:text-white transition">
@@ -258,7 +271,10 @@
                 </div>
 
                 <!-- Game 4 Card -->
-                <div onclick="switchGame('truth')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                <div id="gameCard-truth" onclick="switchGame('truth')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                    <div class="game-complete-badge hidden absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm shadow-lg border-2 border-emerald-300">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
                     <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition"></div>
                     <div>
                         <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl mb-4 group-hover:bg-emerald-500 group-hover:text-white transition">
@@ -279,7 +295,10 @@
                 </div>
 
                 <!-- Game 5 Card -->
-                <div onclick="switchGame('tense')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                <div id="gameCard-tense" onclick="switchGame('tense')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                    <div class="game-complete-badge hidden absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm shadow-lg border-2 border-emerald-300">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
                     <div class="absolute top-0 right-0 w-24 h-24 bg-purple-500/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition"></div>
                     <div>
                         <div class="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-400 text-xl mb-4 group-hover:bg-purple-500 group-hover:text-white transition">
@@ -300,7 +319,10 @@
                 </div>
 
                 <!-- Game 6 Card -->
-                <div onclick="switchGame('escape')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                <div id="gameCard-escape" onclick="switchGame('escape')" class="glass-panel rounded-2xl p-6 cursor-pointer hover:border-indigo-500/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between card-glow relative overflow-hidden">
+                    <div class="game-complete-badge hidden absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm shadow-lg border-2 border-emerald-300">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
                     <div class="absolute top-0 right-0 w-24 h-24 bg-blue-500/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition"></div>
                     <div>
                         <div class="w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 text-xl mb-4 group-hover:bg-blue-500 group-hover:text-white transition">
@@ -692,6 +714,108 @@
 
     <script>
         /* ====================================================================
+         * GAME COMPLETION TRACKING
+         * Records each game as finished in the same backend table used for
+         * grammar lesson scores (lesson_scores), so progress persists across
+         * visits/devices and Home can gate the Posttest on it.
+         * ==================================================================== */
+        const GRAMMAR_API_BASE = "https://grammarwizard-api.official-austin1228.workers.dev";
+        const gwUser = JSON.parse(localStorage.getItem("user") || "null");
+
+        const GAME_META = {
+            relay:    { lessonName: "game_relay",    label: "Sentence Block Relay" },
+            modifier: { lessonName: "game_modifier", label: "Misplaced Modifier Detective" },
+            poker:    { lessonName: "game_poker",    label: "Punctuation Poker" },
+            truth:    { lessonName: "game_truth",    label: "2 Truths & 1 Lie" },
+            tense:    { lessonName: "game_tense",    label: "Tense Shifter Arena" },
+            escape:   { lessonName: "game_escape",   label: "Grammar Escape Room" }
+        };
+
+        let completedGames = new Set();
+
+        async function loadCompletedGames() {
+            if (!gwUser || !gwUser.id) return;
+            try {
+                const res = await fetch(`${GRAMMAR_API_BASE}/check-lessons?user_id=${gwUser.id}`);
+                if (!res.ok) return;
+                const data = await res.json();
+
+                let rawList = [];
+                if (Array.isArray(data)) rawList = data;
+                else if (data.lessons) rawList = data.lessons;
+                else if (data.completedLessons) rawList = data.completedLessons;
+
+                const names = rawList.map(item => {
+                    if (typeof item === 'string') return item.toLowerCase().trim();
+                    if (item && item.lesson_name) return item.lesson_name.toLowerCase().trim();
+                    return '';
+                });
+
+                completedGames = new Set(
+                    Object.keys(GAME_META).filter(gameId => names.includes(GAME_META[gameId].lessonName))
+                );
+                renderGameCompletionState();
+            } catch (err) {
+                console.error("Error loading completed games:", err);
+            }
+        }
+
+        function renderGameCompletionState() {
+            Object.keys(GAME_META).forEach(gameId => {
+                const card = document.getElementById(`gameCard-${gameId}`);
+                if (!card) return;
+                const badge = card.querySelector(".game-complete-badge");
+
+                if (completedGames.has(gameId)) {
+                    card.classList.add("opacity-50", "cursor-not-allowed");
+                    card.classList.remove("cursor-pointer");
+                    if (badge) badge.classList.remove("hidden");
+                } else {
+                    card.classList.remove("opacity-50", "cursor-not-allowed");
+                    card.classList.add("cursor-pointer");
+                    if (badge) badge.classList.add("hidden");
+                }
+            });
+
+            const doneCount = completedGames.size;
+            const totalCount = Object.keys(GAME_META).length;
+            const progressEl = document.getElementById("gamesHubProgress");
+            if (progressEl) {
+                progressEl.textContent = doneCount === totalCount
+                    ? `All ${totalCount}/${totalCount} games completed! Posttest unlocked.`
+                    : `${doneCount}/${totalCount} games completed`;
+            }
+        }
+
+        // Called once a game's final round/stage is beaten. Saves the
+        // completion to the backend and locks the game from being replayed.
+        async function markGameComplete(gameId) {
+            if (completedGames.has(gameId)) return;
+            completedGames.add(gameId);
+            renderGameCompletionState();
+
+            if (!gwUser || !gwUser.id) return;
+            const meta = GAME_META[gameId];
+            if (!meta) return;
+
+            try {
+                await fetch(`${GRAMMAR_API_BASE}/save-lesson-score`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        user_id: gwUser.id,
+                        account_name: gwUser.account_name,
+                        lesson_name: meta.lessonName,
+                        score: 1,
+                        total: 1
+                    })
+                });
+            } catch (err) {
+                console.error(`Error saving completion for "${gameId}":`, err);
+            }
+        }
+
+        /* ====================================================================
          * AUDIO SYNTHESIZER (Web Audio API - No external sound assets required)
          * ==================================================================== */
         let audioEnabled = true;
@@ -834,6 +958,11 @@
          * NAVIGATION & VIEW SWITCHING
          * ==================================================================== */
         function switchGame(gameId) {
+            if (gameId !== 'hub' && completedGames.has(gameId)) {
+                showToast("You've already finished this game — nice work! Try another one.", 'info');
+                return;
+            }
+
             playSound('click');
             const views = ['viewHub', 'viewRelay', 'viewModifier', 'viewPoker', 'viewTruth', 'viewTense', 'viewEscape'];
             views.forEach(v => {
@@ -1044,6 +1173,7 @@
                         setTimeout(() => this.loadRound(), 1200);
                     } else {
                         showToast('Congratulations! You completed all Sentence Relay rounds!', 'success');
+                        markGameComplete('relay');
                         setTimeout(() => switchGame('hub'), 2000);
                     }
                 } else {
@@ -1165,6 +1295,7 @@
                     this.loadCase();
                 } else {
                     showToast('Detective Master Rank achieved! All cases solved!', 'success');
+                    markGameComplete('modifier');
                     setTimeout(() => switchGame('hub'), 1500);
                 }
             }
@@ -1305,7 +1436,13 @@
                     showToast('Royal Punctuation Flush! +150 Chips & XP', 'success');
 
                     this.handNum++;
-                    setTimeout(() => this.loadHand(), 1500);
+                    if (this.handNum <= this.hands.length) {
+                        setTimeout(() => this.loadHand(), 1500);
+                    } else {
+                        showToast('All hands played! You cleaned out the Punctuation Poker table!', 'success');
+                        markGameComplete('poker');
+                        setTimeout(() => switchGame('hub'), 2000);
+                    }
                 } else {
                     playSound('wrong');
                     this.chips = Math.max(0, this.chips - 50);
@@ -1416,6 +1553,7 @@
                     this.loadRound();
                 } else {
                     showToast('All Grammatical Lies Unmasked!', 'success');
+                    markGameComplete('truth');
                     setTimeout(() => switchGame('hub'), 1500);
                 }
             }
@@ -1528,6 +1666,7 @@
                         setTimeout(() => this.loadChallenge(), 1500);
                     } else {
                         showToast('Master of Conjugation! Arena Cleared!', 'success');
+                        markGameComplete('tense');
                         setTimeout(() => switchGame('hub'), 2000);
                     }
                 } else {
@@ -1714,6 +1853,7 @@
                     playSound('correct');
                     addPlayerXP(250);
                     showToast('ESCAPE COMPLETE! You unlocked the Master Vault!', 'success');
+                    markGameComplete('escape');
 
                     const vault = document.getElementById('escapeVaultContent');
                     vault.innerHTML = `
@@ -1738,6 +1878,7 @@
         // Initialize state on page load
         window.onload = function() {
             updateStatsUI();
+            loadCompletedGames();
         };
     </script>
 </body>

@@ -707,6 +707,7 @@
                 <h3>Posttest</h3>
                 <p>Measure your progress after completing the learning sequence.</p>
                 <span class="card-link">Take posttest</span>
+                <div class="progress-sub" style="margin-top:4px;">Unlocks after all 6 grammar games are completed</div>
             </div>
 
             <div id="finalCard" class="dash-card purple" onclick="navigateTo('final activity.html')">
@@ -748,6 +749,11 @@
                 <div class="progress-label">Sentence lesson</div>
                 <div class="progress-value" id="sentenceProgressText">Locked</div>
                 <div class="progress-sub">complete all grammar topics first</div>
+            </div>
+            <div class="progress-stat">
+                <div class="progress-label">Grammar games</div>
+                <div class="progress-value" id="gamesProgressText">Locked</div>
+                <div class="progress-sub">complete all 6 to unlock the Posttest</div>
             </div>
             <div class="progress-stat">
                 <div class="progress-label">Final stages</div>
@@ -896,15 +902,39 @@
                             if (sentenceData.completed) {
                                 markCompleted("sentenceCard");
                                 unlockCard(gamesCard);
-                                unlockCard(posttestCard);
                                 unlockCard(finalCard);
 
                                 unlockNav("navGames");
-                                unlockNav("navPosttest");
                                 unlockNav("navFinal");
 
                                 document.getElementById("sentenceProgressText").textContent = "Completed";
                                 document.getElementById("finalProgressText").textContent = "Unlocked";
+
+                                // Games must ALL be completed before the Posttest unlocks.
+                                // Games are recorded in the same lesson_scores table as the
+                                // grammar topics, using lesson_name values prefixed "game_".
+                                const requiredGames = [
+                                    "game_relay", "game_modifier", "game_poker",
+                                    "game_truth", "game_tense", "game_escape"
+                                ];
+                                const matchedGames = requiredGames.filter(g =>
+                                    completedLessons.includes(g)
+                                );
+                                const allGamesDone = matchedGames.length === requiredGames.length;
+
+                                const gamesProgressText = document.getElementById("gamesProgressText");
+                                if (gamesProgressText) {
+                                    gamesProgressText.textContent = `${matchedGames.length}/${requiredGames.length}`;
+                                }
+
+                                if (allGamesDone) {
+                                    markCompleted("gamesCard");
+                                    unlockCard(posttestCard);
+                                    unlockNav("navPosttest");
+                                } else {
+                                    lockCard(posttestCard);
+                                    lockNav("navPosttest");
+                                }
 
                                 // Check Posttest Completion Status
                                 try {
