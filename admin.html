@@ -803,6 +803,7 @@
       </div>
       <div class="sh-actions">
         <button class="btn btn-ghost" id="btnTempPassword" onclick="handleTempPasswordClick()" disabled>Temporary Password</button>
+        <button class="btn btn-ghost" id="btnDeleteScore" onclick="handleDeleteScoreClick()" disabled>Delete Score</button>
         <button class="btn btn-ghost">Export to Excel ⤓</button>
         <button class="btn btn-gold">View full dashboard →</button>
       </div>
@@ -827,6 +828,7 @@
         <button class="tab-btn" data-section="posttest" onclick="selectSection(this)">Post Test Scores</button>
         <button class="tab-btn" data-section="finalactivity" onclick="selectSection(this)">Final Activity Score</button>
 <button class="tab-btn" data-section="essay" onclick="selectSection(this)">Essay</button>
+        <button class="tab-btn" data-section="compare" onclick="selectSection(this)">Pre vs Post</button>
       </div>
       <button class="tab-arrow tab-arrow-next" id="tabsNext" aria-label="Scroll tabs right" onclick="scrollTabs(1)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
@@ -1254,6 +1256,71 @@
     <p id="essay-text" style="white-space:pre-wrap; padding:0 4px;">—</p>
   </div>
 </div>
+
+<div class="section-panel" id="panel-compare">
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-label">Pre-Test MPS</div>
+      <div class="stat-value" id="cmp-pre-mps">—<span>%</span></div>
+      <div class="stat-delta flat" id="cmp-pre-sub">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Post-Test MPS</div>
+      <div class="stat-value" id="cmp-post-mps">—<span>%</span></div>
+      <div class="stat-delta flat" id="cmp-post-sub">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">MPS Gain (Δ)</div>
+      <div class="stat-value" id="cmp-mps-gain">—<span>%</span></div>
+      <div class="stat-delta flat" id="cmp-raw-gain-sub">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Hake's Normalized Gain (g)</div>
+      <div class="stat-value" id="cmp-hake-g" style="font-size:22px;">—</div>
+      <div class="stat-delta flat" id="cmp-hake-category">—</div>
+    </div>
+  </div>
+
+  <div class="analytics-grid">
+    <div class="card">
+      <div class="card-head">
+        <h3>Pre-Test vs Post-Test MPS</h3>
+        <span class="tag">Mean Percentage Score</span>
+      </div>
+      <div class="chart-placeholder" id="cmp-chart">
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <div class="card-head">
+        <h3>Score Comparison</h3>
+        <span class="tag">Raw scores</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Test</th>
+            <th>Score</th>
+            <th>MPS</th>
+          </tr>
+        </thead>
+        <tbody id="cmp-table-body">
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card table-card" style="margin-top:20px;">
+    <div class="card-head"><h3>Formulas Applied</h3></div>
+    <p style="padding:12px 16px; font-size:13px; color:var(--ink-soft); line-height:1.7;">
+      <strong>MPS</strong> = (Score ÷ Total) × 100<br>
+      <strong>MPS Gain (Δ)</strong> = Post-Test MPS − Pre-Test MPS<br>
+      <strong>Hake's Normalized Gain (g)</strong> = (Post% − Pre%) ÷ (100 − Pre%)
+    </p>
+  </div>
+
+</div><!-- /panel-compare -->
   </main>
 </div>
 <script>
@@ -1981,7 +2048,7 @@ function renderFinalActivityAnswers(row){
     return div.innerHTML;
   }
 
-  function renderOverview(pretestRow, lessonRows){
+  function renderOverview(pretestRow, lessonRows, posttestRow, finalActivityRow){
     const chartEl = document.getElementById('ov-chart');
     const tableBody = document.getElementById('ov-table-body');
     const donutEl = document.getElementById('ov-donut');
@@ -1994,6 +2061,10 @@ function renderFinalActivityAnswers(row){
       const key = normalizeLessonName(row.lesson_name);
       if (LESSON_TABS[key]) byKey[key] = row;
     });
+    // Posttest and Final Activity live in their own tables, not lesson_scores —
+    // merge them in directly so their bars/rows reflect real data.
+    if (posttestRow) byKey['posttest'] = posttestRow;
+    if (finalActivityRow) byKey['finalactivity'] = finalActivityRow;
 
     const entries = LESSON_ORDER.map(key => {
       const meta = LESSON_TABS[key];
@@ -2100,6 +2171,81 @@ function renderEssay(row){
   textEl.textContent = row.essay_text || "—";
 }
 
+function renderCompare(pretestRow, posttestRow){
+  const chartEl = document.getElementById('cmp-chart');
+  const tableBody = document.getElementById('cmp-table-body');
+
+  const preMpsEl = document.getElementById('cmp-pre-mps');
+  const preSubEl = document.getElementById('cmp-pre-sub');
+  const postMpsEl = document.getElementById('cmp-post-mps');
+  const postSubEl = document.getElementById('cmp-post-sub');
+  const mpsGainEl = document.getElementById('cmp-mps-gain');
+  const rawGainSubEl = document.getElementById('cmp-raw-gain-sub');
+  const hakeGEl = document.getElementById('cmp-hake-g');
+  const hakeCategoryEl = document.getElementById('cmp-hake-category');
+
+  if (!pretestRow || !posttestRow) {
+    preMpsEl.innerHTML = `—<span>%</span>`;
+    preSubEl.textContent = pretestRow ? `${pretestRow.score}/${pretestRow.total}` : "Not taken yet";
+    postMpsEl.innerHTML = `—<span>%</span>`;
+    postSubEl.textContent = posttestRow ? `${posttestRow.score}/${posttestRow.total}` : "Not taken yet";
+    mpsGainEl.innerHTML = `—<span>%</span>`;
+    rawGainSubEl.textContent = "Needs both tests";
+    hakeGEl.textContent = "—";
+    hakeCategoryEl.textContent = "Needs both tests";
+    chartEl.innerHTML = `<div class="roster-empty" style="width:100%;">Both pre-test and post-test are needed to compare.</div>`;
+    tableBody.innerHTML = `
+      <tr><td>Pre-Test</td><td>${pretestRow ? `${pretestRow.score}/${pretestRow.total}` : '—'}</td><td>—</td></tr>
+      <tr><td>Post-Test</td><td>${posttestRow ? `${posttestRow.score}/${posttestRow.total}` : '—'}</td><td>—</td></tr>
+    `;
+    return;
+  }
+
+  const preScore = Number(pretestRow.score) || 0;
+  const preTotal = Number(pretestRow.total) || 1;
+  const postScore = Number(posttestRow.score) || 0;
+  const postTotal = Number(posttestRow.total) || 1;
+
+  const prePct = (preScore / preTotal) * 100;
+  const postPct = (postScore / postTotal) * 100;
+  const mpsGain = postPct - prePct;
+  const rawGain = postScore - preScore;
+
+  let hakeG = null;
+  let hakeLabel = "";
+  let hakeCategory = "";
+  if (prePct >= 100) {
+    hakeLabel = "N/A";
+    hakeCategory = "Pre-Test already perfect";
+  } else {
+    hakeG = (postPct - prePct) / (100 - prePct);
+    hakeLabel = hakeG.toFixed(2);
+    if (hakeG < 0) hakeCategory = "Decline (g < 0)";
+    else if (hakeG < 0.3) hakeCategory = "Low Gain (g < 0.3)";
+    else if (hakeG < 0.7) hakeCategory = "Medium Gain (0.3 ≤ g < 0.7)";
+    else hakeCategory = "High Gain (g ≥ 0.7)";
+  }
+
+  preMpsEl.innerHTML = `${prePct.toFixed(2)}<span>%</span>`;
+  preSubEl.textContent = `${preScore}/${preTotal}`;
+  postMpsEl.innerHTML = `${postPct.toFixed(2)}<span>%</span>`;
+  postSubEl.textContent = `${postScore}/${postTotal}`;
+  mpsGainEl.innerHTML = `${mpsGain >= 0 ? '+' : ''}${mpsGain.toFixed(2)}<span>%</span>`;
+  rawGainSubEl.textContent = `${rawGain >= 0 ? '+' : ''}${rawGain} raw pts`;
+  hakeGEl.textContent = hakeLabel;
+  hakeCategoryEl.textContent = hakeCategory;
+
+  chartEl.innerHTML = `
+    <div class="bar" style="background:linear-gradient(180deg, #cbd5e1, #94a3b8); height:${Math.max(prePct, 4)}%;"><span>Pre ${prePct.toFixed(1)}%</span></div>
+    <div class="bar" style="height:${Math.max(postPct, 4)}%;"><span>Post ${postPct.toFixed(1)}%</span></div>
+  `;
+
+  tableBody.innerHTML = `
+    <tr><td>Pre-Test</td><td>${preScore}/${preTotal}</td><td>${prePct.toFixed(2)}%</td></tr>
+    <tr><td>Post-Test</td><td>${postScore}/${postTotal}</td><td>${postPct.toFixed(2)}%</td></tr>
+  `;
+}
+
   function resetAllScoreCards(){
     renderScoreCard('pretest', null, 30);
     renderPretestAnswers(null);
@@ -2107,8 +2253,10 @@ function renderEssay(row){
     LESSON_ORDER.forEach(key => renderScoreCard(LESSON_TABS[key].section, null, LESSON_TABS[key].total));
     renderScoreCard('posttest', null, 30);
     renderPosttestAnswers(null);
-    renderOverview(null, []);
+    renderOverview(null, [], null, null);
 renderEssay(null);
+    renderCompare(null, null);
+    currentSectionRows = {};
   }
 
   async function loadStudentScores(userId){
@@ -2144,7 +2292,25 @@ renderEssay(null);
       renderScoreCard('finalactivity', finalActivityRow, 25);
       renderFinalActivityAnswers(finalActivityRow);
 renderEssay(data.essay || null);
-      renderOverview(data.pretest, lessonRows);
+      renderCompare(data.pretest, posttestRow);
+      renderOverview(data.pretest, lessonRows, posttestRow, finalActivityRow);
+
+      currentSectionRows = {
+        pretest: data.pretest || null,
+        sentence: data.sentence || null,
+        noun: byKey['noun'] || null,
+        pronoun: byKey['pronoun'] || null,
+        verb: byKey['verb'] || null,
+        adjective: byKey['adjective'] || null,
+        adverb: byKey['adverb'] || null,
+        conjunction: byKey['conjunction'] || null,
+        preposition: byKey['preposition'] || null,
+        interjection: byKey['interjection'] || null,
+        posttest: posttestRow,
+        finalactivity: finalActivityRow,
+        essay: data.essay || null,
+      };
+      updateDeleteScoreButton();
 
     } catch (err) {
       console.error("Error loading student scores:", err);
@@ -2195,6 +2361,25 @@ renderEssay(data.essay || null);
 
   let currentStudentId = null;
   let currentStudentName = null;
+  let currentSectionRows = {};
+
+  const LESSON_ONLY_SECTIONS = new Set(["noun","pronoun","verb","adjective","adverb","conjunction","preposition","interjection"]);
+
+  const DELETE_SECTION_META = {
+    pretest:      { label: "Pretest" },
+    sentence:     { label: "Sentence" },
+    noun:         { label: "Noun" },
+    pronoun:      { label: "Pronoun" },
+    verb:         { label: "Verb" },
+    adjective:    { label: "Adjective" },
+    adverb:       { label: "Adverb" },
+    conjunction:  { label: "Conjunction" },
+    preposition:  { label: "Preposition" },
+    interjection: { label: "Interjection" },
+    posttest:     { label: "Post Test" },
+    finalactivity:{ label: "Final Activity" },
+    essay:        { label: "Essay" },
+  };
 
   function selectStudent(btn){
     document.querySelectorAll('.student-btn').forEach(b => b.classList.remove('active'));
@@ -2211,6 +2396,7 @@ renderEssay(data.essay || null);
 
     loadStudentScores(btn.dataset.id).then(() => {
       document.getElementById('shSub').textContent = `Student ID ${btn.dataset.id.slice(0, 8)} · Scores below`;
+      updateDeleteScoreButton();
     });
   }
 
@@ -2234,6 +2420,7 @@ renderEssay(data.essay || null);
     if (target) target.classList.add('active');
 
     btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    updateDeleteScoreButton();
   }
 
   const tabsScroller = document.getElementById('sectionTabs');
@@ -2343,6 +2530,100 @@ renderEssay(data.essay || null);
   document.getElementById('tempPasswordModal').addEventListener('click', (e) => {
     if (e.target.id === 'tempPasswordModal') closeTempPasswordModal();
   });
+
+  // ===== Delete score flow =====
+  let pendingDelete = null;
+
+  function updateDeleteScoreButton(){
+    const deleteBtn = document.getElementById('btnDeleteScore');
+    const activeTab = document.querySelector('.tab-btn.active');
+    const section = activeTab ? activeTab.dataset.section : null;
+    const meta = section ? DELETE_SECTION_META[section] : null;
+    const row = meta ? currentSectionRows[section] : null;
+    deleteBtn.disabled = !currentStudentId || !meta || !row;
+    deleteBtn.textContent = meta ? `Delete ${meta.label} Score` : 'Delete Score';
+  }
+
+  function handleDeleteScoreClick(){
+    if (!currentStudentId) return;
+    const activeTab = document.querySelector('.tab-btn.active');
+    const section = activeTab ? activeTab.dataset.section : null;
+    const meta = section ? DELETE_SECTION_META[section] : null;
+    if (!meta) return;
+    const row = currentSectionRows[section];
+    if (!row) return;
+
+    pendingDelete = { section, meta, row };
+    openDeleteScoreModal();
+  }
+
+  function openDeleteScoreModal(){
+    const { meta } = pendingDelete;
+    document.getElementById('deleteScoreStudentName').textContent = currentStudentName || '';
+    document.getElementById('deleteScoreBody').innerHTML = `
+      <p style="font-size:13.5px; color:var(--ink-soft); line-height:1.6; padding:0 0 20px;">
+        This will permanently delete the <strong>${meta.label}</strong> score for
+        <strong>${currentStudentName || 'this student'}</strong> from Supabase. This cannot be undone.
+      </p>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeDeleteScoreModal()">Cancel</button>
+        <button class="btn btn-gold" onclick="confirmDeleteScore()">Delete Score</button>
+      </div>
+    `;
+    document.getElementById('deleteScoreModal').classList.add('open');
+  }
+
+  function closeDeleteScoreModal(){
+    document.getElementById('deleteScoreModal').classList.remove('open');
+    pendingDelete = null;
+  }
+
+  async function confirmDeleteScore(){
+    if (!pendingDelete || !currentStudentId) return;
+    const { section, meta, row } = pendingDelete;
+    const bodyEl = document.getElementById('deleteScoreBody');
+    bodyEl.innerHTML = `<div class="modal-loading">Deleting…</div>`;
+
+    try {
+      const payload = { user_id: currentStudentId, section };
+      if (LESSON_ONLY_SECTIONS.has(section)) {
+        payload.lesson_name = row.lesson_name;
+      }
+
+      const res = await fetch(`${API_BASE}/delete-score`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.message || "Failed to delete score");
+
+      bodyEl.innerHTML = `
+        <div class="password-display" style="justify-content:center;">
+          <span>${meta.label} score got removed from Supabase.</span>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn btn-gold" onclick="closeDeleteScoreModal()">Done</button>
+        </div>
+      `;
+
+      if (currentStudentId) loadStudentScores(currentStudentId);
+
+    } catch (err) {
+      console.error("Error deleting score:", err);
+      bodyEl.innerHTML = `
+        <div class="modal-error">Couldn't delete the score. ${err.message || 'Please try again.'}</div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn btn-ghost" onclick="closeDeleteScoreModal()">Close</button>
+        </div>
+      `;
+    }
+  }
+
+  document.getElementById('deleteScoreModal').addEventListener('click', (e) => {
+    if (e.target.id === 'deleteScoreModal') closeDeleteScoreModal();
+  });
 </script>
 
 <!-- ===== TEMP PASSWORD MODAL ===== -->
@@ -2357,5 +2638,17 @@ renderEssay(data.essay || null);
   </div>
 </div>
 
+<!-- ===== DELETE SCORE MODAL ===== -->
+<div class="modal-overlay" id="deleteScoreModal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeDeleteScoreModal()">✕</button>
+    <h3>Delete score</h3>
+    <p class="modal-sub" id="deleteScoreSub">For <span id="deleteScoreStudentName"></span></p>
+    <div id="deleteScoreBody">
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
+
