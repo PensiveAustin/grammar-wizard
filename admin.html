@@ -135,6 +135,16 @@
   .btn-ghost{color:var(--forest); border-color:rgba(18,53,42,0.22); background:transparent;}
   .btn-ghost:hover{border-color:var(--forest); background:rgba(18,53,42,0.04);}
 
+  .btn-danger{color:#a33d3d; border-color:rgba(196,64,64,0.35); background:transparent;}
+  .btn-danger:hover{border-color:#a33d3d; background:rgba(196,64,64,0.08);}
+
+  .btn-danger-solid{
+    background:linear-gradient(180deg, #d9615f, #a33d3d);
+    color:#fff;
+    box-shadow:0 10px 24px -10px rgba(163,61,61,0.75);
+  }
+  .btn-danger-solid:hover{transform:translateY(-1.5px); box-shadow:0 14px 28px -10px rgba(163,61,61,0.9);}
+
   .btn-gold{
     background:linear-gradient(180deg, var(--gold-light), var(--gold));
     color:var(--forest);
@@ -804,6 +814,7 @@
       <div class="sh-actions">
         <button class="btn btn-ghost" id="btnTempPassword" onclick="handleTempPasswordClick()" disabled>Temporary Password</button>
         <button class="btn btn-ghost" id="btnDeleteScore" onclick="handleDeleteScoreClick()" disabled>Delete Score</button>
+        <button class="btn btn-danger" id="btnDeleteAccount" onclick="handleDeleteAccountClick()" disabled>Delete Account</button>
         <button class="btn btn-ghost">Export to Excel ⤓</button>
         <button class="btn btn-gold">View full dashboard →</button>
       </div>
@@ -2393,6 +2404,7 @@ renderEssay(data.essay || null);
     document.getElementById('shName').textContent = name;
     document.getElementById('shSub').textContent = `Student ID ${btn.dataset.id.slice(0, 8)} · Loading scores…`;
     document.getElementById('btnTempPassword').disabled = false;
+    document.getElementById('btnDeleteAccount').disabled = false;
 
     loadStudentScores(btn.dataset.id).then(() => {
       document.getElementById('shSub').textContent = `Student ID ${btn.dataset.id.slice(0, 8)} · Scores below`;
@@ -2527,8 +2539,10 @@ renderEssay(data.essay || null);
     });
   }
 
-  document.getElementById('tempPasswordModal').addEventListener('click', (e) => {
-    if (e.target.id === 'tempPasswordModal') closeTempPasswordModal();
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('tempPasswordModal').addEventListener('click', (e) => {
+      if (e.target.id === 'tempPasswordModal') closeTempPasswordModal();
+    });
   });
 
   // ===== Delete score flow =====
@@ -2621,8 +2635,103 @@ renderEssay(data.essay || null);
     }
   }
 
-  document.getElementById('deleteScoreModal').addEventListener('click', (e) => {
-    if (e.target.id === 'deleteScoreModal') closeDeleteScoreModal();
+  // ===== Delete account flow =====
+  function handleDeleteAccountClick(){
+    if (!currentStudentId) return;
+    openDeleteAccountModal();
+  }
+
+  function openDeleteAccountModal(){
+    const studentName = currentStudentName || 'this student';
+    document.getElementById('deleteAccountStudentName').textContent = currentStudentName || '';
+    document.getElementById('deleteAccountBody').innerHTML = `
+      <p style="font-size:13.5px; color:var(--ink-soft); line-height:1.6; padding:0 0 16px;">
+        This will permanently delete <strong>${studentName}</strong>'s account and every score
+        they've submitted — pretest, sentence, all lesson scores, post-test, final activity, and
+        essay — from Supabase. This cannot be undone.
+      </p>
+      <div class="modal-warning" style="margin-bottom:16px;">
+        Type the student's exact name below to confirm.
+      </div>
+      <input type="text" id="deleteAccountConfirmInput" placeholder="Type student's name to confirm"
+        style="width:100%; box-sizing:border-box; font-family:'Plus Jakarta Sans', sans-serif;
+        font-size:13.5px; padding:11px 14px; border-radius:10px;
+        border:1.5px solid rgba(18,53,42,0.18); margin-bottom:16px; outline:none;">
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeDeleteAccountModal()">Cancel</button>
+        <button class="btn btn-danger-solid" id="confirmDeleteAccountBtn" onclick="confirmDeleteAccount()" disabled>Delete Account</button>
+      </div>
+    `;
+    document.getElementById('deleteAccountConfirmInput').addEventListener('input', (e) => {
+      document.getElementById('confirmDeleteAccountBtn').disabled = e.target.value.trim() !== (currentStudentName || '');
+    });
+    document.getElementById('deleteAccountModal').classList.add('open');
+  }
+
+  function closeDeleteAccountModal(){
+    document.getElementById('deleteAccountModal').classList.remove('open');
+  }
+
+  async function confirmDeleteAccount(){
+    if (!currentStudentId) return;
+    const deletedName = currentStudentName;
+    const bodyEl = document.getElementById('deleteAccountBody');
+    bodyEl.innerHTML = `<div class="modal-loading">Deleting account…</div>`;
+
+    try {
+      const res = await fetch(`${API_BASE}/delete-account`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: currentStudentId })
+      });
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.message || "Failed to delete account");
+
+      bodyEl.innerHTML = `
+        <div class="password-display" style="justify-content:center;">
+          <span>${deletedName || 'Account'} was removed from Supabase.</span>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn btn-gold" onclick="finishDeleteAccount()">Done</button>
+        </div>
+      `;
+    } catch (err) {
+      console.error("Error deleting account:", err);
+      bodyEl.innerHTML = `
+        <div class="modal-error">Couldn't delete the account. ${err.message || 'Please try again.'}</div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn btn-ghost" onclick="closeDeleteAccountModal()">Close</button>
+        </div>
+      `;
+    }
+  }
+
+  function finishDeleteAccount(){
+    closeDeleteAccountModal();
+
+    currentStudentId = null;
+    currentStudentName = null;
+    currentSectionRows = {};
+
+    document.getElementById('shAvatar').textContent = '—';
+    document.getElementById('shName').textContent = 'Select a student';
+    document.getElementById('shSub').textContent = 'Choose a name from the list to view their scores';
+    document.getElementById('btnTempPassword').disabled = true;
+    document.getElementById('btnDeleteAccount').disabled = true;
+    resetAllScoreCards();
+    updateDeleteScoreButton();
+
+    loadStudents();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('deleteScoreModal').addEventListener('click', (e) => {
+      if (e.target.id === 'deleteScoreModal') closeDeleteScoreModal();
+    });
+    document.getElementById('deleteAccountModal').addEventListener('click', (e) => {
+      if (e.target.id === 'deleteAccountModal') closeDeleteAccountModal();
+    });
   });
 </script>
 
@@ -2645,6 +2754,17 @@ renderEssay(data.essay || null);
     <h3>Delete score</h3>
     <p class="modal-sub" id="deleteScoreSub">For <span id="deleteScoreStudentName"></span></p>
     <div id="deleteScoreBody">
+    </div>
+  </div>
+</div>
+
+<!-- ===== DELETE ACCOUNT MODAL ===== -->
+<div class="modal-overlay" id="deleteAccountModal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeDeleteAccountModal()">✕</button>
+    <h3>Delete student account</h3>
+    <p class="modal-sub">For <span id="deleteAccountStudentName"></span></p>
+    <div id="deleteAccountBody">
     </div>
   </div>
 </div>
