@@ -715,6 +715,7 @@
                 <h3>Final Activity</h3>
                 <p>Bring everything together in the final grammar challenge.</p>
                 <span class="card-link">Open final activity</span>
+                <div class="progress-sub" style="margin-top:4px;">Unlocks after the Posttest is completed</div>
             </div>
         </div>
 
@@ -758,7 +759,7 @@
             <div class="progress-stat">
                 <div class="progress-label">Final stages</div>
                 <div class="progress-value" id="finalProgressText">Locked</div>
-                <div class="progress-sub">unlocks after sentence completion</div>
+                <div class="progress-sub">unlocks after the Posttest is completed</div>
             </div>
         </div>
     </main>
@@ -902,13 +903,10 @@
                             if (sentenceData.completed) {
                                 markCompleted("sentenceCard");
                                 unlockCard(gamesCard);
-                                unlockCard(finalCard);
 
                                 unlockNav("navGames");
-                                unlockNav("navFinal");
 
                                 document.getElementById("sentenceProgressText").textContent = "Completed";
-                                document.getElementById("finalProgressText").textContent = "Unlocked";
 
                                 // Games must ALL be completed before the Posttest unlocks.
                                 // Games are recorded in the same lesson_scores table as the
@@ -936,7 +934,9 @@
                                     lockNav("navPosttest");
                                 }
 
-                                // Check Posttest Completion Status
+                                // Check Posttest Completion Status, and use it to gate
+                                // Final Activity: Final only unlocks once Posttest is done.
+                                let posttestDone = false;
                                 try {
                                     const posttestRes = await fetch(
                                         "https://grammarwizard-api.official-austin1228.workers.dev/check-posttest?user_id=" + user.id
@@ -944,11 +944,22 @@
                                     if (posttestRes.ok) {
                                         const posttestData = await posttestRes.json();
                                         if (posttestData.completed) {
+                                            posttestDone = true;
                                             markCompleted("posttestCard");
                                         }
                                     }
                                 } catch (posttestErr) {
                                     console.error("Error checking posttest score:", posttestErr);
+                                }
+
+                                if (posttestDone) {
+                                    unlockCard(finalCard);
+                                    unlockNav("navFinal");
+                                    document.getElementById("finalProgressText").textContent = "Unlocked";
+                                } else {
+                                    lockCard(finalCard);
+                                    lockNav("navFinal");
+                                    document.getElementById("finalProgressText").textContent = "Locked";
                                 }
 
                                 // Check Final Activity Completion Status
