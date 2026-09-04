@@ -259,6 +259,12 @@
     border-right:1px solid var(--line);
     padding:24px 16px 40px;
     min-width:0;
+    position:sticky;
+    top:69px;
+    align-self:start;
+    height:calc(100vh - 69px);
+    display:flex;
+    flex-direction:column;
   }
 
   .roster-head-stack{
@@ -378,7 +384,17 @@
   .filter-pill.active{background:var(--forest); color:var(--cream); border-color:var(--forest);}
   .filter-pill:not(.active):hover{border-color:var(--leaf); color:var(--forest);}
 
-  .student-list{display:flex; flex-direction:column; gap:4px;}
+  .student-list{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding-right:4px;
+    margin-right:-4px;
+  }
   .roster-loading, .roster-empty{
     padding:24px 12px;
     text-align:center;
@@ -977,11 +993,18 @@
     .roster{
       border-right:none;
       border-bottom:1px solid var(--line);
+      position:static;
+      height:auto;
+      display:block;
     }
     .student-list{
       flex-direction:row;
       overflow-x:auto;
+      overflow-y:visible;
+      flex:none;
       padding-bottom:6px;
+      padding-right:0;
+      margin-right:0;
     }
     .student-btn{min-width:230px;}
     .nav-search{display:none;}
@@ -2691,22 +2714,50 @@ renderEssay(data.essay || null);
     updateBulkBar();
   }
 
+  function setAllSelected(checked){
+    const cbxEls = document.querySelectorAll('.student-list .cbx');
+    cbxEls.forEach(cbx => {
+      const id = cbx.dataset.id;
+      if (checked) selectedStudentIds.add(id); else selectedStudentIds.delete(id);
+      cbx.classList.toggle('checked', checked);
+      cbx.setAttribute('aria-checked', String(checked));
+      const rowBtn = document.querySelector(`.student-btn[data-id="${id}"]`);
+      if (rowBtn) rowBtn.classList.toggle('row-selected', checked);
+    });
+    updateBulkBar();
+  }
+
   function toggleSelectAll(){
     const cbxEls = document.querySelectorAll('.student-list .cbx');
     const allChecked = selectedStudentIds.size > 0 &&
       Array.from(cbxEls).every(cbx => selectedStudentIds.has(cbx.dataset.id));
-    const nextChecked = !allChecked;
-
-    cbxEls.forEach(cbx => {
-      const id = cbx.dataset.id;
-      if (nextChecked) selectedStudentIds.add(id); else selectedStudentIds.delete(id);
-      cbx.classList.toggle('checked', nextChecked);
-      cbx.setAttribute('aria-checked', String(nextChecked));
-      const rowBtn = document.querySelector(`.student-btn[data-id="${id}"]`);
-      if (rowBtn) rowBtn.classList.toggle('row-selected', nextChecked);
-    });
-    updateBulkBar();
+    setAllSelected(!allChecked);
   }
+
+  function selectAllStudents(){
+    if (document.querySelectorAll('.student-list .cbx').length === 0) return;
+    setAllSelected(true);
+  }
+
+  // Ctrl/Cmd+A selects all (currently visible) students, unless the admin
+  // is typing in a field or a modal is open — then let normal text
+  // select-all behavior happen instead.
+  document.addEventListener('keydown', (e) => {
+    const key = e.key ? e.key.toLowerCase() : '';
+    if (!(e.ctrlKey || e.metaKey) || key !== 'a') return;
+
+    const active = document.activeElement;
+    const isTyping = !!active && (
+      active.tagName === 'INPUT' ||
+      active.tagName === 'TEXTAREA' ||
+      active.isContentEditable
+    );
+    const modalOpen = !!document.querySelector('.modal-overlay.open');
+    if (isTyping || modalOpen) return;
+
+    e.preventDefault();
+    selectAllStudents();
+  });
 
   function clearSelection(){
     selectedStudentIds.clear();
@@ -2885,6 +2936,7 @@ renderEssay(data.essay || null);
 
   function populateExportDropdown(){
     const listEl = document.getElementById('exportDropdownList');
+    listEl.innerHTML = '';
 
     if (allStudents.length === 0) {
       listEl.innerHTML = `<div class="export-dropdown-empty">No students yet</div>`;
@@ -2893,24 +2945,20 @@ renderEssay(data.essay || null);
 
     const sections = Array.from(new Set(allStudents.map(s => s.section).filter(Boolean))).sort();
 
-    const rows = [`
-      <button class="export-dropdown-item" onclick="handleExportSection(null)">
-        <span>All students</span>
-        <span class="export-dropdown-count">${allStudents.length}</span>
-      </button>
-    `];
+    const makeItem = (label, count, section) => {
+      const btn = document.createElement('button');
+      btn.className = 'export-dropdown-item';
+      btn.innerHTML = `<span>${label}</span><span class="export-dropdown-count">${count}</span>`;
+      btn.addEventListener('click', () => handleExportSection(section));
+      return btn;
+    };
+
+    listEl.appendChild(makeItem('All students', allStudents.length, null));
 
     sections.forEach(sec => {
       const count = allStudents.filter(s => s.section === sec).length;
-      rows.push(`
-        <button class="export-dropdown-item" onclick="handleExportSection(${JSON.stringify(sec)})">
-          <span>${sec}</span>
-          <span class="export-dropdown-count">${count}</span>
-        </button>
-      `);
+      listEl.appendChild(makeItem(sec, count, sec));
     });
-
-    listEl.innerHTML = rows.join('');
   }
 
   document.addEventListener('click', (e) => {
@@ -3164,11 +3212,11 @@ renderEssay(data.essay || null);
     return `
       <div class="form-field">
         <label for="newStudentSection">Section</label>
-        <input type="text" id="newStudentSection" placeholder="e.g. Grade 10 - Rizal" autocomplete="off">
+        <input type="text" id="newStudentSection" placeholder="e.g. 10-Aristotle" autocomplete="off">
       </div>
       <div class="form-field">
         <label for="newStudentNames">Student name(s)</label>
-        <textarea id="newStudentNames" rows="7" placeholder="One name per line, e.g.&#10;Austin Jary Garcia&#10;Kath Trina R. Saul&#10;Skibidi Toilet"></textarea>
+        <textarea id="newStudentNames" rows="7" placeholder="One name per line, e.g.&#10;Kurt Russel&#10;Ryzen Domingo&#10;Vergel Cabildo"></textarea>
         <div class="form-hint">One name per line — add just one for a single student, or paste a whole class list. Each gets their own ID and a random password (starts with "pnhs-").</div>
       </div>
       <div id="createStudentError"></div>
@@ -3542,9 +3590,9 @@ renderEssay(data.essay || null);
         essay — from Supabase. This cannot be undone.
       </p>
       <div class="modal-warning" style="margin-bottom:16px;">
-        Type the student's exact name below to confirm.
+        Type DELETE below to confirm.
       </div>
-      <input type="text" id="deleteAccountConfirmInput" placeholder="Type student's name to confirm"
+      <input type="text" id="deleteAccountConfirmInput" placeholder="Type DELETE to confirm"
         style="width:100%; box-sizing:border-box; font-family:'Plus Jakarta Sans', sans-serif;
         font-size:13.5px; padding:11px 14px; border-radius:10px;
         border:1.5px solid rgba(18,53,42,0.18); margin-bottom:16px; outline:none;">
@@ -3554,7 +3602,7 @@ renderEssay(data.essay || null);
       </div>
     `;
     document.getElementById('deleteAccountConfirmInput').addEventListener('input', (e) => {
-      document.getElementById('confirmDeleteAccountBtn').disabled = e.target.value.trim() !== (currentStudentName || '');
+      document.getElementById('confirmDeleteAccountBtn').disabled = e.target.value.trim() !== 'DELETE';
     });
     document.getElementById('deleteAccountModal').classList.add('open');
   }
