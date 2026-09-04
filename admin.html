@@ -446,6 +446,36 @@
   .form-field input:focus{border-color:var(--leaf); box-shadow:0 0 0 3px rgba(47,148,99,0.14);}
   .form-hint{font-size:11.5px; color:var(--ink-soft); margin-top:5px; line-height:1.5;}
 
+  .form-field textarea{
+    width:100%;
+    box-sizing:border-box;
+    font-family:'Plus Jakarta Sans', sans-serif;
+    font-size:13.5px;
+    padding:11px 14px;
+    border-radius:10px;
+    border:1.5px solid rgba(18,53,42,0.18);
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+    background:#fff;
+    color:var(--ink);
+    resize:vertical;
+    line-height:1.6;
+  }
+  .form-field textarea:focus{border-color:var(--leaf); box-shadow:0 0 0 3px rgba(47,148,99,0.14);}
+
+  .bulk-results-wrap{max-height:340px; overflow-y:auto; border:1px solid var(--line); border-radius:12px;}
+  .bulk-results-table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  .bulk-results-table th{
+    position:sticky; top:0; background:var(--cream); text-align:left;
+    padding:9px 12px; font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--ink-soft); border-bottom:1.5px solid var(--line);
+  }
+  .bulk-results-table td{padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+  .bulk-results-table tr:last-child td{border-bottom:none;}
+  .bulk-results-table .mono{font-family:ui-monospace, monospace; font-size:12px;}
+  .bulk-row-ok{color:var(--forest);}
+  .bulk-row-fail{color:#a33d3d;}
+
   /* ===== section tabs (wheel-scrollable) ===== */
   .tabs-wrap{
     position:relative;
@@ -838,7 +868,7 @@
         </div>
       </div>
       <div class="sh-actions">
-        <button class="btn btn-ghost" id="btnTempPassword" onclick="handleTempPasswordClick()" disabled>Temporary Password</button>
+        <button class="btn btn-ghost" id="btnTempPassword" onclick="handleTempPasswordClick()" disabled>See Password</button>
         <button class="btn btn-ghost" id="btnDeleteScore" onclick="handleDeleteScoreClick()" disabled>Delete Score</button>
         <button class="btn btn-danger" id="btnDeleteAccount" onclick="handleDeleteAccountClick()" disabled>Delete Account</button>
         <button class="btn btn-ghost">Export to Excel ⤓</button>
@@ -2540,22 +2570,18 @@ renderEssay(data.essay || null);
   function createStudentFormHTML(){
     return `
       <div class="form-field">
-        <label for="newStudentName">Student name</label>
-        <input type="text" id="newStudentName" placeholder="e.g. Juan Dela Cruz" autocomplete="off">
-      </div>
-      <div class="form-field">
         <label for="newStudentSection">Section</label>
         <input type="text" id="newStudentSection" placeholder="e.g. Grade 10 - Rizal" autocomplete="off">
       </div>
       <div class="form-field">
-        <label for="newStudentPassword">Password</label>
-        <input type="text" id="newStudentPassword" placeholder="At least 6 characters" autocomplete="off">
-        <div class="form-hint">Give the student this password directly — they'll use it together with their auto-generated ID to log in.</div>
+        <label for="newStudentNames">Student name(s)</label>
+        <textarea id="newStudentNames" rows="7" placeholder="One name per line, e.g.&#10;Austin Jary Garcia&#10;Kath Trina R. Saul&#10;Skibidi Toilet"></textarea>
+        <div class="form-hint">One name per line — add just one for a single student, or paste a whole class list. Each gets their own ID and a random password (starts with "pnhs-").</div>
       </div>
       <div id="createStudentError"></div>
       <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:6px;">
         <button class="btn btn-ghost" onclick="closeCreateStudentModal()">Cancel</button>
-        <button class="btn btn-gold" onclick="submitCreateStudent()">Create Student</button>
+        <button class="btn btn-gold" onclick="submitCreateStudent()">Create Account(s)</button>
       </div>
     `;
   }
@@ -2563,8 +2589,8 @@ renderEssay(data.essay || null);
   function openCreateStudentModal(){
     document.getElementById('createStudentBody').innerHTML = createStudentFormHTML();
     document.getElementById('createStudentModal').classList.add('open');
-    const nameInput = document.getElementById('newStudentName');
-    if (nameInput) nameInput.focus();
+    const sectionInput = document.getElementById('newStudentSection');
+    if (sectionInput) sectionInput.focus();
   }
 
   function closeCreateStudentModal(){
@@ -2572,74 +2598,98 @@ renderEssay(data.essay || null);
   }
 
   async function submitCreateStudent(){
-    const nameEl = document.getElementById('newStudentName');
     const sectionEl = document.getElementById('newStudentSection');
-    const passwordEl = document.getElementById('newStudentPassword');
+    const namesEl = document.getElementById('newStudentNames');
     const errorEl = document.getElementById('createStudentError');
 
-    const full_name = nameEl.value.trim();
     const section = sectionEl.value.trim();
-    const password = passwordEl.value;
+    const names = namesEl.value
+      .split('\n')
+      .map(n => n.trim())
+      .filter(n => n.length > 0);
 
     errorEl.innerHTML = '';
 
-    if (!full_name || !section || !password) {
-      errorEl.innerHTML = `<div class="modal-error" style="margin-bottom:14px;">Please fill in the student's name, section, and password.</div>`;
+    if (!section) {
+      errorEl.innerHTML = `<div class="modal-error" style="margin-bottom:14px;">Please enter a section.</div>`;
       return;
     }
-    if (password.length < 6) {
-      errorEl.innerHTML = `<div class="modal-error" style="margin-bottom:14px;">Password must be at least 6 characters.</div>`;
+    if (names.length === 0) {
+      errorEl.innerHTML = `<div class="modal-error" style="margin-bottom:14px;">Please enter at least one student name.</div>`;
       return;
     }
 
     const bodyEl = document.getElementById('createStudentBody');
-    bodyEl.innerHTML = `<div class="modal-loading">Creating student account…</div>`;
+    const results = [];
 
-    try {
-      const res = await fetch(`${API_BASE}/admin/create-student`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ full_name, section, password })
-      });
-      const data = await res.json();
+    for (let i = 0; i < names.length; i++) {
+      const full_name = names[i];
+      bodyEl.innerHTML = names.length > 1
+        ? `<div class="modal-loading">Creating account ${i + 1} of ${names.length}: ${full_name}…</div>`
+        : `<div class="modal-loading">Creating student account…</div>`;
 
-      if (!data.success) throw new Error(data.message || "Failed to create student");
+      const password = generatePnhsPassword();
 
-      const s = data.student;
-      bodyEl.innerHTML = `
-        <p style="font-size:13.5px; color:var(--ink-soft); line-height:1.6; padding:0 0 14px;">
-          <strong>${s.full_name}</strong> (${s.section}) can now log in with the ID and password below.
-        </p>
-        <div class="password-display">
-          <span id="newStudentIdValue">${s.account_name}</span>
-          <button class="copy-btn" onclick="copyModalValue('newStudentIdValue', this)">Copy ID</button>
-        </div>
-        <div class="password-display">
-          <span id="newStudentPasswordValue">${password}</span>
-          <button class="copy-btn" onclick="copyModalValue('newStudentPasswordValue', this)">Copy Password</button>
-        </div>
-        <div class="modal-warning">
-          This password won't be shown again here. Share the ID and password with the student directly.
-        </div>
-        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
-          <button class="btn btn-ghost" id="createAnotherBtn">Create another</button>
-          <button class="btn btn-gold" onclick="closeCreateStudentModal()">Done</button>
-        </div>
-      `;
-      document.getElementById('createAnotherBtn').addEventListener('click', () => {
-        bodyEl.innerHTML = createStudentFormHTML();
-        const nameInput = document.getElementById('newStudentName');
-        if (nameInput) nameInput.focus();
-      });
+      try {
+        const res = await fetch(`${API_BASE}/admin/create-student`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ full_name, section, password })
+        });
+        const data = await res.json();
 
-      loadStudents();
+        if (!data.success) throw new Error(data.message || "Failed to create student");
 
-    } catch (err) {
-      console.error("Error creating student:", err);
-      bodyEl.innerHTML = createStudentFormHTML();
-      document.getElementById('createStudentError').innerHTML =
-        `<div class="modal-error" style="margin-bottom:14px;">Couldn't create the student. ${err.message || 'Please try again.'}</div>`;
+        results.push({ name: full_name, account_name: data.student.account_name, ok: true });
+      } catch (err) {
+        console.error(`Error creating student "${full_name}":`, err);
+        results.push({ name: full_name, account_name: '—', ok: false, message: err.message || 'Failed' });
+      }
     }
+
+    renderCreateStudentResults(section, results);
+    loadStudents();
+  }
+
+  function renderCreateStudentResults(section, results){
+    const bodyEl = document.getElementById('createStudentBody');
+    const okCount = results.filter(r => r.ok).length;
+    const failCount = results.length - okCount;
+
+    const rows = results.map(r => `
+      <tr>
+        <td>${r.name}</td>
+        <td class="mono">${r.account_name}</td>
+        <td class="${r.ok ? 'bulk-row-ok' : 'bulk-row-fail'}">${r.ok ? 'Created' : ('Failed — ' + r.message)}</td>
+      </tr>
+    `).join('');
+
+    bodyEl.innerHTML = `
+      <p style="font-size:13.5px; color:var(--ink-soft); line-height:1.6; padding:0 0 12px;">
+        <strong>${okCount}</strong> account${okCount === 1 ? '' : 's'} created for <strong>${section}</strong>${failCount ? `, <strong>${failCount}</strong> failed` : ''}.
+      </p>
+      <div class="bulk-results-wrap">
+        <table class="bulk-results-table">
+          <thead>
+            <tr><th>Name</th><th>ID</th><th>Status</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div class="modal-warning" style="margin-top:14px;">
+        Passwords aren't shown here. Select a student from the roster and press "See Password" to view or reset theirs.
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button class="btn btn-ghost" id="createAnotherBtn">Add another batch</button>
+        <button class="btn btn-gold" onclick="closeCreateStudentModal()">Done</button>
+      </div>
+    `;
+
+    document.getElementById('createAnotherBtn').addEventListener('click', () => {
+      bodyEl.innerHTML = createStudentFormHTML();
+      const sectionInput = document.getElementById('newStudentSection');
+      if (sectionInput) sectionInput.focus();
+    });
   }
 
   function copyModalValue(elId, btn){
@@ -2650,6 +2700,18 @@ renderEssay(data.essay || null);
       btn.classList.add('copied');
       setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1500);
     });
+  }
+
+  // ===== Random password generator (pnhs- format) =====
+  function generatePnhsPassword(){
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    const bytes = new Uint8Array(6);
+    crypto.getRandomValues(bytes);
+    let suffix = '';
+    for (let i = 0; i < bytes.length; i++) {
+      suffix += chars[bytes[i] % chars.length];
+    }
+    return `pnhs-${suffix}`;
   }
 
   async function generateTempPassword(){
@@ -2670,7 +2732,7 @@ renderEssay(data.essay || null);
           <button class="copy-btn" id="copyBtn" onclick="copyTempPassword()">Copy</button>
         </div>
         <div class="modal-warning">
-          This password won't be shown again. Copy it now and share it directly with the student — they should change it after logging in if that option is available.
+          This resets the student's password to the one shown above (passwords are stored securely and can't be recovered as-is). Copy it now and share it directly with the student.
         </div>
       `;
     } catch (err) {
@@ -2893,19 +2955,19 @@ renderEssay(data.essay || null);
 
 <!-- ===== CREATE STUDENT MODAL ===== -->
 <div class="modal-overlay" id="createStudentModal">
-  <div class="modal-card">
+  <div class="modal-card" style="max-width:640px;">
     <button class="modal-close" onclick="closeCreateStudentModal()">✕</button>
-    <h3>Create student account</h3>
-    <p class="modal-sub">The student ID (e.g. 26-001) is generated automatically — just set a name, section, and password.</p>
+    <h3>Create student account(s)</h3>
+    <p class="modal-sub">Student ID is generated automatically — add one name for a single account, or several lines for a whole section at once.</p>
     <div id="createStudentBody"></div>
   </div>
 </div>
 
-<!-- ===== TEMP PASSWORD MODAL ===== -->
+<!-- ===== SEE PASSWORD MODAL ===== -->
 <div class="modal-overlay" id="tempPasswordModal">
   <div class="modal-card">
     <button class="modal-close" onclick="closeTempPasswordModal()">✕</button>
-    <h3>Generate temporary password</h3>
+    <h3>See password</h3>
     <p class="modal-sub" id="tempPasswordSub">For <span id="tempPasswordStudentName"></span></p>
     <div id="tempPasswordBody">
       <div class="modal-loading">Generating password…</div>
