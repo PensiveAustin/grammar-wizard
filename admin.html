@@ -869,6 +869,7 @@
       </div>
       <div class="sh-actions">
         <button class="btn btn-ghost" id="btnTempPassword" onclick="handleTempPasswordClick()" disabled>See Password</button>
+        <button class="btn btn-ghost" id="btnResetPassword" onclick="handleResetPasswordClick()" disabled>Reset Password</button>
         <button class="btn btn-ghost" id="btnDeleteScore" onclick="handleDeleteScoreClick()" disabled>Delete Score</button>
         <button class="btn btn-danger" id="btnDeleteAccount" onclick="handleDeleteAccountClick()" disabled>Delete Account</button>
         <button class="btn btn-ghost">Export to Excel ⤓</button>
@@ -2468,6 +2469,7 @@ renderEssay(data.essay || null);
     document.getElementById('shName').textContent = name;
     document.getElementById('shSub').textContent = `${idLine} · Loading scores…`;
     document.getElementById('btnTempPassword').disabled = false;
+    document.getElementById('btnResetPassword').disabled = false;
     document.getElementById('btnDeleteAccount').disabled = false;
 
     loadStudentScores(btn.dataset.id).then(() => {
@@ -2558,7 +2560,7 @@ renderEssay(data.essay || null);
 
   function openTempPasswordModal(){
     document.getElementById('tempPasswordStudentName').textContent = currentStudentName || '';
-    document.getElementById('tempPasswordBody').innerHTML = `<div class="modal-loading">Generating password…</div>`;
+    document.getElementById('tempPasswordBody').innerHTML = `<div class="modal-loading">Looking up password…</div>`;
     document.getElementById('tempPasswordModal').classList.add('open');
   }
 
@@ -2677,7 +2679,7 @@ renderEssay(data.essay || null);
         </table>
       </div>
       <div class="modal-warning" style="margin-top:14px;">
-        Passwords aren't shown here. Select a student from the roster and press "See Password" to view or reset theirs.
+        Passwords aren't shown here. Select a student from the roster and use "See Password" to view or "Reset Password" to issue a new one.
       </div>
       <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
         <button class="btn btn-ghost" id="createAnotherBtn">Add another batch</button>
@@ -2717,32 +2719,33 @@ renderEssay(data.essay || null);
   async function generateTempPassword(){
     const bodyEl = document.getElementById('tempPasswordBody');
     try {
-      const res = await fetch(`${API_BASE}/reset-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: currentStudentId })
-      });
+      const res = await fetch(`${API_BASE}/view-password?user_id=${currentStudentId}`);
       const data = await res.json();
 
-      if (!data.success) throw new Error(data.message || "Failed to generate password");
+      if (!data.success) throw new Error(data.message || "Failed to look up password");
 
-      bodyEl.innerHTML = `
-        <div class="password-display">
-          <span id="tempPasswordValue">${data.temp_password}</span>
-          <button class="copy-btn" id="copyBtn" onclick="copyTempPassword()">Copy</button>
-        </div>
-        <div class="modal-warning">
-          This resets the student's password to the one shown above (passwords are stored securely and can't be recovered as-is). Copy it now and share it directly with the student.
-        </div>
-      `;
+      renderPasswordResult(data.password);
     } catch (err) {
-      console.error("Error generating temp password:", err);
-      bodyEl.innerHTML = `<div class="modal-error">Couldn't generate a password. ${err.message || 'Please try again.'}</div>`;
+      console.error("Error viewing password:", err);
+      bodyEl.innerHTML = `<div class="modal-error">Couldn't look up the password. ${err.message || 'Please try again.'}</div>`;
     }
   }
 
-  function copyTempPassword(){
-    const value = document.getElementById('tempPasswordValue').textContent;
+  function renderPasswordResult(password){
+    const bodyEl = document.getElementById('tempPasswordBody');
+    bodyEl.innerHTML = `
+      <div class="password-display">
+        <span id="tempPasswordValue">${password}</span>
+        <button class="copy-btn" id="copyBtn" onclick="copyTempPassword('tempPasswordValue')">Copy</button>
+      </div>
+      <div class="modal-warning">
+        This is the student's current password. Share it directly with the student.
+      </div>
+    `;
+  }
+
+  function copyTempPassword(elId){
+    const value = document.getElementById(elId).textContent;
     navigator.clipboard.writeText(value).then(() => {
       const btn = document.getElementById('copyBtn');
       btn.textContent = 'Copied ✓';
@@ -2757,6 +2760,88 @@ renderEssay(data.essay || null);
   document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('tempPasswordModal').addEventListener('click', (e) => {
       if (e.target.id === 'tempPasswordModal') closeTempPasswordModal();
+    });
+  });
+
+  // ===== Reset password flow (separate from See Password — always issues a new password) =====
+  function handleResetPasswordClick(){
+    if (!currentStudentId) return;
+    openResetPasswordModal();
+  }
+
+  function openResetPasswordModal(){
+    document.getElementById('resetPasswordStudentName').textContent = currentStudentName || '';
+    document.getElementById('resetPasswordBody').innerHTML = `
+      <p style="font-size:13.5px; color:var(--ink-soft); line-height:1.6; padding:0 0 20px;">
+        This will generate a brand-new password for
+        <strong>${currentStudentName || 'this student'}</strong> and immediately invalidate their
+        current one. Make sure you're ready to share the new password with them.
+      </p>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeResetPasswordModal()">Cancel</button>
+        <button class="btn btn-gold" onclick="confirmResetPassword()">Reset Password</button>
+      </div>
+    `;
+    document.getElementById('resetPasswordModal').classList.add('open');
+  }
+
+  function closeResetPasswordModal(){
+    document.getElementById('resetPasswordModal').classList.remove('open');
+  }
+
+  async function confirmResetPassword(){
+    if (!currentStudentId) return;
+    const bodyEl = document.getElementById('resetPasswordBody');
+    bodyEl.innerHTML = `<div class="modal-loading">Generating new password…</div>`;
+    try {
+      const res = await fetch(`${API_BASE}/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: currentStudentId })
+      });
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.message || "Failed to generate password");
+
+      bodyEl.innerHTML = `
+        <div class="password-display">
+          <span id="resetPasswordValue">${data.temp_password}</span>
+          <button class="copy-btn" id="copyResetBtn" onclick="copyResetPassword()">Copy</button>
+        </div>
+        <div class="modal-warning">
+          The student's password has been reset to the one shown above. Copy it now and share it directly with the student.
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+          <button class="btn btn-gold" onclick="closeResetPasswordModal()">Done</button>
+        </div>
+      `;
+    } catch (err) {
+      console.error("Error resetting password:", err);
+      bodyEl.innerHTML = `
+        <div class="modal-error">Couldn't generate a password. ${err.message || 'Please try again.'}</div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn btn-ghost" onclick="closeResetPasswordModal()">Close</button>
+        </div>
+      `;
+    }
+  }
+
+  function copyResetPassword(){
+    const value = document.getElementById('resetPasswordValue').textContent;
+    navigator.clipboard.writeText(value).then(() => {
+      const btn = document.getElementById('copyResetBtn');
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1800);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('resetPasswordModal').addEventListener('click', (e) => {
+      if (e.target.id === 'resetPasswordModal') closeResetPasswordModal();
     });
   });
 
@@ -2933,6 +3018,7 @@ renderEssay(data.essay || null);
     document.getElementById('shName').textContent = 'Select a student';
     document.getElementById('shSub').textContent = 'Choose a name from the list to view their scores';
     document.getElementById('btnTempPassword').disabled = true;
+    document.getElementById('btnResetPassword').disabled = true;
     document.getElementById('btnDeleteAccount').disabled = true;
     resetAllScoreCards();
     updateDeleteScoreButton();
@@ -2970,8 +3056,18 @@ renderEssay(data.essay || null);
     <h3>See password</h3>
     <p class="modal-sub" id="tempPasswordSub">For <span id="tempPasswordStudentName"></span></p>
     <div id="tempPasswordBody">
-      <div class="modal-loading">Generating password…</div>
+      <div class="modal-loading">Looking up password…</div>
     </div>
+  </div>
+</div>
+
+<!-- ===== RESET PASSWORD MODAL ===== -->
+<div class="modal-overlay" id="resetPasswordModal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeResetPasswordModal()">✕</button>
+    <h3>Reset password</h3>
+    <p class="modal-sub">For <span id="resetPasswordStudentName"></span></p>
+    <div id="resetPasswordBody"></div>
   </div>
 </div>
 
