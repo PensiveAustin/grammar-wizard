@@ -447,8 +447,8 @@
   .student-btn.active .student-initials{background:var(--forest); color:var(--gold-light);}
 
   .student-meta{flex:1; min-width:0;}
-  .student-name{font-size:14px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .student-sub{font-size:12px; color:var(--ink-soft); margin-top:1px;}
+  .student-name{display:block; font-size:14px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .student-sub{display:block; font-size:12px; color:var(--ink-soft); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 
   .student-score-chip{
     font-size:11.5px;
@@ -503,7 +503,8 @@
   .sh-name{font-size:26px; font-weight:600; color:var(--forest);}
   .sh-sub{font-size:13.5px; color:var(--ink-soft); margin-top:3px;}
 
-  .sh-actions{display:flex; gap:10px;}
+  .sh-actions{display:flex; gap:10px; flex-wrap:wrap;}
+  .sh-actions .sh-actions-danger{margin-left:auto;}
   .btn:disabled{opacity:0.4; cursor:not-allowed; transform:none !important; box-shadow:none !important;}
 
   /* ===== temp password modal ===== */
@@ -752,6 +753,7 @@
     overflow-x:auto;
     scroll-behavior:smooth;
     scroll-snap-type:x proximity;
+    scroll-padding:0 30px;
     padding:4px 30px 22px;
     cursor:grab;
     -webkit-overflow-scrolling:touch;
@@ -989,6 +991,10 @@
   }
 
   @media (max-width:900px){
+    .nav-actions{flex:1 1 100%; flex-wrap:wrap; flex-shrink:1;}
+    .nav-actions .avatar-btn{margin-left:auto;}
+    .export-dropdown{right:auto; left:0; transform-origin:top left;}
+    .sh-actions{width:100%;}
     .shell{grid-template-columns:1fr;}
     .roster{
       border-right:none;
@@ -1012,6 +1018,9 @@
 
   @media (max-width:560px){
     .nav{padding:12px 18px;}
+    .nav-actions .btn{padding:9px 14px; font-size:13px;}
+    .sh-actions .btn{padding:9px 14px; font-size:13px;}
+    .sh-actions .sh-actions-danger{margin-left:0;}
     .panel{padding:24px 18px 40px;}
     .stat-row{grid-template-columns:1fr 1fr;}
     .sh-name{font-size:22px;}
@@ -1120,10 +1129,9 @@
       <div class="sh-actions">
         <button class="btn btn-ghost" id="btnTempPassword" onclick="handleTempPasswordClick()" disabled>See Password</button>
         <button class="btn btn-ghost" id="btnResetPassword" onclick="handleResetPasswordClick()" disabled>Reset Password</button>
-        <button class="btn btn-ghost" id="btnDeleteScore" onclick="handleDeleteScoreClick()" disabled>Delete Score</button>
+        <button class="btn btn-ghost" id="btnStudentExport" onclick="handleStudentExport()" title="Download this student's scores and essay as an Excel file" disabled>Export to Excel ⤓</button>
+        <button class="btn btn-ghost sh-actions-danger" id="btnDeleteScore" onclick="handleDeleteScoreClick()" disabled>Delete Score</button>
         <button class="btn btn-danger" id="btnDeleteAccount" onclick="handleDeleteAccountClick()" disabled>Delete Account</button>
-        <button class="btn btn-ghost">Export to Excel ⤓</button>
-        <button class="btn btn-gold">View full dashboard →</button>
       </div>
     </div>
 
@@ -2908,6 +2916,7 @@ renderEssay(data.essay || null);
     document.getElementById('btnTempPassword').disabled = true;
     document.getElementById('btnResetPassword').disabled = true;
     document.getElementById('btnDeleteAccount').disabled = true;
+    document.getElementById('btnStudentExport').disabled = true;
     resetAllScoreCards();
     updateDeleteScoreButton();
 
@@ -3073,6 +3082,12 @@ renderEssay(data.essay || null);
     "Conjunction", "Preposition", "Interjection", "Posttest", "Final Activity", "Essay"
   ];
   const SUMMARY_LESSON_KEYS = ["noun", "pronoun", "verb", "adjective", "adverb", "conjunction", "preposition", "interjection"];
+  const SUMMARY_COLS = [
+    { wch: 11 }, { wch: 28 }, { wch: 16 },
+    { wch: 9 }, { wch: 10 }, { wch: 7 }, { wch: 9 }, { wch: 7 }, { wch: 10 }, { wch: 8 },
+    { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 14 },
+    { wch: 70 }
+  ];
   const SUMMARY_CONCURRENCY = 5;
   let summaryReportRunning = false;
 
@@ -3105,6 +3120,50 @@ renderEssay(data.essay || null);
       summaryScore(data.final_activity, 25),
       essayText
     ];
+  }
+
+  function writeSummaryWorkbook(rows, filename){
+    const ws = XLSX.utils.aoa_to_sheet([SUMMARY_HEADERS, ...rows]);
+    ws['!cols'] = SUMMARY_COLS;
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Student Summary');
+    XLSX.writeFile(wb, filename);
+  }
+
+  // "Export to Excel" in the student header: the same layout, just this one student.
+  async function handleStudentExport(){
+    const student = allStudents.find(x => x.id === currentStudentId);
+    if (!student || summaryReportRunning) return;
+
+    const btn = document.getElementById('btnStudentExport');
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Exporting…';
+
+    try {
+      const res = await fetch(`${API_BASE}/student-scores?user_id=${encodeURIComponent(student.id)}`);
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message || "Failed to load scores");
+      if (typeof XLSX === 'undefined') {
+        throw new Error("The Excel library didn't load. Check your connection and try again.");
+      }
+      const safeId = String(student.account_name).replace(/[^A-Za-z0-9_-]/g, '');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      writeSummaryWorkbook([buildSummaryRow(student, data)], `grammar-wizard_${safeId}_scores_${dateStamp}.xlsx`);
+    } catch (err) {
+      console.error("Error exporting student:", err);
+      document.getElementById('summaryReportSub').textContent = student.full_name || student.account_name;
+      document.getElementById('summaryReportBody').innerHTML = `
+        <div class="modal-error">Couldn't export this student. ${escapeHtml(err.message || 'Please try again.')}</div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn btn-ghost" onclick="closeSummaryModal()">Close</button>
+        </div>
+      `;
+      openSummaryModal();
+    } finally {
+      btn.textContent = label;
+      btn.disabled = !currentStudentId;
+    }
   }
 
   function handleSummaryReport(){
@@ -3181,20 +3240,9 @@ renderEssay(data.essay || null);
       const progressEl = document.getElementById('summaryProgress');
       if (progressEl) progressEl.textContent = 'Building spreadsheet…';
 
-      const ws = XLSX.utils.aoa_to_sheet([SUMMARY_HEADERS, ...rows]);
-      ws['!cols'] = [
-        { wch: 11 }, { wch: 28 }, { wch: 16 },
-        { wch: 9 }, { wch: 10 }, { wch: 7 }, { wch: 9 }, { wch: 7 }, { wch: 10 }, { wch: 8 },
-        { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 14 },
-        { wch: 70 }
-      ];
-
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Student Summary');
-
       const dateStamp = new Date().toISOString().slice(0, 10);
       const filename = `grammar-wizard_student_summary_${dateStamp}.xlsx`;
-      XLSX.writeFile(wb, filename);
+      writeSummaryWorkbook(rows, filename);
 
       const failedHtml = failed.length ? `
         <div class="modal-warning" style="margin-top:12px;">
@@ -3281,6 +3329,7 @@ renderEssay(data.essay || null);
     document.getElementById('btnTempPassword').disabled = false;
     document.getElementById('btnResetPassword').disabled = false;
     document.getElementById('btnDeleteAccount').disabled = false;
+    document.getElementById('btnStudentExport').disabled = false;
 
     loadStudentScores(btn.dataset.id).then(() => {
       document.getElementById('shSub').textContent = `${idLine} · Scores below`;
@@ -3830,6 +3879,7 @@ renderEssay(data.essay || null);
     document.getElementById('btnTempPassword').disabled = true;
     document.getElementById('btnResetPassword').disabled = true;
     document.getElementById('btnDeleteAccount').disabled = true;
+    document.getElementById('btnStudentExport').disabled = true;
     resetAllScoreCards();
     updateDeleteScoreButton();
 
