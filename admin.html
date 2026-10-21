@@ -1058,6 +1058,7 @@
 
     <div class="nav-actions">
       <button class="btn btn-gold" onclick="openCreateStudentModal()">+ Create Student</button>
+      <button class="btn btn-ghost" id="btnSummaryReport" onclick="handleSummaryReport()" title="Download one Excel file with every student's scores and essay">All Student Summary ⤓</button>
       <div class="export-wrap" id="exportDropdownWrap">
         <button class="btn btn-ghost" id="btnExportClass" onclick="toggleExportDropdown()">
           Export class
@@ -3063,6 +3064,172 @@ renderEssay(data.essay || null);
   });
 
 
+  // ===== All Student Summary Report =====
+  // One .xlsx for the whole school: Student ID, Name, Section, every score, and the essay.
+  // Column layout matches Sample_Export.xlsx. Scores are raw points (not percentages).
+  const SUMMARY_HEADERS = [
+    "Student ID", "Student Name", "Section",
+    "Pretest", "Sentence", "Noun", "Pronoun", "Verb", "Adjective", "Adverb",
+    "Conjunction", "Preposition", "Interjection", "Posttest", "Final Activity", "Essay"
+  ];
+  const SUMMARY_LESSON_KEYS = ["noun", "pronoun", "verb", "adjective", "adverb", "conjunction", "preposition", "interjection"];
+  const SUMMARY_CONCURRENCY = 5;
+  let summaryReportRunning = false;
+
+  // Blank cell when the student hasn't taken it; a number (0 included) when they have.
+  function summaryScore(row){
+    return row ? (Number(row.score) || 0) : "";
+  }
+
+  function buildSummaryRow(student, data){
+    const lessonByKey = {};
+    (data.lessons || []).forEach(r => { lessonByKey[normalizeLessonName(r.lesson_name)] = r; });
+
+    // Excel cells hold at most 32,767 characters.
+    const essayText = data.essay && data.essay.essay_text
+      ? String(data.essay.essay_text).slice(0, 32767)
+      : "";
+
+    return [
+      student.account_name,
+      student.full_name || student.account_name,
+      student.section || "",
+      summaryScore(data.pretest),
+      summaryScore(data.sentence),
+      ...SUMMARY_LESSON_KEYS.map(key => summaryScore(lessonByKey[key])),
+      summaryScore(data.posttest || data.posttest_scores),
+      summaryScore(data.final_activity),
+      essayText
+    ];
+  }
+
+  function handleSummaryReport(){
+    if (summaryReportRunning) return;
+    if (allStudents.length === 0) {
+      openSummaryModal();
+      document.getElementById('summaryReportSub').textContent = 'No students to export';
+      document.getElementById('summaryReportBody').innerHTML = `
+        <div class="modal-error">There are no students loaded yet. Wait for the roster to finish loading, or create a student first.</div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn btn-ghost" onclick="closeSummaryModal()">Close</button>
+        </div>
+      `;
+      return;
+    }
+    runSummaryReport(allStudents.slice());
+  }
+
+  function openSummaryModal(){
+    document.getElementById('summaryReportModal').classList.add('open');
+  }
+
+  function closeSummaryModal(){
+    if (summaryReportRunning) return;
+    document.getElementById('summaryReportModal').classList.remove('open');
+  }
+
+  async function runSummaryReport(students){
+    summaryReportRunning = true;
+    const btn = document.getElementById('btnSummaryReport');
+    btn.disabled = true;
+
+    const subEl = document.getElementById('summaryReportSub');
+    const bodyEl = document.getElementById('summaryReportBody');
+    subEl.textContent = `All students · ${students.length}`;
+    bodyEl.innerHTML = `<div class="modal-loading" id="summaryProgress">Collecting scores 0 of ${students.length}…</div>`;
+    openSummaryModal();
+
+    const rows = new Array(students.length);
+    const failed = [];
+    let nextIndex = 0;
+    let doneCount = 0;
+
+    async function worker(){
+      while (true) {
+        const i = nextIndex++;
+        if (i >= students.length) return;
+        const s = students[i];
+        try {
+          const res = await fetch(`${API_BASE}/student-scores?user_id=${encodeURIComponent(s.id)}`);
+          const data = await res.json();
+          if (!data.success) throw new Error(data.message || "Failed to load scores");
+          rows[i] = buildSummaryRow(s, data);
+        } catch (err) {
+          console.error(`Error loading scores for "${s.full_name || s.account_name}":`, err);
+          rows[i] = buildSummaryRow(s, {});
+          failed.push(s.full_name || s.account_name);
+        }
+        doneCount++;
+        const progressEl = document.getElementById('summaryProgress');
+        if (progressEl) progressEl.textContent = `Collecting scores ${doneCount} of ${students.length}…`;
+      }
+    }
+
+    try {
+      await Promise.all(
+        Array.from({ length: Math.min(SUMMARY_CONCURRENCY, students.length) }, worker)
+      );
+
+      if (typeof XLSX === 'undefined') {
+        throw new Error("The Excel library didn't load. Check your connection and try again.");
+      }
+
+      const progressEl = document.getElementById('summaryProgress');
+      if (progressEl) progressEl.textContent = 'Building spreadsheet…';
+
+      const ws = XLSX.utils.aoa_to_sheet([SUMMARY_HEADERS, ...rows]);
+      ws['!cols'] = [
+        { wch: 11 }, { wch: 28 }, { wch: 16 },
+        { wch: 9 }, { wch: 9 }, { wch: 7 }, { wch: 9 }, { wch: 7 }, { wch: 10 }, { wch: 8 },
+        { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 9 }, { wch: 14 },
+        { wch: 70 }
+      ];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Student Summary');
+
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const filename = `grammar-wizard_student_summary_${dateStamp}.xlsx`;
+      XLSX.writeFile(wb, filename);
+
+      const failedHtml = failed.length ? `
+        <div class="modal-warning" style="margin-top:12px;">
+          Couldn't load scores for <strong>${failed.length}</strong> student${failed.length === 1 ? '' : 's'}, so their score cells were left blank:
+          ${failed.slice(0, 8).map(n => escapeHtml(n)).join(', ')}${failed.length > 8 ? ` and ${failed.length - 8} more` : ''}.
+          Try the export again to fill them in.
+        </div>` : '';
+
+      bodyEl.innerHTML = `
+        <p style="font-size:13.5px; color:var(--ink-soft); line-height:1.6; padding:0 0 4px;">
+          Exported <strong>${rows.length}</strong> student${rows.length === 1 ? '' : 's'}.
+        </p>
+        <p style="font-size:12px; color:var(--ink-soft); font-family:ui-monospace, monospace;">${filename}</p>
+        ${failedHtml}
+        <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+          <button class="btn btn-gold" onclick="closeSummaryModal()">Done</button>
+        </div>
+      `;
+    } catch (err) {
+      console.error("Error building summary report:", err);
+      bodyEl.innerHTML = `
+        <div class="modal-error">Couldn't build the summary report. ${escapeHtml(err.message || 'Please try again.')}</div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn btn-ghost" onclick="closeSummaryModal()">Close</button>
+        </div>
+      `;
+    } finally {
+      summaryReportRunning = false;
+      btn.disabled = false;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('summaryReportModal').addEventListener('click', (e) => {
+      if (e.target.id === 'summaryReportModal') closeSummaryModal();
+    });
+  });
+
+
   let currentStudentId = null;
   let currentStudentName = null;
   let currentSectionRows = {};
@@ -3728,6 +3895,16 @@ renderEssay(data.essay || null);
     <h3>Export class</h3>
     <p class="modal-sub" id="exportClassSub"></p>
     <div id="exportClassBody"></div>
+  </div>
+</div>
+
+<!-- ===== ALL STUDENT SUMMARY MODAL ===== -->
+<div class="modal-overlay" id="summaryReportModal">
+  <div class="modal-card" style="max-width:460px;">
+    <button class="modal-close" onclick="closeSummaryModal()">✕</button>
+    <h3>All student summary</h3>
+    <p class="modal-sub" id="summaryReportSub"></p>
+    <div id="summaryReportBody"></div>
   </div>
 </div>
 
