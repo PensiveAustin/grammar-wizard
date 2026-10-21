@@ -3066,7 +3066,7 @@ renderEssay(data.essay || null);
 
   // ===== All Student Summary Report =====
   // One .xlsx for the whole school: Student ID, Name, Section, every score, and the essay.
-  // Column layout matches Sample_Export.xlsx. Scores are raw points (not percentages).
+  // Column layout matches Sample_Export.xlsx. Scores are shown as score/total (e.g. 10/30).
   const SUMMARY_HEADERS = [
     "Student ID", "Student Name", "Section",
     "Pretest", "Sentence", "Noun", "Pronoun", "Verb", "Adjective", "Adverb",
@@ -3076,9 +3076,13 @@ renderEssay(data.essay || null);
   const SUMMARY_CONCURRENCY = 5;
   let summaryReportRunning = false;
 
-  // Blank cell when the student hasn't taken it; a number (0 included) when they have.
-  function summaryScore(row){
-    return row ? (Number(row.score) || 0) : "";
+  // Blank cell when the student hasn't taken it; "score/total" (e.g. "10/30") when they have.
+  // Written as text so Excel never turns something like "5/10" into a date.
+  function summaryScore(row, defaultTotal){
+    if (!row) return "";
+    const score = Number(row.score) || 0;
+    const total = Number(row.total) || defaultTotal;
+    return `${score}/${total}`;
   }
 
   function buildSummaryRow(student, data){
@@ -3094,11 +3098,11 @@ renderEssay(data.essay || null);
       student.account_name,
       student.full_name || student.account_name,
       student.section || "",
-      summaryScore(data.pretest),
-      summaryScore(data.sentence),
-      ...SUMMARY_LESSON_KEYS.map(key => summaryScore(lessonByKey[key])),
-      summaryScore(data.posttest || data.posttest_scores),
-      summaryScore(data.final_activity),
+      summaryScore(data.pretest, 30),
+      summaryScore(data.sentence, 10),
+      ...SUMMARY_LESSON_KEYS.map(key => summaryScore(lessonByKey[key], LESSON_TABS[key].total)),
+      summaryScore(data.posttest || data.posttest_scores, 30),
+      summaryScore(data.final_activity, 25),
       essayText
     ];
   }
@@ -3180,8 +3184,8 @@ renderEssay(data.essay || null);
       const ws = XLSX.utils.aoa_to_sheet([SUMMARY_HEADERS, ...rows]);
       ws['!cols'] = [
         { wch: 11 }, { wch: 28 }, { wch: 16 },
-        { wch: 9 }, { wch: 9 }, { wch: 7 }, { wch: 9 }, { wch: 7 }, { wch: 10 }, { wch: 8 },
-        { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 9 }, { wch: 14 },
+        { wch: 9 }, { wch: 10 }, { wch: 7 }, { wch: 9 }, { wch: 7 }, { wch: 10 }, { wch: 8 },
+        { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 14 },
         { wch: 70 }
       ];
 
