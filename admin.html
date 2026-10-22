@@ -4191,18 +4191,20 @@ renderEssay(data.essay || null);
       const node = firstNumberNode(el);
       if (!node) return;
       const original = node.nodeValue;
-      const m = /^(\D*?)(\d+)([\s\S]*)$/.exec(original);
+      const m = /^(\D*?)(\d+(?:\.\d+)?)([\s\S]*)$/.exec(original);
       if (!m) return;
-      const end = Number(m[2]);
+      const end = parseFloat(m[2]);
       if (!end) return;
+      const decimals = (m[2].split('.')[1] || '').length;   // keep "83.3" as one decimal while ticking
+      const fmt = (v) => v.toFixed(decimals);
 
-      node.nodeValue = m[1] + '0' + m[3];
+      node.nodeValue = m[1] + fmt(0) + m[3];
       const t0 = performance.now() + delay;
       function frame(now){
         if (!node.isConnected) return;               // the dashboard re-rendered; stop quietly
         const t = Math.max(0, Math.min(1, (now - t0) / duration));
         const eased = 1 - Math.pow(1 - t, 3);
-        node.nodeValue = m[1] + Math.round(end * eased) + m[3];
+        node.nodeValue = m[1] + fmt(end * eased) + m[3];
         if (t < 1) requestAnimationFrame(frame); else node.nodeValue = original;
       }
       requestAnimationFrame(frame);
@@ -4227,10 +4229,10 @@ renderEssay(data.essay || null);
       anim.oncancel = restore;
     }
 
-    function growBars(root, base = 0){
+    function growBars(root, base = 0, { step = 55, duration = 760 } = {}){
       $$('.bar', root).forEach((bar, i) => {
         const h = bar.style.height;
-        if (h) play(bar, [{ height: '0%' }, { height: h }], { duration: 760, delay: base + i * 55 });
+        if (h) play(bar, [{ height: '0%' }, { height: h }], { duration, delay: base + i * step });
       });
     }
 
@@ -4261,6 +4263,12 @@ renderEssay(data.essay || null);
       if (cards) reveal($$('.card, .lesson-detail-head', panel));
       $$('[id$="-ring"]', panel).forEach(r => sweepRing(r, 950, 120));
       $$('[id$="-percent"]', panel).forEach(el => countUp(el, 850, 120));
+      if (panel.id === 'panel-compare') {
+        growBars($('#cmp-chart', panel), 180, { step: 160, duration: 900 });
+        $$('#cmp-chart .bar span', panel).forEach((el, i) => countUp(el, 900, 180 + i * 160));
+        ['#cmp-pre-mps', '#cmp-post-mps', '#cmp-mps-gain', '#cmp-hake-g']
+          .forEach((sel, i) => countUp($(sel, panel), 900, 120 + i * 60));
+      }
       reveal($$('.lesson-fact', panel), { y: 8, step: 50, base: 200, duration: 420 });
       reveal($$('tbody tr', panel).slice(0, 14), { y: 6, step: 30, base: 260, duration: 380 });
     }
