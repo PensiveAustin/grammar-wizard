@@ -1200,6 +1200,77 @@
     .bg-glow::before, .bg-glow::after, .panel.is-loading .stat-card::after{animation:none !important;}
     .stat-card:hover{transform:none;}
   }
+
+  /* =====================================================================
+     SCROLLBARS
+     Slim, rounded, brand-green scrollbars instead of the browser default.
+     Firefox / newer Chrome use the standard properties; browsers that
+     support ::-webkit-scrollbar get the fully styled pill version.
+     ===================================================================== */
+  html,
+  .student-list,
+  .export-dropdown-list,
+  .bulk-results-wrap{
+    scrollbar-width:thin;
+    scrollbar-color:rgba(47,148,99,.45) transparent;
+  }
+
+  @supports selector(::-webkit-scrollbar){
+    html,
+    .student-list,
+    .export-dropdown-list,
+    .bulk-results-wrap{
+      scrollbar-width:auto;
+      scrollbar-color:auto;
+    }
+    html::-webkit-scrollbar,
+    .student-list::-webkit-scrollbar,
+    .export-dropdown-list::-webkit-scrollbar,
+    .bulk-results-wrap::-webkit-scrollbar{
+      width:10px;
+      height:10px;
+    }
+    html::-webkit-scrollbar-track,
+    .student-list::-webkit-scrollbar-track,
+    .export-dropdown-list::-webkit-scrollbar-track,
+    .bulk-results-wrap::-webkit-scrollbar-track{
+      background:transparent;
+    }
+    html::-webkit-scrollbar-thumb,
+    .student-list::-webkit-scrollbar-thumb,
+    .export-dropdown-list::-webkit-scrollbar-thumb,
+    .bulk-results-wrap::-webkit-scrollbar-thumb{
+      background:rgba(47,148,99,.45);
+      border:2.5px solid transparent;     /* gives the thumb breathing room from the edge */
+      background-clip:content-box;
+      border-radius:999px;
+      transition:background-color .2s ease;
+    }
+    html::-webkit-scrollbar-thumb:hover,
+    .student-list::-webkit-scrollbar-thumb:hover,
+    .export-dropdown-list::-webkit-scrollbar-thumb:hover,
+    .bulk-results-wrap::-webkit-scrollbar-thumb:hover{
+      background:rgba(47,148,99,.6);
+      background-clip:content-box;
+    }
+    html::-webkit-scrollbar-thumb:active,
+    .student-list::-webkit-scrollbar-thumb:active,
+    .export-dropdown-list::-webkit-scrollbar-thumb:active,
+    .bulk-results-wrap::-webkit-scrollbar-thumb:active{
+      background:var(--leaf);
+      background-clip:content-box;
+    }
+    html::-webkit-scrollbar-button,
+    .student-list::-webkit-scrollbar-button,
+    .export-dropdown-list::-webkit-scrollbar-button,
+    .bulk-results-wrap::-webkit-scrollbar-button{
+      display:none;                        /* no arrow buttons */
+    }
+    html::-webkit-scrollbar-corner,
+    .student-list::-webkit-scrollbar-corner{
+      background:transparent;
+    }
+  }
 </style>
 <script>
   // Access guard: only a logged-in admin may view this page.
