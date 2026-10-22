@@ -1274,6 +1274,29 @@
       background:transparent;
     }
   }
+
+  /* ===== essay panel ===== */
+  .essay-card .card-head{margin-bottom:0; padding-bottom:14px;}
+  /* .table-card has no padding of its own (its heading pads itself), so the body text needs its own */
+  .essay-prompt{
+    margin:0 26px 26px;
+    padding:14px 18px;
+    border-left:3px solid var(--gold);
+    border-radius:0 12px 12px 0;
+    background:rgba(232,185,60,.10);
+    font-size:14.5px;
+    line-height:1.65;
+    color:var(--ink);
+  }
+  .essay-body{
+    padding:0 26px 30px;
+    max-width:calc(76ch + 52px);     /* comfortable line length instead of edge-to-edge */
+    font-size:15.5px;
+    line-height:1.85;
+    color:var(--ink);
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+  }
 </style>
 <script>
   // Access guard: only a logged-in admin may view this page.
@@ -1817,13 +1840,13 @@
       <div class="lesson-fact"><strong id="essay-date">—</strong><span>Date submitted</span></div>
     </div>
   </div>
-  <div class="card table-card" style="margin-top:20px;">
+  <div class="card table-card essay-card" style="margin-top:20px;">
     <div class="card-head"><h3>Prompt</h3></div>
-    <p id="essay-prompt" style="padding:0 4px;">—</p>
+    <p id="essay-prompt" class="essay-prompt">—</p>
   </div>
-  <div class="card table-card" style="margin-top:20px;">
+  <div class="card table-card essay-card" style="margin-top:20px;">
     <div class="card-head"><h3>Essay Text</h3></div>
-    <p id="essay-text" style="white-space:pre-wrap; padding:0 4px;">—</p>
+    <p id="essay-text" class="essay-body">—</p>
   </div>
 </div>
 
