@@ -1030,6 +1030,176 @@
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important;}
   }
+
+  /* =====================================================================
+     MOTION & POLISH
+     Native CSS + the Web Animations API (see the "Motion" module at the
+     bottom of the page). No animation library: everything animates
+     transform / opacity (compositor-friendly) and switches off under
+     prefers-reduced-motion.
+     Patterns adapted from: Magic UI "Magic Card" (pointer spotlight),
+     Magic UI "Shiny button", Magic UI "Number Ticker", Aceternity
+     animated tabs (sliding pill).
+     ===================================================================== */
+  :root{ --ease:cubic-bezier(.2,.8,.2,1); }
+
+  /* registered so the browser can interpolate them */
+  @property --spot{ syntax:'<number>'; inherits:true; initial-value:0; }
+  @property --p{ syntax:'<number>'; inherits:false; initial-value:0; }
+
+  @keyframes riseIn{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;} }
+  @keyframes dropIn{ from{opacity:0; transform:translateY(-14px);} to{opacity:1; transform:none;} }
+  @keyframes rowIn{ from{opacity:0; transform:translateX(-12px);} to{opacity:1; transform:none;} }
+  @keyframes popIn{ 0%{opacity:0; transform:scale(.78);} 60%{opacity:1; transform:scale(1.06);} 100%{transform:scale(1);} }
+  @keyframes drift{ to{transform:translate3d(6vw,5vh,0) scale(1.1);} }
+  @keyframes sheen{ from{background-position:200% 0;} to{background-position:-100% 0;} }
+
+  /* ----- one orchestrated page-load sequence (class removed by JS after ~1.8s) ----- */
+  .page-intro header{animation:dropIn .6s var(--ease) backwards;}
+  .page-intro .roster-head-stack{animation:riseIn .6s var(--ease) .12s backwards;}
+  .page-intro .student-header{animation:riseIn .65s var(--ease) .18s backwards;}
+  .page-intro .tabs-wrap{animation:riseIn .65s var(--ease) .28s backwards;}
+  .page-intro .stat-row{animation:riseIn .7s var(--ease) .36s backwards;}
+  .page-intro .analytics-grid{animation:riseIn .7s var(--ease) .46s backwards;}
+  .page-intro .table-card{animation:riseIn .7s var(--ease) .56s backwards;}
+
+  /* roster rows cascade in once, when the list first fills */
+  .student-list.list-intro .student-btn{animation:rowIn .55s var(--ease) calc(var(--i,0) * 45ms + .2s) backwards;}
+
+  /* header swaps when a different student is picked */
+  .student-header.swap .sh-avatar{animation:popIn .5s var(--ease) backwards;}
+  .student-header.swap .sh-name{animation:riseIn .45s var(--ease) .06s backwards;}
+  .student-header.swap .sh-sub{animation:riseIn .45s var(--ease) .12s backwards;}
+
+  /* ----- ambient background: two slow-drifting glows (transform only) ----- */
+  .bg-glow{overflow:hidden;}
+  .bg-glow::before,
+  .bg-glow::after{
+    content:'';
+    position:absolute;
+    width:62vmax; height:62vmax;
+    border-radius:50%;
+    pointer-events:none;
+    will-change:transform;
+  }
+  .bg-glow::before{
+    top:-26vmax; left:-18vmax;
+    background:radial-gradient(circle, rgba(232,185,60,.16), transparent 62%);
+    animation:drift 26s ease-in-out infinite alternate;
+  }
+  .bg-glow::after{
+    bottom:-30vmax; right:-20vmax;
+    background:radial-gradient(circle, rgba(47,148,99,.13), transparent 62%);
+    animation:drift 32s ease-in-out -8s infinite alternate-reverse;
+  }
+
+  /* ----- header gains depth once the page scrolls ----- */
+  header{transition:box-shadow .3s ease;}
+  header.is-scrolled{box-shadow:0 14px 32px -24px rgba(18,53,42,.55);}
+
+  /* ----- buttons: press feedback, shine on the primary action, visible focus ----- */
+  .btn:not(:disabled):active{transform:scale(.97);}
+  .btn-gold{position:relative; overflow:hidden;}
+  .btn-gold::after{
+    content:'';
+    position:absolute;
+    top:0; bottom:0; left:-60%;
+    width:40%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+    transform:skewX(-20deg);
+    transition:left .65s var(--ease);
+    pointer-events:none;
+  }
+  .btn-gold:not(:disabled):hover::after{left:130%;}
+
+  :where(.btn,.tab-btn,.student-btn,.filter-pill,.copy-btn,.avatar-btn,.export-dropdown-item,.modal-close,.tab-arrow):focus-visible{
+    outline:2.5px solid var(--leaf);
+    outline-offset:2px;
+  }
+
+  /* ----- roster: gold marker slides in on the selected student ----- */
+  .student-btn{position:relative;}
+  .student-btn::before{
+    content:'';
+    position:absolute;
+    left:0; top:22%; bottom:22%;
+    width:3px;
+    border-radius:3px;
+    background:var(--gold);
+    transform:scaleY(0);
+    transition:transform .35s var(--ease);
+  }
+  .student-btn.active::before{transform:scaleY(1);}
+
+  /* ----- sliding tab pill (JS adds .has-pill once it can measure the tabs) ----- */
+  .section-tabs{position:relative;}
+  .tab-btn{position:relative; z-index:1;}
+  .tab-pill{
+    position:absolute;
+    top:0; left:0;
+    z-index:0;
+    border-radius:999px;
+    background:var(--forest);
+    box-shadow:0 10px 20px -12px rgba(18,53,42,.6);
+    pointer-events:none;
+    opacity:0;
+    transition:transform .42s var(--ease), width .42s var(--ease), height .42s var(--ease);
+  }
+  .tab-pill.ready{opacity:1;}
+  .tab-pill.no-anim{transition:none;}
+  .section-tabs.has-pill .tab-btn{transition:color .25s ease .17s, background .2s ease;}
+  .section-tabs.has-pill .tab-btn.active{background:transparent;}
+
+  /* ----- cards: pointer-tracked spotlight (Magic Card), gentle lift on stat cards ----- */
+  .stat-card, .card{position:relative;}
+  .stat-card{
+    background:
+      radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(232,185,60,calc(var(--spot) * .22)), transparent 70%),
+      #fff;
+    transition:--spot .35s var(--ease), transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s ease;
+  }
+  .stat-card:hover{--spot:1; transform:translateY(-2px); box-shadow:var(--shadow); border-color:rgba(47,148,99,.28);}
+  .card{
+    background:
+      radial-gradient(320px circle at var(--mx,50%) var(--my,50%), rgba(232,185,60,calc(var(--spot) * .14)), transparent 70%),
+      #fff;
+    transition:--spot .35s var(--ease);
+  }
+  .card:hover{--spot:1;}
+
+  /* ----- data: table rows, score bars ----- */
+  tbody tr{transition:background .15s ease;}
+  tbody tr:hover{background:rgba(47,148,99,.05);}
+  .score-bar-fill{background:linear-gradient(90deg, var(--leaf), var(--emerald));}
+
+  /* ----- loading: shimmer across the stat cards while scores are fetched ----- */
+  .panel.is-loading .stat-value,
+  .panel.is-loading .stat-delta{opacity:.45; transition:opacity .2s ease;}
+  .panel.is-loading .stat-card::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    background:linear-gradient(100deg, transparent 20%, rgba(47,148,99,.10) 50%, transparent 80%);
+    background-size:200% 100%;
+    animation:sheen 1.1s ease-in-out infinite;
+    pointer-events:none;
+  }
+
+  /* ----- modals: a touch of spring on open ----- */
+  .modal-card{
+    transition:opacity .22s var(--ease), transform .4s cubic-bezier(.2,.9,.3,1.12);
+  }
+
+  /* ----- reduced motion: no decorative animation at all ----- */
+  @media (prefers-reduced-motion: reduce){
+    .page-intro header, .page-intro .roster-head-stack, .page-intro .student-header,
+    .page-intro .tabs-wrap, .page-intro .stat-row, .page-intro .analytics-grid,
+    .page-intro .table-card, .student-list.list-intro .student-btn,
+    .student-header.swap .sh-avatar, .student-header.swap .sh-name, .student-header.swap .sh-sub,
+    .bg-glow::before, .bg-glow::after, .panel.is-loading .stat-card::after{animation:none !important;}
+    .stat-card:hover{transform:none;}
+  }
 </style>
 <script>
   // Access guard: only a logged-in admin may view this page.
@@ -1044,7 +1214,7 @@
     }
   })();
 </script>
-</head><body>
+</head><body class="page-intro">
 
 <div class="bg-glow"></div>
 
@@ -3897,6 +4067,233 @@ renderEssay(data.essay || null);
       if (e.target.id === 'createStudentModal') closeCreateStudentModal();
     });
   });
+
+  /* =====================================================================
+     MOTION
+     Native Web Animations API + CSS (no animation library on this page).
+     Every effect is progressive: if something here fails, the dashboard
+     still shows its final state and keeps working.
+
+     How to reuse:
+       play(el, [{from}, {to}], {duration, delay})   one element
+       reveal(els, {y, step, base})                  staggered fade-up
+       countUp(el)                                   number ticker (first number inside el)
+       sweepRing(el)                                 animate a conic-gradient ring to its value
+       growBars(root) / fillBars(root)               grow .bar heights / .score-bar-fill widths
+     New pages/sections: add a branch in playActive().
+     ===================================================================== */
+  (function Motion(){
+    const EASE = 'cubic-bezier(.2,.8,.2,1)';
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const canAnimate = () => !reduce.matches && typeof Element.prototype.animate === 'function';
+    const $  = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    const panelEl = $('.panel');
+    const headerEl = $('header');
+
+    /* ---------- primitives ---------- */
+    function play(el, keyframes, opts){
+      if (!el) return null;
+      return el.animate(keyframes, Object.assign({ duration: 520, easing: EASE, fill: 'backwards' }, opts));
+    }
+
+    function reveal(els, { y = 12, step = 60, base = 0, duration = 520 } = {}){
+      els.forEach((el, i) => play(el,
+        [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }],
+        { duration, delay: base + i * step }));
+    }
+
+    function firstNumberNode(el){
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walker.nextNode())) { if (/\d/.test(n.nodeValue)) return n; }
+      return null;
+    }
+
+    // Number ticker: counts the first integer inside `el` up from 0, keeping any prefix/suffix ("%", "/10").
+    function countUp(el, duration = 800, delay = 0){
+      if (!el) return;
+      const node = firstNumberNode(el);
+      if (!node) return;
+      const original = node.nodeValue;
+      const m = /^(\D*?)(\d+)([\s\S]*)$/.exec(original);
+      if (!m) return;
+      const end = Number(m[2]);
+      if (!end) return;
+
+      node.nodeValue = m[1] + '0' + m[3];
+      const t0 = performance.now() + delay;
+      function frame(now){
+        if (!node.isConnected) return;               // the dashboard re-rendered; stop quietly
+        const t = Math.max(0, Math.min(1, (now - t0) / duration));
+        const eased = 1 - Math.pow(1 - t, 3);
+        node.nodeValue = m[1] + Math.round(end * eased) + m[3];
+        if (t < 1) requestAnimationFrame(frame); else node.nodeValue = original;
+      }
+      requestAnimationFrame(frame);
+      setTimeout(() => { if (node.isConnected) node.nodeValue = original; }, delay + duration + 150);
+    }
+
+    // Animates a conic-gradient ring (as written by renderScoreCard/renderOverview) from 0 to its value.
+    function sweepRing(el, duration = 950, delay = 0){
+      if (!el || !(window.CSS && CSS.registerProperty)) return;
+      const original = el.style.background;
+      const m = /0%\s+([\d.]+)%/.exec(original);
+      if (!m) return;
+      const pct = parseFloat(m[1]);
+      if (!(pct > 0)) return;
+
+      const temp = 'conic-gradient(var(--leaf) 0% calc(var(--p) * 1%), var(--line) calc(var(--p) * 1%) 100%)';
+      el.style.background = temp;
+      const anim = el.animate([{ '--p': '0' }, { '--p': String(pct) }],
+        { duration, delay, easing: EASE, fill: 'backwards' });
+      const restore = () => { if (el.style.background === temp) el.style.background = original; };
+      anim.onfinish = restore;
+      anim.oncancel = restore;
+    }
+
+    function growBars(root, base = 0){
+      $$('.bar', root).forEach((bar, i) => {
+        const h = bar.style.height;
+        if (h) play(bar, [{ height: '0%' }, { height: h }], { duration: 760, delay: base + i * 55 });
+      });
+    }
+
+    function fillBars(root, base = 0){
+      $$('.score-bar-fill', root).forEach((fill, i) => {
+        const w = fill.style.width;
+        if (w) play(fill, [{ width: '0%' }, { width: w }], { duration: 700, delay: base + i * 55 });
+      });
+    }
+
+    /* ---------- per-panel choreography ---------- */
+    function playOverview(panel, { cards }){
+      if (cards) {
+        reveal($$('.stat-card', panel));
+        reveal($$('.analytics-grid .card', panel), { base: 220 });
+        reveal($$('.table-card', panel), { base: 340 });
+      }
+      countUp($('#ov-overall', panel), 850, 80);
+      countUp($('#ov-completed', panel), 850, 140);
+      countUp($('#ov-donut-pct', panel), 1000, 150);
+      sweepRing($('#ov-donut', panel), 1000, 150);
+      growBars($('#ov-chart', panel), 160);
+      reveal($$('#ov-table-body tr', panel), { y: 6, step: 40, base: 300, duration: 420 });
+      fillBars(panel, 360);
+    }
+
+    function playSection(panel, { cards }){
+      if (cards) reveal($$('.card, .lesson-detail-head', panel));
+      $$('[id$="-ring"]', panel).forEach(r => sweepRing(r, 950, 120));
+      $$('[id$="-percent"]', panel).forEach(el => countUp(el, 850, 120));
+      reveal($$('.lesson-fact', panel), { y: 8, step: 50, base: 200, duration: 420 });
+      reveal($$('tbody tr', panel).slice(0, 14), { y: 6, step: 30, base: 260, duration: 380 });
+    }
+
+    function playActive(opts){
+      if (!canAnimate()) return;
+      const panel = $('.section-panel.active');
+      if (!panel) return;
+      if (panel.id === 'panel-overview') playOverview(panel, opts); else playSection(panel, opts);
+    }
+
+    /* ---------- header swap when a different student is selected ---------- */
+    function swapHeader(){
+      if (!canAnimate()) return;
+      const h = $('.student-header');
+      h.classList.remove('swap');
+      void h.offsetWidth;                            // restart the CSS animation
+      h.classList.add('swap');
+      setTimeout(() => h.classList.remove('swap'), 900);
+    }
+
+    /* ---------- sliding tab pill ---------- */
+    const tabs = $('#sectionTabs');
+    const pill = document.createElement('span');
+    pill.className = 'tab-pill no-anim';
+    pill.setAttribute('aria-hidden', 'true');
+    tabs.prepend(pill);
+
+    function movePill(btn, instant){
+      btn = btn || $('.tab-btn.active', tabs);
+      if (!btn || !btn.offsetWidth) return;          // tabs not laid out yet
+      if (instant) pill.classList.add('no-anim');
+      pill.style.width = btn.offsetWidth + 'px';
+      pill.style.height = btn.offsetHeight + 'px';
+      pill.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+      pill.classList.add('ready');
+      tabs.classList.add('has-pill');
+      if (instant) { void pill.offsetWidth; pill.classList.remove('no-anim'); }
+    }
+    movePill(null, true);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => movePill(null, true));
+    window.addEventListener('load', () => movePill(null, true));
+    window.addEventListener('resize', () => movePill(null, true));
+
+    /* ---------- hook into the existing render flow (no changes to the original functions) ---------- */
+    const origLoadScores = loadStudentScores;
+    loadStudentScores = async function(){
+      panelEl.classList.add('is-loading');
+      try { return await origLoadScores.apply(this, arguments); }
+      finally {
+        panelEl.classList.remove('is-loading');
+        playActive({ cards: false });                // data just changed: animate the data, not the frames
+      }
+    };
+
+    const origSelectSection = selectSection;
+    selectSection = function(btn){
+      origSelectSection.apply(this, arguments);
+      movePill(btn, false);
+      playActive({ cards: true });
+    };
+
+    const origSelectStudent = selectStudent;
+    selectStudent = function(){
+      const before = currentStudentId;
+      const result = origSelectStudent.apply(this, arguments);
+      if (currentStudentId !== before) swapHeader();
+      return result;
+    };
+
+    /* ---------- roster: cascade the rows in the first time the list fills ---------- */
+    const list = $('#studentList');
+    function introRows(){
+      const rows = $$('.student-btn', list);
+      if (!rows.length) return false;
+      if (canAnimate()) {
+        rows.forEach((r, i) => r.style.setProperty('--i', Math.min(i, 14)));
+        list.classList.add('list-intro');
+        setTimeout(() => list.classList.remove('list-intro'), 1600);
+      }
+      return true;
+    }
+    if (!introRows()) {
+      const mo = new MutationObserver(() => { if (introRows()) mo.disconnect(); });
+      mo.observe(list, { childList: true });
+    }
+
+    /* ---------- pointer spotlight on cards (Magic Card) ---------- */
+    let raf = 0, lastEvent = null;
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      lastEvent = e;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const card = lastEvent.target.closest && lastEvent.target.closest('.stat-card, .card');
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (lastEvent.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (lastEvent.clientY - r.top) + 'px');
+      });
+    }, { passive: true });
+
+    /* ---------- header shadow on scroll, then retire the intro class ---------- */
+    window.addEventListener('scroll', () => headerEl.classList.toggle('is-scrolled', window.scrollY > 4), { passive: true });
+    setTimeout(() => document.body.classList.remove('page-intro'), 1800);
+  })();
 </script>
 
 <!-- ===== CREATE STUDENT MODAL ===== -->
