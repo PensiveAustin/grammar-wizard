@@ -1049,6 +1049,7 @@
   /* registered so the browser can interpolate them */
   @property --spot{ syntax:'<number>'; inherits:true; initial-value:0; }
   @property --p{ syntax:'<number>'; inherits:false; initial-value:0; }
+  @property --w{ syntax:'<percentage>'; inherits:false; initial-value:124%; }
 
   @keyframes riseIn{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;} }
   @keyframes dropIn{ from{opacity:0; transform:translateY(-14px);} to{opacity:1; transform:none;} }
@@ -1279,14 +1280,28 @@
   .essay-card .card-head{margin-bottom:0; padding-bottom:14px;}
   /* .table-card has no padding of its own (its heading pads itself), so the body text needs its own */
   .essay-prompt{
+    position:relative;
     margin:0 26px 26px;
-    padding:14px 18px;
-    border-left:3px solid var(--gold);
+    padding:14px 18px 14px 21px;
     border-radius:0 12px 12px 0;
     background:rgba(232,185,60,.10);
     font-size:14.5px;
     line-height:1.65;
     color:var(--ink);
+  }
+  .essay-prompt::before{
+    content:'';
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:3px;
+    border-radius:3px;
+    background:var(--gold);
+    transform-origin:top;
+  }
+  /* soft top-to-bottom wipe used while text "writes on" (class is only present during the animation) */
+  .write-on{
+    -webkit-mask-image:linear-gradient(180deg, #000 calc(var(--w) - 24%), transparent var(--w));
+            mask-image:linear-gradient(180deg, #000 calc(var(--w) - 24%), transparent var(--w));
   }
   .essay-body{
     padding:0 26px 30px;
@@ -4252,6 +4267,19 @@ renderEssay(data.essay || null);
       anim.oncancel = restore;
     }
 
+    // Top-to-bottom soft wipe so text appears as if it is being written. Needs registered custom properties.
+    function writeOn(el, duration = 1200, delay = 0){
+      if (!el || !(window.CSS && CSS.registerProperty)) return;
+      const t = el.textContent.trim();
+      if (!t || t === '—') return;
+      el.classList.add('write-on');
+      const anim = el.animate([{ '--w': '0%' }, { '--w': '124%' }],
+        { duration, delay, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'backwards' });
+      const done = () => el.classList.remove('write-on');
+      anim.onfinish = done;
+      anim.oncancel = done;
+    }
+
     function growBars(root, base = 0, { step = 55, duration = 760 } = {}){
       $$('.bar', root).forEach((bar, i) => {
         const h = bar.style.height;
@@ -4286,6 +4314,16 @@ renderEssay(data.essay || null);
       if (cards) reveal($$('.card, .lesson-detail-head', panel));
       $$('[id$="-ring"]', panel).forEach(r => sweepRing(r, 950, 120));
       $$('[id$="-percent"]', panel).forEach(el => countUp(el, 850, 120));
+      $$('.lesson-detail-head .status-pill', panel).forEach(el =>
+        play(el, [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 260 }));
+      if (panel.id === 'panel-essay') {
+        countUp($('#essay-wordcount', panel), 1000, 220);
+        play($('#essay-prompt', panel), [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }],
+          { duration: 600, delay: 300, pseudoElement: '::before' });
+        writeOn($('#essay-prompt', panel), 800, 320);
+        const len = ($('#essay-text', panel).textContent || '').length;
+        writeOn($('#essay-text', panel), Math.min(2600, Math.max(1100, len * 6)), 560);
+      }
       if (panel.id === 'panel-compare') {
         growBars($('#cmp-chart', panel), 180, { step: 160, duration: 900 });
         $$('#cmp-chart .bar span', panel).forEach((el, i) => countUp(el, 900, 180 + i * 160));
