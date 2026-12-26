@@ -22,7 +22,7 @@ header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-
 #add{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0;padding:18px;background:#fff;border-radius:16px;box-shadow:0 4px 18px #176b3a14}
 #add:empty{display:none}#add textarea{flex:1 1 100%}
 .drop{flex:1 1 100%;text-align:center;padding:22px;border:2px dashed var(--g);border-radius:14px;background:#eef7ee;cursor:pointer;color:var(--dg)}
-.drop:hover{background:#fdf4d4;border-color:var(--y)}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop span{font-weight:400;overflow-wrap:anywhere}
+.drop.over,.drop:hover{background:#fdf4d4;border-color:var(--y)}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop span{font-weight:400;overflow-wrap:anywhere}
 .sheet,.card{background:#fff;border-radius:16px;padding:6px 16px;box-shadow:0 4px 18px #176b3a14;margin-top:18px}
 .sheet{overflow-x:auto}table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}th{color:var(--g)}
@@ -134,6 +134,13 @@ function dropzone() {
   const box = el('label', null, { className: 'drop' });
   box.append(input, el('b', 'Choose files or drop them here'), text);
   input.onchange = () => text.textContent = [...input.files].map(f => f.name).join(', ') || 'No files chosen';
+  box.ondragover = e => { e.preventDefault(); box.classList.add('over'); };
+  box.ondragleave = () => box.classList.remove('over');
+  box.ondrop = e => {
+    e.preventDefault();
+    box.classList.remove('over');
+    if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; input.onchange(); }
+  };
   return box;
 }
 function bar(label, value, total, note) {
