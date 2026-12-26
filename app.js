@@ -28,32 +28,32 @@ async function run(query, message) {
 }
 const roomName = id => {
   const r = rooms.find(x => x.id === id);
-  return r ? `${r.subject}, ${r.grade_level} ${r.section}` : 'Unknown';
+  return r ? `${r.subject}, ${r.grade_level}` : 'Unknown';
 };
-const sectionOf = r => [r.grade_level, r.section].filter(Boolean).join(' ');
+const GRADES = ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
 const field = (name, placeholder) => el('input', null, { name, placeholder, required: true });
-function picker(options) {
-  const s = el('select', null, { name: 'room', required: true });
+function picker(options, name = 'room') {
+  const s = el('select', null, { name, required: true });
   options.forEach(([value, text]) => s.append(el('option', text, { value })));
   return s;
 }
 
 const views = {
   subjects: {
-    title: 'Subjects', head: ['Grade', 'Section', 'Subject'],
+    title: 'Subjects', head: ['Grade', 'Subject'],
     fetch: () => rooms,
-    cells: r => [r.grade_level, r.section, r.subject],
-    form: () => [field('grade', 'Grade 10'), field('section', 'Aristotle'), field('subject', 'Subject name'), el('button', 'Add subject')],
-    save: f => run(db.from('classrooms').insert({ name: f.subject.trim(), subject: f.subject.trim(), grade_level: f.grade.trim(), section: f.section.trim() }), 'Subject added'),
+    cells: r => [r.grade_level, r.subject],
+    form: () => [picker(GRADES.map(g => [g, g]), 'grade'), field('subject', 'Subject name'), el('button', 'Add subject')],
+    save: f => run(db.from('classrooms').insert({ name: f.subject.trim(), subject: f.subject.trim(), grade_level: f.grade, section: '' }), 'Subject added'),
     actions: r => [['Rename', () => rename(r)], ['Delete', () => remove(r)]],
   },
   codes: {
-    title: 'Section codes', head: ['Code', 'Section', 'Times used', 'Status'],
+    title: 'Grade codes', head: ['Code', 'Grade', 'Times used', 'Status'],
     fetch: () => run(db.from('classroom_invite_codes').select().order('created_at', { ascending: false })),
-    cells: c => { const r = rooms.find(x => x.id === c.classroom_id); return [c.code, r ? sectionOf(r) : '', c.use_count, c.is_active ? 'On' : 'Off']; },
+    cells: c => { const r = rooms.find(x => x.id === c.classroom_id); return [c.code, r ? r.grade_level : '', c.use_count, c.is_active ? 'On' : 'Off']; },
     form: () => {
-      const sections = new Map(rooms.map(r => [sectionOf(r), r.id]));
-      return [picker([...sections].map(([name, id]) => [id, name])), el('button', 'Create code', { disabled: !sections.size })];
+      const grades = new Map(rooms.map(r => [r.grade_level, r.id]));
+      return [picker([...grades].map(([name, id]) => [id, name])), el('button', 'Create code', { disabled: !grades.size })];
     },
     save: f => run(db.from('classroom_invite_codes').insert({ classroom_id: f.room }), 'Code created'),
     actions: c => [
@@ -62,20 +62,38 @@ const views = {
     ],
   },
   posts: {
-    title: 'Announcements', head: ['Title', 'Message', 'Subject'],
-    fetch: () => run(db.from('classroom_posts').select().eq('kind', 'announcement').order('created_at', { ascending: false })),
-    cells: p => [p.title, p.body, roomName(p.classroom_id)],
-    form: () => [picker(rooms.map(r => [r.id, roomName(r.id)])), field('title', 'Title'), el('textarea', null, { name: 'body', placeholder: 'Message', rows: 3 }), el('button', 'Post announcement', { disabled: !rooms.length })],
-    save: f => run(db.from('classroom_posts').insert({ classroom_id: f.room, kind: 'announcement', title: f.title.trim(), body: f.body.trim() }), 'Announcement posted'),
-    actions: p => [['Delete', async () => { if (await confirmIt(`Delete “${p.title}”?`) && await run(db.from('classroom_posts').delete().eq('id', p.id), 'Announcement deleted')) show(view); }]],
+    title: 'Modules and messages', head: ['Type', 'Title', 'Message', 'Subject', 'Files'],
+    fetch: () => run(db.from('classroom_posts').select().in('kind', ['module', 'announcement']).order('created_at', { ascending: false })),
+    cells: p => [p.kind === 'module' ? 'Module' : 'Announcement', p.title, p.body, roomName(p.classroom_id), (p.attachments ?? []).map(a => a.name).join(', ')],
+    form: () => [picker(rooms.map(r => [r.id, roomName(r.id)])), picker([['module', 'Module'], ['announcement', 'Announcement']], 'kind'), field('title', 'Title'), el('textarea', null, { name: 'body', placeholder: 'Message', rows: 3 }), el('input', null, { type: 'file', multiple: true }), el('button', 'Post', { disabled: !rooms.length })],
+    save: post,
+    actions: p => [['Delete', () => removePost(p)]],
   },
   students: {
-    title: 'Students', head: ['Name', 'Email', 'Section'],
+    title: 'Students', head: ['Name', 'Email', 'Grade'],
     fetch: () => run(db.from('profiles').select().eq('role', 'student').order('full_name')),
-    cells: s => [s.full_name, s.email, sectionOf(s)],
+    cells: s => [s.full_name, s.email, s.grade_level],
   },
 };
 
+async function post(f) {
+  const files = [...$('add').querySelector('[type=file]').files], attachments = [];
+  if (files.length) toast('Uploading...');
+  for (const [i, file] of files.entries()) {
+    const path = `${f.room}/${Date.now()}_${i}_${file.name.replace(/[^\w.-]/g, '_')}`;
+    if (!await run(db.storage.from('modules').upload(path, file))) break;
+    attachments.push({ name: file.name, path });
+  }
+  const ok = attachments.length === files.length && await run(db.from('classroom_posts').insert({ classroom_id: f.room, kind: f.kind, title: f.title.trim(), body: f.body.trim(), attachments }), 'Posted');
+  if (!ok && attachments.length) await db.storage.from('modules').remove(attachments.map(a => a.path));
+  return ok;
+}
+async function removePost(p) {
+  if (!await confirmIt(`Delete “${p.title}”?`) || !await run(db.from('classroom_posts').delete().eq('id', p.id), 'Post deleted')) return;
+  const paths = (p.attachments ?? []).map(a => a.path);
+  if (paths.length) await run(db.storage.from('modules').remove(paths));
+  show(view);
+}
 async function rename(r) {
   const name = prompt('New subject name', r.subject)?.trim();
   if (name && await run(db.from('classrooms').update({ subject: name, name }).eq('id', r.id), 'Subject renamed')) show(view);
@@ -83,8 +101,8 @@ async function rename(r) {
 async function remove(r) {
   const codes = await run(db.from('classroom_invite_codes').select('id').eq('classroom_id', r.id));
   if (!codes) return;
-  // Students joined through this subject's code would lose their section.
-  if (codes.length) return toast('This subject holds a section code, so it cannot be deleted. Rename it instead.');
+  // Students joined through this subject's code would lose their grade.
+  if (codes.length) return toast('This subject holds the grade code, so it cannot be deleted. Rename it instead.');
   if (await confirmIt(`Delete ${r.subject} and its posts?`) && await run(db.from('classrooms').delete().eq('id', r.id), 'Subject deleted')) show(view);
 }
 function draw() {
@@ -109,9 +127,9 @@ function draw() {
 async function show(name) {
   view = name;
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name));
-  const all = await run(db.from('classrooms').select().order('grade_level').order('section').order('subject'));
+  const all = await run(db.from('classrooms').select().eq('is_active', true).order('subject'));
   if (!all || view !== name) return;
-  rooms = all;
+  rooms = all.sort((a, b) => String(a.grade_level).localeCompare(String(b.grade_level), undefined, { numeric: true }));
   const v = views[name], data = await v.fetch();
   if (!data || view !== name) return;
   rows = data;
