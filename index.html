@@ -1,29 +1,160 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PNHS Registrar</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
-<form id="login">
-  <h1>PNHS Registrar</h1><p>Porais National High School admin</p>
-  <label>Email<input id="email" type="email" autocomplete="username" required></label>
-  <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
-  <button>Sign in</button>
-</form>
-<div id="app" hidden>
-  <nav>
-    <b>PNHS Registrar</b>
-    <button data-view="subjects">Subjects</button>
-    <button data-view="codes">Section codes</button>
-    <button data-view="posts">Announcements</button>
-    <button data-view="students">Students</button>
-    <button id="out">Sign out</button>
-  </nav>
-  <main>
-    <header><h2 id="heading"></h2><input id="search" type="search" placeholder="Search this list" aria-label="Search this list"></header>
-    <form id="add"></form>
-    <div class="sheet"><table id="list"></table></div>
-  </main>
-</div>
-<p id="toast" role="status"></p>
-<dialog id="ask"><form method="dialog"><p id="askText"></p><button value="no" class="quiet">Cancel</button><button value="yes">Confirm</button></form></dialog>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PNHS Admin</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#F7F9F5;color:#202B24}
+  header{background:linear-gradient(135deg,#10532D,#278A4D);color:#fff;padding:24px;display:flex;justify-content:space-between;align-items:center}
+  main{max-width:900px;margin:auto;padding:16px;display:grid;gap:16px}
+  section{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 18px #176b3a1a;overflow-x:auto}
+  h2{margin-top:0;color:#10532D}
+  input,select,textarea,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #cbd5cd;margin:0 8px 8px 0}
+  button{background:#176B3A;color:#fff;border:0;cursor:pointer}
+  button.del{background:#A8323E}
+  table{width:100%;border-collapse:collapse}
+  td,th{text-align:left;padding:8px;border-bottom:1px solid #E8F4E9}
+  #msg{position:fixed;bottom:16px;left:16px;right:16px;text-align:center;font-weight:600;color:#10532D}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>PNHS Admin</h1><button id="out" hidden>Sign out</button></header>
+<main>
+  <section id="login">
+    <h2>Admin sign in</h2>
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="Email" required>
+      <input id="password" type="password" placeholder="Password" required>
+      <button>Sign in</button>
+    </form>
+  </section>
+  <div id="app" hidden style="display:grid;gap:16px">
+    <section><h2>Grade codes</h2><table id="codes"></table></section>
+    <section>
+      <h2>Subjects</h2>
+      <form id="subjectForm">
+        <select id="grade" required>
+          <option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option>
+        </select>
+        <input id="subject" placeholder="Subject" required>
+        <button>Add subject</button>
+      </form>
+      <table id="subjects"></table>
+    </section>
+    <section>
+      <h2>Post message or module</h2>
+      <form id="postForm">
+        <select id="room" required></select>
+        <select id="kind"><option value="module">Module</option><option value="announcement">Announcement</option></select>
+        <input id="title" placeholder="Title" required>
+        <textarea id="body" placeholder="Message" rows="2"></textarea>
+        <input id="files" type="file" multiple>
+        <button id="postBtn">Post</button>
+      </form>
+    </section>
+    <section><h2>Students</h2><table id="students"></table></section>
+  </div>
+</main>
+<p id="msg"></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js"></script></body></html>
+<script>
+const db = supabase.createClient('https://kdasibietyoudoxvlwib.supabase.co',
+  'sb_publishable_uyZpWl0SQlhW2UUGCLZFog_2CozBO90');
+const $ = id => document.getElementById(id);
+const say = t => { $('msg').textContent = t; setTimeout(() => $('msg').textContent = '', 6000); };
+const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text ?? ''; return e; };
+const row = (cells, ...buttons) => {
+  const tr = document.createElement('tr');
+  cells.forEach(c => tr.append(el('td', c)));
+  const td = el('td'); td.append(...buttons); tr.append(td);
+  return tr;
+};
+const btn = (text, fn, cls = '') => { const b = el('button', text); b.className = cls; b.onclick = fn; return b; };
+
+async function load() {
+  const rooms = await db.from('classrooms').select().eq('is_active', true).order('subject');
+  const codes = await db.from('classroom_invite_codes').select('code, classroom_id').eq('is_active', true);
+  const students = await db.from('profiles').select().eq('role', 'student').order('full_name');
+  const failed = rooms.error || codes.error || students.error;
+  if (failed) return say(failed.message);
+  rooms.data.sort((a, b) => String(a.grade_level).localeCompare(String(b.grade_level), undefined, { numeric: true }));
+  const grades = [...new Set(rooms.data.map(r => r.grade_level))];
+  $('codes').replaceChildren(...grades.map(g => {
+    const ids = rooms.data.filter(r => r.grade_level === g).map(r => r.id);
+    const found = codes.data.find(c => ids.includes(c.classroom_id));
+    return found ? row([g, found.code]) : row([g, 'No code yet'], btn('Make code', () => makeCode(ids[0])));
+  }));
+  $('subjects').replaceChildren(...rooms.data.map(r => row(
+    [r.grade_level, r.subject],
+    btn('Delete', async () => {
+      if (codes.data.some(c => c.classroom_id === r.id))
+        return say('This subject holds the grade code. Deleting it would remove students from the grade.');
+      if (!confirm('Delete ' + r.subject + ' and its posts?')) return;
+      done(await db.from('classrooms').delete().eq('id', r.id), 'Deleted.');
+    }, 'del'))));
+  $('room').replaceChildren(...rooms.data.map(r => {
+    const o = el('option', `${r.subject} (${r.grade_level})`); o.value = r.id; return o;
+  }));
+  $('students').replaceChildren(...students.data.map(s => row(
+    [s.full_name, s.email, s.grade_level])));
+}
+function done(res, message) {
+  say(res.error ? res.error.message : message);
+  if (!res.error) load();
+}
+async function makeCode(id) {
+  const { data, error } = await db.from('classroom_invite_codes').insert({ classroom_id: id }).select('code').single();
+  if (error) return say(error.message);
+  prompt('Give this code to the grade:', data.code);
+  load();
+}
+async function start() {
+  const { data: { user } } = await db.auth.getUser();
+  let admin = false;
+  if (user) {
+    const { data } = await db.from('profiles').select('role').eq('id', user.id).maybeSingle();
+    admin = data?.role === 'admin';
+    if (!admin) { say('This account is not an admin.'); await db.auth.signOut(); }
+  }
+  $('login').hidden = admin; $('app').hidden = !admin; $('out').hidden = !admin;
+  if (admin) load();
+}
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
+  if (error) return say(error.message);
+  start();
+};
+$('out').onclick = async () => { await db.auth.signOut(); location.reload(); };
+$('subjectForm').onsubmit = async e => {
+  e.preventDefault();
+  const subject = $('subject').value.trim();
+  done(await db.from('classrooms').insert({ name: subject, subject,
+    grade_level: $('grade').value, section: '' }), 'Subject added.');
+  $('subject').value = '';
+};
+$('postForm').onsubmit = async e => {
+  e.preventDefault();
+  const room = $('room').value, attachments = [];
+  $('postBtn').disabled = true;
+  say('Uploading...');
+  let res = {};
+  for (const [i, file] of [...$('files').files].entries()) {
+    const path = `${room}/${Date.now()}_${i}_${file.name.replace(/[^\w.-]/g, '_')}`;
+    res = await db.storage.from('modules').upload(path, file);
+    if (res.error) break;
+    attachments.push({ name: file.name, path });
+  }
+  if (!res.error) res = await db.from('classroom_posts').insert({ classroom_id: room, kind: $('kind').value,
+    title: $('title').value.trim(), body: $('body').value.trim(), attachments });
+  if (res.error && attachments.length) await db.storage.from('modules').remove(attachments.map(a => a.path));
+  $('postBtn').disabled = false;
+  done(res, 'Posted.');
+  if (!res.error) e.target.reset();
+};
+start();
+</script>
+</body>
+</html>
