@@ -192,12 +192,12 @@ async function dashboard() {
 const views = {
   home: { title: 'Dashboard', render: dashboard },
   subjects: {
-    title: 'Subjects', head: ['Grade', 'Subject'],
+    title: 'Subjects', head: ['Grade', 'Subject', 'Teacher'],
     fetch: () => rooms,
-    cells: r => [r.grade_level, r.subject],
+    cells: r => [r.grade_level, r.subject, r.teacher_name || 'Not assigned'],
     form: () => [picker(GRADES.map(g => [g, g]), 'grade'), field('subject', 'Subject name'), el('button', 'Add subject')],
     save: f => run(db.from('classrooms').insert({ name: f.subject.trim(), subject: f.subject.trim(), grade_level: f.grade, section: '' }), 'Subject added'),
-    actions: r => [['Rename', () => rename(r)], ['Delete', () => remove(r)]],
+    actions: r => [['Set teacher', () => setTeacher(r)], ['Rename', () => rename(r)], ['Delete', () => remove(r)]],
   },
   codes: {
     title: 'Grade codes', head: ['Code', 'Grade', 'Times used', 'Status'],
@@ -245,6 +245,10 @@ async function removePost(p) {
   const paths = (p.attachments ?? []).map(a => a.path);
   if (paths.length) await run(db.storage.from('modules').remove(paths));
   show(view);
+}
+async function setTeacher(r) {
+  const name = prompt(`Teacher for ${r.subject}, ${r.grade_level}`, r.teacher_name || '');
+  if (name !== null && await run(db.from('classrooms').update({ teacher_name: name.trim() || null }).eq('id', r.id), 'Teacher saved')) show(view);
 }
 async function rename(r) {
   const name = prompt('New subject name', r.subject)?.trim();
